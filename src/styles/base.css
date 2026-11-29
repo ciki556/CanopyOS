@@ -46,8 +46,10 @@
 }
 /* The page itself never scrolls, so it cannot be dragged past its top or bottom (no rubber-band bounce and
    no pull-to-refresh). All scrolling happens inside #root. */
+/* --app-h is set only for the app installed on an iPhone, where iOS reports a height that is too short (lib/viewport.ts).
+   The page runs from the very top of the screen to the very bottom; the status bar and home indicator sit over it. */
 html {
-  height: 100%;
+  height: var(--app-h, 100%);
   box-sizing: border-box;
   overflow: hidden;
   overflow: clip;
@@ -131,4 +133,25 @@ a {
 /* Hidden means hidden, even for elements that set their own display (e.g. the app while locked). */
 [hidden] {
   display: none !important;
+}
+
+/* The phone's status bar sits over the top of the page. While the page is at the top nothing is behind
+   it (on Home the banner photo runs up under it); once the page scrolls, a band in the page colour fades in
+   so the clock and battery stay readable over the content. Zero height outside an installed app. */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* fades out below the status bar, so it reads as shade rather than a bar */
+  height: calc(env(safe-area-inset-top, 0px) * 1.35);
+  background: linear-gradient(180deg, var(--bg) 70%, rgba(31, 31, 31, 0));
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  z-index: 45;
+}
+html.scrolled body::before {
+  opacity: 1;
 }

@@ -9,7 +9,8 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
-  padding: 16px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+  /* Low on the screen: just above the phone's home indicator, or 10px from the bottom where there is none. */
+  padding: 16px 0 max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px));
 }
 .dock-in {
   pointer-events: auto;
@@ -111,7 +112,8 @@
 
 /* Tabs other than Home have no banner or title: a little room at the top, and the running-timer chip. */
 .shell.inner {
-  padding-top: 18px;
+  /* clear of the phone's status bar */
+  padding-top: calc(18px + env(safe-area-inset-top, 0px));
 }
 .topbar {
   display: flex;

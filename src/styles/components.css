@@ -404,7 +404,7 @@ select.pillsel.t-none {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(86px + max(0px, env(safe-area-inset-bottom, 0px) - 12px));
   transform: translateX(-50%);
   z-index: 60;
   background: var(--fg);

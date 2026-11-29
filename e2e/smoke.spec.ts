@@ -494,3 +494,18 @@ test.describe('PIN lock, after review', () => {
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeInViewport()
   })
 })
+
+test('installed on an iPhone, the app fills the screen from top to bottom with no empty bands', async ({ browser }) => {
+  // iOS reports a height short by the status bar (797 instead of 844) for installed apps with a see-through status bar.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 797 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await ctx.newPage()
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }))
+  await seed(page)
+  await open(page)
+  const m = await page.evaluate(() => {
+    const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect()
+    return { root: [box('#root').top, box('#root').bottom], banner: box('.banner').top }
+  })
+  expect(m).toEqual({ root: [0, 844], banner: 0 })
+  await ctx.close()
+})
