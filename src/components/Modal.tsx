@@ -7,12 +7,44 @@ import { Icon } from './Icon'
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const focusable = () =>
+      [...(ref.current?.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])') ?? [])].filter(
+        (el) => !el.hasAttribute('disabled') && el.offsetParent !== null,
+      )
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab') return
+      // Keep Tab inside the dialog: wrap from the last control to the first and back.
+      const items = focusable()
+      if (!items.length) {
+        e.preventDefault()
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement
+      if (!ref.current?.contains(active)) {
+        e.preventDefault()
+        first.focus()
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault()
+        first.focus()
+      }
     }
     window.addEventListener('keydown', onKey)
-    ref.current?.querySelector<HTMLElement>('input,select,textarea')?.focus()
-    return () => window.removeEventListener('keydown', onKey)
+    ;(ref.current?.querySelector<HTMLElement>('input,select,textarea') ?? focusable()[0])?.focus()
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      // Hand focus back to whatever opened the dialog.
+      if (opener && document.contains(opener)) opener.focus()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (

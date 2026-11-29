@@ -1,1 +1,222 @@
-/* history styles */
+/* Stat Check history: the level trend, one small chart per stat, and the table of runs. */
+
+.hs-sr,
+.trend-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Small multiples: two across on a phone, up to five across when the panel is wide. */
+.hs-stats {
+  container-type: inline-size;
+}
+.hs-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@container (min-width: 520px) {
+  .hs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (min-width: 800px) {
+  .hs-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.hs-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  align-items: center;
+  align-content: start;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  background: var(--card);
+  min-width: 0;
+}
+.hs-name {
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.hs-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 18px/1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+}
+.hs-now b {
+  font-weight: inherit;
+}
+.hs-grade {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font: 500 11.5px/1 var(--f-mono);
+  background: var(--t-gray-bg);
+  color: var(--t-gray-fg);
+}
+.hs-grade.g-S {
+  background: var(--moss);
+  color: var(--moss-ink);
+  font-weight: 600;
+}
+.hs-grade.g-A {
+  background: var(--t-green-bg);
+  color: var(--t-green-fg);
+}
+.hs-grade.g-C {
+  background: var(--card-2);
+  color: var(--fg-2);
+}
+.hs-grade.g-D {
+  background: var(--bg);
+  color: var(--fg-3);
+}
+.hs-delta {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--fg-3);
+}
+.hs-delta.up {
+  color: var(--t-green-fg);
+}
+.hs-delta.down {
+  color: var(--t-red-fg);
+}
+.hs-cell .trend {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+
+/* Runs table */
+.hs-runs {
+  min-width: 640px;
+}
+.hs-runs td {
+  white-space: nowrap;
+}
+.hs-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.hs-act {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.hs-act .btn {
+  min-height: 36px;
+}
+.hs-act .iconbtn {
+  width: 36px;
+  height: 36px;
+}
+
+/* Trend chart (also used as a small multiple with .compact) */
+.trend {
+  position: relative;
+  min-width: 0;
+}
+.trend svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.trend svg:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.trend-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.trend-cross {
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.trend-line {
+  fill: none;
+  stroke: var(--moss);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.trend-dot {
+  fill: var(--moss);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.hs-cell .trend-dot {
+  stroke: var(--card);
+}
+.trend-tick,
+.trend-date {
+  font: 10.5px var(--f-mono);
+  fill: var(--fg-3);
+}
+.trend-end {
+  font: 500 12px var(--f-mono);
+  fill: var(--fg);
+}
+.trend-tip {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 10px));
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.trend-tip.start {
+  transform: translate(-12px, calc(-100% - 10px));
+}
+.trend-tip.end {
+  transform: translate(calc(-100% + 12px), calc(-100% - 10px));
+}
+
+/* Phones: keep date, level and the Open / Delete buttons in view; class and strongest stat are in the result itself. */
+@media (max-width: 640px) {
+  .hs-runs {
+    min-width: 0;
+  }
+  .hs-runs th:nth-child(3),
+  .hs-runs td:nth-child(3),
+  .hs-runs th:nth-child(4),
+  .hs-runs td:nth-child(4) {
+    display: none;
+  }
+  .hs-runs td,
+  .hs-runs th {
+    padding-inline: 6px;
+  }
+  .hs-date {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    white-space: normal;
+  }
+}

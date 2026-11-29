@@ -53,8 +53,8 @@ function TaskRow({ t, project, slim }: { t: Task } & Omit<Props, 'tasks'>) {
         <>
           <td>
             <div className="c-tags">
-              {(t.tags ?? []).map((g) => (
-                <Pill key={g} tone={tagTone(g)}>
+              {(t.tags ?? []).map((g, i) => (
+                <Pill key={`${g}-${i}`} tone={tagTone(g)}>
                   {g}
                 </Pill>
               ))}

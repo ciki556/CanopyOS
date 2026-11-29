@@ -25,7 +25,7 @@ export interface TimerState {
 const KEY = 'canopy-os:timer'
 const DEFAULT: TimerState = { mode: 'focus', running: false, endAt: 0, left: 25 * 60, mins: { focus: 25, short: 5, long: 15 } }
 
-let timer: TimerState = { ...DEFAULT, ...(lsGet<Partial<TimerState>>(KEY) ?? {}) }
+let timer: TimerState = { ...DEFAULT, ...lsGet<Partial<TimerState>>(KEY) }
 let tick = 0
 const listeners = new Set<() => void>()
 
@@ -114,10 +114,16 @@ function complete(): void {
 }
 
 if (typeof window !== 'undefined') {
+  // Another tab started, paused or reset the timer: follow it.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY || e.newValue == null) return
+    const other = lsGet<Partial<TimerState>>(KEY)
+    if (other) commit({ ...DEFAULT, ...other }, false)
+  })
   setInterval(() => {
     if (!timer.running) return
-    // Wait for saved data before logging a session, so the log is never overwritten with a stale copy.
-    if (remaining() <= 0 && getState().ready) complete()
+    // Wait until the stored data is confirmed before logging a session, so the log is never overwritten with a stale copy.
+    if (remaining() <= 0 && getState().synced) complete()
     else commit(timer, false)
   }, 500)
 }

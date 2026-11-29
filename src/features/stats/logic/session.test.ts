@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { getState, resetForTests } from '../../../lib/store'
+import { getState, resetForTests, setDoc } from '../../../lib/store'
 import { QUESTIONS, statValues } from './scoring'
 import {
-  answerQuestion, answeredCount, discardQuiz, goBack, inProgress, latestRun, optionOrder, previousRun, runsByDate, shuffledOrder, startQuiz,
+  answerQuestion, answeredCount, deleteRun, discardQuiz, goBack, inProgress, latestRun, optionOrder, previousRun, runsByDate, shuffledOrder, startQuiz,
 } from './session'
 
 const seeded = (seed: number) => () => {
@@ -106,5 +106,18 @@ describe('saved runs', () => {
     expect(previousRun(runs, runs[0])?.id).toBe('a')
     expect(previousRun(runs, runs[1])).toBeNull()
     expect(latestRun([])).toBeNull()
+  })
+})
+
+describe('deleting a run', () => {
+  it('removes it and, if a training cycle started from it, clears that link', () => {
+    const values = statValues(QUESTIONS.map(() => 2)) as never
+    resetForTests({ statRuns: [{ id: 'a', date: 1, values, answers: [] }, { id: 'b', date: 2, values, answers: [] }] })
+    setDoc('training', { cycleStart: '2026-11-01', baselineRunId: 'a', retakeDismissed: null })
+    deleteRun('b')
+    expect(getState().training.baselineRunId).toBe('a')
+    deleteRun('a')
+    expect(getState().statRuns).toEqual([])
+    expect(getState().training).toEqual({ cycleStart: '2026-11-01', baselineRunId: null, retakeDismissed: null })
   })
 })

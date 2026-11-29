@@ -77,3 +77,40 @@
   gap: 7px;
   align-items: flex-start;
 }
+
+/* storage status and backup (the .backup button row itself is styled in dock.css) */
+.storage {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.backup-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.backup-confirm {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  color: var(--fg-2);
+  font-size: 12.5px;
+}
+.backup-name {
+  color: var(--fg-3);
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.backup-confirm .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

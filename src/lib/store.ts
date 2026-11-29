@@ -7,9 +7,13 @@
  *   - "cloud": the Claude artifact database, when the app runs as a Claude artifact
  */
 import { useSyncExternalStore } from 'react'
+import { isObj, merge } from './merge'
+import { normalizeDoc, normalizeRows } from './normalize'
 import { createCloudAdapter, type CloudDb } from './storage/cloud'
-import { loadLocal, saveLocal } from './storage/local'
+import { DATA_KEY, loadLocal, parseSnapshot, saveLocal } from './storage/local'
 import type { CollectionName, Collections, DeepPartial, DocName, Docs, ID, ModalState } from './types'
+
+export { merge } from './merge'
 
 export const COLLECTIONS: CollectionName[] = [
   'habits', 'projects', 'tasks', 'goals', 'routine', 'events', 'statRuns', 'quests',
@@ -28,6 +32,8 @@ export type CollectionState = { [K in CollectionName]: Collections[K][] }
 export interface AppState extends CollectionState, Docs {
   /** false until saved data has loaded */
   ready: boolean
+  /** true once what is on screen is confirmed to be the stored data (not a cached copy) */
+  synced: boolean
   backend: 'pending' | 'cloud' | 'local'
   /** saved data is taking long to arrive */
   slow: boolean
@@ -35,6 +41,10 @@ export interface AppState extends CollectionState, Docs {
   failed: boolean
   /** this viewer cannot change the workspace (artifact shared read-only) */
   readOnly: boolean
+  /** the browser is refusing to store changes (storage full or blocked) */
+  saveFailed: boolean
+  /** saved data existed but could not be read; a copy was set aside */
+  unreadable: boolean
   toast: string | null
   modal: ModalState | null
 }
@@ -50,10 +60,12 @@ const emptyData = (): DataSnapshot => ({
   training: DOC_DEFAULTS.training,
 })
 
-let state: AppState = {
-  ...emptyData(),
-  ready: false, backend: 'pending', slow: false, failed: false, readOnly: false, toast: null, modal: null,
-}
+const FLAGS = {
+  ready: false, synced: false, backend: 'pending', slow: false, failed: false, readOnly: false, saveFailed: false, unreadable: false,
+  toast: null, modal: null,
+} as const
+
+let state: AppState = { ...emptyData(), ...FLAGS }
 
 const listeners = new Set<() => void>()
 
@@ -92,24 +104,20 @@ const pickData = (s: AppState): DataSnapshot => {
   return out as unknown as DataSnapshot
 }
 
-const localAdapter: Adapter = {
-  setRow: () => saveLocal(pickData(state)),
-  patchRow: () => saveLocal(pickData(state)),
-  removeRow: () => saveLocal(pickData(state)),
-  setDoc: () => saveLocal(pickData(state)),
+/** Turns anything read from storage or a backup into a complete, safe snapshot. */
+function toSnapshot(raw: Record<string, unknown> | null): DataSnapshot {
+  const out = {} as Record<string, unknown>
+  for (const c of COLLECTIONS) out[c] = normalizeRows(c, raw?.[c])
+  for (const d of DOC_NAMES) out[d] = normalizeDoc(d, raw?.[d])
+  return out as unknown as DataSnapshot
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
-
-/** Merge like the database does: nested objects merge, everything else (arrays included) replaces. */
-export function merge<T>(a: T, p: DeepPartial<T>): T {
-  const out = { ...a } as Record<string, unknown>
-  const src = a as Record<string, unknown>
-  for (const [k, v] of Object.entries(p as Record<string, unknown>)) {
-    out[k] = isObj(v) && isObj(src[k]) ? merge(src[k], v as never) : v
-  }
-  return out as T
+/** Browser storage: every change writes the whole snapshot. */
+function persistLocal(): void {
+  const ok = saveLocal(pickData(state))
+  if (ok === state.saveFailed) setState({ saveFailed: !ok })
 }
+const localAdapter: Adapter = { setRow: persistLocal, patchRow: persistLocal, removeRow: persistLocal, setDoc: persistLocal }
 
 export const uid = (): ID => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 
@@ -173,12 +181,17 @@ export function clearExamples(): void {
 /* ---------- backup ---------- */
 
 const BACKUP_KIND = 'canopy-os-backup'
+const BACKUP_VERSION = 1
 
 export function exportData(): string {
-  return JSON.stringify({ kind: BACKUP_KIND, version: 1, exportedAt: new Date().toISOString(), data: pickData(state) }, null, 1)
+  return JSON.stringify({ kind: BACKUP_KIND, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data: pickData(state) }, null, 1)
 }
 
-/** Replaces everything with the contents of a backup file. Returns an error message, or null on success. */
+/**
+ * Replaces everything with the contents of a backup file. Returns an error message, or null on success.
+ * Rows from the backup are written first and rows that are not in it are removed afterwards, so a
+ * write that fails part-way never leaves less data than before.
+ */
 export function importData(json: string): string | null {
   let parsed: unknown
   try {
@@ -186,18 +199,23 @@ export function importData(json: string): string | null {
   } catch {
     return 'That file is not a Canopy OS backup (it is not valid JSON).'
   }
-  const data = isObj(parsed) && parsed.kind === BACKUP_KIND && isObj(parsed.data) ? parsed.data : null
-  if (!data) return 'That file is not a Canopy OS backup.'
+  if (!isObj(parsed) || parsed.kind !== BACKUP_KIND || !isObj(parsed.data)) return 'That file is not a Canopy OS backup.'
+  if (typeof parsed.version === 'number' && parsed.version > BACKUP_VERSION) {
+    return 'That backup was made by a newer version of Canopy OS. Update the app, then import it.'
+  }
+  const data = toSnapshot(parsed.data)
   for (const c of COLLECTIONS) {
-    const incoming = Array.isArray(data[c]) ? (data[c] as { id?: unknown }[]).filter((r) => isObj(r) && typeof r.id === 'string') : []
-    for (const r of state[c] as { id: ID }[]) remove(c, r.id)
-    for (const r of incoming as { id: ID }[]) {
+    const incoming = data[c] as { id: ID }[]
+    const keep = new Set(incoming.map((r) => r.id))
+    const stale = (state[c] as { id: ID }[]).filter((r) => !keep.has(r.id))
+    setState({ [c]: incoming } as unknown as Partial<AppState>)
+    for (const r of incoming) {
       const { id, ...body } = r
-      setState({ [c]: [...(state[c] as unknown[]), r] } as unknown as Partial<AppState>)
       adapter?.setRow(c, id, body)
     }
+    for (const r of stale) adapter?.removeRow(c, r.id)
   }
-  for (const d of DOC_NAMES) setDoc(d, { ...DOC_DEFAULTS[d], ...(isObj(data[d]) ? data[d] : {}) } as never)
+  for (const d of DOC_NAMES) setDoc(d, data[d] as never)
   return null
 }
 
@@ -225,20 +243,26 @@ export async function boot(): Promise<void> {
     db = null
   }
   if (!db) {
-    const saved = loadLocal()
-    const data: Record<string, unknown> = { ...emptyData() }
-    for (const c of COLLECTIONS) if (Array.isArray(saved?.[c])) data[c] = saved[c]
-    for (const d of DOC_NAMES) data[d] = { ...DOC_DEFAULTS[d], ...(isObj(saved?.[d]) ? saved[d] : {}) }
+    const { data, unreadable } = loadLocal()
     adapter = localAdapter
-    setState({ ...(data as unknown as DataSnapshot), backend: 'local', ready: true })
+    setState({ ...toSnapshot(data), backend: 'local', ready: true, synced: true, unreadable })
+    // Another tab or the installed app changed the data: take over its snapshot instead of overwriting it later.
+    window.addEventListener('storage', (e) => {
+      if (e.key !== DATA_KEY || e.newValue == null) return
+      const other = parseSnapshot(e.newValue)
+      if (other) setState(toSnapshot(other))
+    })
     // Ask the browser not to evict the data under storage pressure (it may say no; that is fine).
     void navigator.storage?.persist?.().catch(() => false)
     return
   }
+  // Cloud mode expects the artifact to be published with the db readable and writable by its editors
+  // only (see scripts/build-artifact.mjs), which is what user.canEdit() reports.
   adapter = createCloudAdapter(db, {
-    onRows: (col, rows) => setState({ [col]: rows } as unknown as Partial<AppState>),
-    onDoc: (name, data) => setState({ [name]: { ...DOC_DEFAULTS[name], ...(data ?? {}) } } as unknown as Partial<AppState>),
+    onRows: (col, rows) => setState({ [col]: normalizeRows(col, rows) } as unknown as Partial<AppState>),
+    onDoc: (name, data) => setState({ [name]: normalizeDoc(name, data) } as unknown as Partial<AppState>),
     onReady: () => setState({ ready: true }),
+    onFresh: () => setState({ synced: true }),
     onSlow: (slow) => setState({ slow }),
     onFail: () => setState({ failed: true, ready: true }),
     onWriteError: (code) =>
@@ -263,6 +287,11 @@ export async function boot(): Promise<void> {
 export function resetForTests(data: Partial<DataSnapshot> = {}): void {
   adapter = null
   booted = true
-  state = { ...emptyData(), ...data, ready: true, backend: 'local', slow: false, failed: false, readOnly: false, toast: null, modal: null }
+  state = { ...emptyData(), ...data, ...FLAGS, ready: true, synced: true, backend: 'local' }
   listeners.forEach((l) => l())
+}
+
+/** Test helper: route writes to a fake adapter. */
+export function setAdapterForTests(a: Adapter | null): void {
+  adapter = a
 }

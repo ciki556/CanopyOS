@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Component, useEffect, type ReactNode } from 'react'
 import { BottomBar } from './components/BottomBar'
 import { Icon } from './components/Icon'
 import { Rail } from './components/Rail'
@@ -8,12 +8,36 @@ import { HomeView } from './features/home/HomeView'
 import { ModalHost } from './features/modals/ModalHost'
 import { ProjectsView } from './features/projects/ProjectsView'
 import { StatsView } from './features/stats/StatsView'
+import { ReminderWatcher } from './features/stats/ui/ReminderWatcher'
 import { useIsMinimalChrome } from './lib/chrome'
 import { CREDITS } from './lib/constants'
 import { clockText, MONTHS, WEEKDAYS } from './lib/dates'
 import { useRoute, type Route } from './lib/router'
 import { boot, clearExamples, hasExamples, useStore } from './lib/store'
 import { MODES, remaining, useTimer } from './lib/timer'
+
+/** If a screen crashes, say so and keep the rest of the app (tabs, backup) usable instead of going blank. */
+class ScreenBoundary extends Component<{ children: ReactNode; resetKey: string }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidUpdate(prev: { resetKey: string }) {
+    if (prev.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false })
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <section className="panel" role="alert">
+        <p>This screen ran into a problem and could not be shown.</p>
+        <p className="st-note">Your data is still saved. Try another tab, or reload. If it keeps happening, export a backup from the side panel.</p>
+        <button className="btn" style={{ marginTop: 12 }} onClick={() => window.location.reload()}>
+          Reload
+        </button>
+      </section>
+    )
+  }
+}
 
 /** Shown in the header while the focus timer runs and you are on another tab. */
 function TimerChip() {
@@ -71,6 +95,17 @@ export default function App() {
 
       {s.slow ? <div className="notice warn">Your saved data can't be reached yet. Still trying; anything shown may be out of date.</div> : null}
       {s.failed ? <div className="notice warn">Your saved data didn't load. Reload the page to try again.</div> : null}
+      {s.saveFailed ? (
+        <div className="notice warn" role="alert">
+          Changes are not being saved: this browser's storage is full or blocked. Export a backup from the side panel so nothing is lost.
+        </div>
+      ) : null}
+      {s.unreadable ? (
+        <div className="notice warn">
+          The data saved in this browser could not be read, so the app started empty. A copy of the old data was kept; importing a backup will
+          restore your workspace.
+        </div>
+      ) : null}
       {s.readOnly ? (
         <div className="notice">This workspace is private to its owner, so it shows up empty for you and changes won't be saved.</div>
       ) : null}
@@ -83,10 +118,14 @@ export default function App() {
         </div>
       ) : null}
 
+      <ReminderWatcher />
+
       <div className="layout">
         <Rail />
         <main className="main">
-          <View />
+          <ScreenBoundary resetKey={route}>
+            <View />
+          </ScreenBoundary>
         </main>
       </div>
 

@@ -4,11 +4,14 @@
  *   Test      start screen, and the quiz itself once started
  *   Results   one run: stat web, level, class, stats, money paths, quests
  *   History   every past run and how each stat moved
- *   Training  daily quests for the weak stats (hidden until TRAINING_ENABLED)
+ *   Training  daily quests for the weak stats
+ *
+ * "#stats-training" (and -test, -results, -history) opens the tab on that screen.
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon, type IconName } from '../../components/Icon'
 import { useMinimalChrome } from '../../lib/chrome'
+import { clearSubRoute, useSubRoute } from '../../lib/router'
 import { lsGet, lsSet } from '../../lib/storage/local'
 import { useStore } from '../../lib/store'
 import type { ID } from '../../lib/types'
@@ -19,8 +22,6 @@ import { ResultsScreen } from './ui/ResultsScreen'
 import { StartScreen } from './ui/StartScreen'
 import { TrainingScreen } from './ui/TrainingScreen'
 
-export const TRAINING_ENABLED = false
-
 type Tab = 'test' | 'results' | 'history' | 'training'
 const TAB_KEY = 'canopy-os:stats-tab'
 const TABS: { id: Tab; icon: IconName; label: string }[] = [
@@ -29,23 +30,63 @@ const TABS: { id: Tab; icon: IconName; label: string }[] = [
   { id: 'history', icon: 'line', label: 'History' },
   { id: 'training', icon: 'flame', label: 'Training' },
 ]
+const isTab = (v: unknown): v is Tab => TABS.some((t) => t.id === v)
+
+/** How long taps are ignored after the last answer, so a double-tap cannot land on whatever appears next. */
+const SETTLE_MS = 600
 
 export function StatsView() {
   const s = useStore()
+  const sub = useSubRoute()
   const latest = latestRun(s.statRuns)
   const [tab, setTabRaw] = useState<Tab>(() => {
+    if (isTab(sub)) return sub
     const saved = lsGet<Tab>(TAB_KEY)
-    return saved && TABS.some((t) => t.id === saved) && (saved !== 'training' || TRAINING_ENABLED) ? saved : 'test'
+    return isTab(saved) ? saved : 'test'
   })
   const [quizOpen, setQuizOpen] = useState(false)
   /** the run Results is showing; null means the latest */
   const [runId, setRunId] = useState<ID | null>(null)
+  const [settling, setSettling] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const focusHeading = useRef(false)
   useMinimalChrome(quizOpen)
 
-  const setTab = (t: Tab) => {
+  const show = (t: Tab) => {
     setTabRaw(t)
     lsSet(TAB_KEY, t)
-    if (t !== 'results') setRunId(null)
+  }
+  /** a sub-tab picked by hand */
+  const setTab = (t: Tab) => {
+    show(t)
+    setRunId(null)
+    clearSubRoute()
+  }
+
+  // A link such as "#stats-training" asks for a particular screen.
+  useEffect(() => {
+    if (!isTab(sub)) return
+    setQuizOpen(false)
+    setRunId(null)
+    show(sub)
+  }, [sub])
+
+  // Leaving the quiz (finished or paused): put keyboard focus on the heading so the new screen is announced.
+  useEffect(() => {
+    if (quizOpen || !focusHeading.current) return
+    focusHeading.current = false
+    heading.current?.focus()
+  }, [quizOpen])
+
+  useEffect(() => {
+    if (!settling) return
+    const t = setTimeout(() => setSettling(false), SETTLE_MS)
+    return () => clearTimeout(t)
+  }, [settling])
+
+  const leaveQuiz = () => {
+    focusHeading.current = true
+    setQuizOpen(false)
   }
   const retake = () => {
     setQuizOpen(false)
@@ -55,25 +96,27 @@ export function StatsView() {
   if (quizOpen && s.statQuiz.active) {
     return (
       <QuizScreen
-        onPause={() => setQuizOpen(false)}
+        onPause={leaveQuiz}
         onFinished={(id) => {
-          setQuizOpen(false)
+          setSettling(true)
+          leaveQuiz()
           setRunId(id)
-          setTabRaw('results')
-          lsSet(TAB_KEY, 'results')
+          show('results')
         }}
       />
     )
   }
 
   const shown = (runId ? s.statRuns.find((r) => r.id === runId) : null) ?? latest
-  const tabs = TABS.filter((t) => t.id !== 'training' || TRAINING_ENABLED)
+  const isLatest = !!shown && shown.id === latest?.id
 
   return (
-    <>
+    <div className={'st-view' + (settling ? ' settling' : '')}>
       <div className="pv-head">
         <div>
-          <h2 className="vh">Stat Check</h2>
+          <h2 className="vh" ref={heading} tabIndex={-1}>
+            Stat Check
+          </h2>
           <p className="muted" style={{ marginTop: 4 }}>
             {!s.ready
               ? 'Loading…'
@@ -85,7 +128,7 @@ export function StatsView() {
       </div>
       <div className="subtabs">
         <div className="tabs" role="tablist">
-          {tabs.map((t) => (
+          {TABS.map((t) => (
             <button key={t.id} className="tab" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
               <Icon n={t.icon} s={15} />
               {t.label}
@@ -109,9 +152,11 @@ export function StatsView() {
           <ResultsScreen
             run={shown}
             previous={previousRun(s.statRuns, shown)}
-            isLatest={shown.id === latest?.id}
+            isLatest={isLatest}
             onRetake={retake}
-            onTrain={TRAINING_ENABLED ? () => setTab('training') : undefined}
+            // Quests are always picked from the latest result, so only offer training there.
+            onTrain={isLatest ? () => setTab('training') : undefined}
+            onShowLatest={() => setRunId(null)}
           />
         ) : (
           <section className="panel">
@@ -126,13 +171,12 @@ export function StatsView() {
         <HistoryScreen
           onOpenRun={(id) => {
             setRunId(id)
-            setTabRaw('results')
-            lsSet(TAB_KEY, 'results')
+            show('results')
           }}
           onRetake={retake}
         />
       ) : null}
-      {tab === 'training' && TRAINING_ENABLED ? <TrainingScreen onRetake={retake} onSeeResults={() => setTab('results')} /> : null}
-    </>
+      {tab === 'training' ? <TrainingScreen onRetake={retake} onSeeResults={() => setTab('results')} /> : null}
+    </div>
   )
 }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { newTask } from './selectors'
-import { add, clearExamples, exportData, getState, hasExamples, importData, merge, patch, remove, resetForTests, setDoc } from './store'
+import { add, clearExamples, exportData, getState, hasExamples, importData, merge, patch, remove, resetForTests, setAdapterForTests, setDoc } from './store'
 
 beforeEach(() => resetForTests())
 
@@ -62,5 +62,32 @@ describe('backup', () => {
     expect(importData('not json')).toMatch(/not a Canopy OS backup/)
     expect(importData('{"kind":"something-else","data":{}}')).toMatch(/not a Canopy OS backup/)
     expect(getState().habits).toHaveLength(1)
+  })
+})
+
+describe('importing a backup into storage', () => {
+  it('writes the backup rows first and removes the others afterwards', () => {
+    add('habits', { name: 'Old', color: 'moss', createdAt: 1, log: {} })
+    const oldId = getState().habits[0].id
+    const file = JSON.stringify({ kind: 'canopy-os-backup', version: 1, data: { habits: [{ id: 'new1', name: 'New', color: 'sky', createdAt: 2, log: {} }] } })
+    const calls: string[] = []
+    setAdapterForTests({
+      setRow: (col, id) => calls.push(`set ${col}/${id}`),
+      patchRow: () => calls.push('patch'),
+      removeRow: (col, id) => calls.push(`remove ${col}/${id}`),
+      setDoc: (name) => calls.push(`doc ${name}`),
+    })
+    expect(importData(file)).toBeNull()
+    expect(calls.slice(0, 2)).toEqual(['set habits/new1', `remove habits/${oldId}`])
+    expect(getState().habits.map((h) => h.name)).toEqual(['New'])
+  })
+
+  it('refuses a backup from a newer version and repairs damaged rows', () => {
+    expect(importData(JSON.stringify({ kind: 'canopy-os-backup', version: 99, data: {} }))).toMatch(/newer version/)
+    const file = JSON.stringify({ kind: 'canopy-os-backup', version: 1, data: { tasks: [{ id: 't', title: 'Ship', status: 'nope' }, 'junk'], quests: [{ id: 'q', stat: 'dis', log: { bad: 'x' } }] } })
+    expect(importData(file)).toBeNull()
+    expect(getState().tasks).toHaveLength(1)
+    expect(getState().tasks[0]).toMatchObject({ status: 'todo', tags: [], blockedBy: [] })
+    expect(getState().quests[0].log).toEqual({})
   })
 })

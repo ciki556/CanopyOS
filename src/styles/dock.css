@@ -105,3 +105,6 @@
 .modal.wide {
   width: min(680px, 100%);
 }
+.shell.minimal > .notice {
+  display: none;
+}
