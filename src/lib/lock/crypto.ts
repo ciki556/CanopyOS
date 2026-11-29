@@ -6,7 +6,9 @@
  *     second key whose only job is to wrap (encrypt) the data key. That wrapped key, the salt and the
  *     iteration count are the "lock record".
  *   - Checking a PIN means trying to unwrap the data key with it: AES-GCM fails loudly on a wrong key.
- *   - Changing the PIN re-wraps the same data key, so the saved data itself is never rewritten.
+ *   - Changing the PIN makes a new data key and encrypts everything again (see store.changePin), so an
+ *     old PIN, or an old copy of the lock record, cannot open anything saved after the change.
+ *   - Keys are created non-extractable; the raw data-key bytes exist only briefly and are zeroed after use.
  *
  * A short PIN can be guessed by someone who copies the lock record off the device and tries every
  * combination; the slow key stretching makes each guess expensive, it cannot make it impossible.
@@ -109,20 +111,6 @@ export async function openLock(pin: string, record: LockRecord): Promise<CryptoK
   } catch {
     return null
   }
-}
-
-/** Changes the PIN: the same data key, wrapped again under the new PIN with a new salt. Null when `currentPin` is wrong. */
-export async function rewrapLock(currentPin: string, newPin: string, record: LockRecord, iterations: number = PBKDF2_ITERATIONS): Promise<LockRecord | null> {
-  let raw: Uint8Array<ArrayBuffer>
-  try {
-    raw = await unseal(await wrappingKey(currentPin, fromBase64(record.salt), record.iterations), record.wrapped)
-  } catch {
-    return null
-  }
-  const salt = random(16)
-  const wrapped = await seal(await wrappingKey(newPin, salt, iterations), raw)
-  raw.fill(0)
-  return { v: 1, kdf: 'PBKDF2-SHA256', iterations, salt: toBase64(salt), wrapped }
 }
 
 export async function encryptJson(key: CryptoKey, value: unknown): Promise<Box> {

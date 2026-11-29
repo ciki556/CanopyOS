@@ -54,6 +54,8 @@ html {
   overscroll-behavior: none;
 }
 #root {
+  /* keeps a control that receives keyboard focus clear of the bottom bar */
+  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   /* Also the anchor for absolutely positioned bits (hidden labels and inputs), so they scroll with the
      content instead of stretching the page underneath. */
   position: relative;
@@ -103,8 +105,11 @@ a {
   margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  /* room at the bottom for the floating bar */
-  padding-block: 0 calc(108px + env(safe-area-inset-bottom, 0px));
+  padding-block: 0;
+  /* A column that fills the screen, so the bottom bar (its last item) sits at the bottom even on short pages. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 .muted {
   color: var(--fg-3);
@@ -116,4 +121,14 @@ a {
 .ic {
   flex: none;
   display: block;
+}
+
+/* Items of the page column keep their own height. */
+.shell > * {
+  flex-shrink: 0;
+}
+
+/* Hidden means hidden, even for elements that set their own display (e.g. the app while locked). */
+[hidden] {
+  display: none !important;
 }

@@ -77,6 +77,7 @@
 .tabs {
   display: flex;
   gap: 2px;
+  overscroll-behavior-x: none;
   border-bottom: 1px solid var(--line);
   margin: 14px 0 20px;
   overflow-x: auto;

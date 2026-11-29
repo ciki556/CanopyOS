@@ -99,3 +99,11 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* Hides the PIN as it is typed without making it a password field (see PinField). */
+.pin-mask {
+  -webkit-text-security: disc;
+}
+.lock-error[hidden] {
+  display: none;
+}

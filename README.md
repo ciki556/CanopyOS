@@ -29,20 +29,26 @@ in every day.
 ## The PIN lock
 
 The first time you open the app on a device it asks you to choose a PIN (4 to 12 digits). After that it
-asks for the PIN every time it opens, and again when it comes back after more than 30 seconds in the
-background. *Lock now* and *Change PIN* are in the side panel.
+asks for the PIN every time it opens, and again when it comes back after 30 seconds or more in the
+background. *Lock now* and *Change PIN* are in the side panel. Locking keeps your place: unlocking returns
+to the same screen with anything you were typing still there.
 
 - The PIN is never stored and is not in this repository. It is stretched (PBKDF2, 600,000 rounds) into
   a key that unlocks a random data key; everything you save is encrypted with that (AES-GCM).
-- Five wrong tries are free. After that each wrong try forces a wait: 30 seconds, then double, up to 15 minutes.
+  Changing the PIN makes a new data key and encrypts everything again.
+- You get five tries. After the fifth wrong one in a row you have to wait 30 seconds, and each further
+  wrong try doubles the wait, up to 15 minutes.
 - **A forgotten PIN cannot be recovered.** The lock screen offers *Erase this device and start over*;
   you can then import a backup file.
 - **Backup files are not encrypted.** *Export backup* writes a plain file so it can be restored on any
   device. Keep it somewhere safe.
-- What the lock does and does not do: it keeps your data from someone who picks up your unlocked phone
-  or looks at the browser's storage. It cannot stop someone who copies the storage and tries every PIN on
-  their own computer; a longer PIN makes that much slower. Small non-personal settings (timer lengths,
-  reminder time, the last tab you used) are stored unencrypted.
+- **The lock needs a secure page:** the published site (https) or `localhost`. Opened over plain http
+  (for example the dev server's "Network" address on your phone), the browser offers no encryption, so
+  the app runs without a PIN and stores data unencrypted.
+- What the lock does and does not do: it keeps your data from someone who picks up your phone or looks
+  at the browser's storage. It cannot stop someone who copies the storage and tries every PIN on their
+  own computer; a longer PIN makes that much slower. Small non-personal settings (timer lengths, reminder
+  time, the last tab you used) are stored unencrypted.
 - The copy that runs inside Claude as an artifact has no PIN; it is behind your Claude login instead.
 
 The site also ships a content security policy (only its own scripts may run), and every push is
@@ -87,7 +93,8 @@ npm run dev
 ```
 
 Then open the address it prints (usually http://localhost:5173). To try it on your phone while
-developing, run `npm run dev -- --host` and open the "Network" address from a phone on the same Wi-Fi.
+developing, run `npm run dev -- --host` and open the "Network" address from a phone on the same Wi-Fi
+(that address is plain http, so the PIN lock is off there; see above).
 
 | Command | What it does |
 | --- | --- |

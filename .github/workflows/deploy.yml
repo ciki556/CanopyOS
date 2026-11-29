@@ -32,8 +32,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Fail if a library the app ships with has a known serious vulnerability.
-      - run: npm audit --omit=dev --audit-level=high
+      # Fail on a known serious vulnerability in any package, including the build tools that put code into the
+      # published site (the service-worker runtime comes in through one of them).
+      - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

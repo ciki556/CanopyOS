@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { Modal, ModalFooter } from '../../components/Modal'
+import { PinField } from '../../components/PinField'
 import { validPin } from '../../lib/lock/crypto'
 import { changePin, closeModal, toast } from '../../lib/store'
 
-/** Change the PIN: needs the current one. The saved data is not touched, only the key that guards it. */
+/** Change the PIN: needs the current one. Everything is encrypted again under a new key. */
 export function PinModal() {
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [again, setAgain] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const digits = (set: (v: string) => void) => (e: { target: { value: string } }) => set(e.target.value.replace(/\D/g, ''))
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
@@ -26,22 +26,12 @@ export function PinModal() {
     toast('PIN changed.')
   }
 
-  const field = { type: 'password', inputMode: 'numeric', pattern: '[0-9]*', autoComplete: 'off', maxLength: 12 } as const
   return (
     <Modal title="Change PIN" onClose={closeModal}>
       <form className="form" onSubmit={(e) => void save(e)} noValidate>
-        <label>
-          Current PIN
-          <input id="pin-current" {...field} value={current} onChange={digits(setCurrent)} disabled={busy} />
-        </label>
-        <label>
-          New PIN (4 to 12 digits)
-          <input id="pin-next" {...field} value={next} onChange={digits(setNext)} disabled={busy} />
-        </label>
-        <label>
-          New PIN again
-          <input id="pin-next-repeat" {...field} value={again} onChange={digits(setAgain)} disabled={busy} />
-        </label>
+        <PinField id="pin-current" label="Current PIN" value={current} onChange={setCurrent} disabled={busy} />
+        <PinField id="pin-next" label="New PIN (4 to 12 digits)" value={next} onChange={setNext} disabled={busy} />
+        <PinField id="pin-next-repeat" label="New PIN again" value={again} onChange={setAgain} disabled={busy} />
         {error ? (
           <p role="alert" style={{ color: 'var(--t-red-fg)', fontSize: 13 }}>
             {error}

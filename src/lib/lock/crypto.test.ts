@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createLock, decryptJson, encryptJson, fromBase64, openLock, rewrapLock, toBase64, validPin, validRecord } from './crypto'
+import { createLock, decryptJson, encryptJson, fromBase64, openLock, toBase64, validPin, validRecord } from './crypto'
 
 // Few iterations keep the tests fast; the app uses PBKDF2_ITERATIONS.
 const FAST = 1000
@@ -59,18 +59,6 @@ describe('the lock', () => {
     bytes[0] ^= 1
     await expect(decryptJson(key, { iv: box.iv, ct: toBase64(bytes) })).rejects.toBeDefined()
     await expect(decryptJson(other.key, box)).rejects.toBeDefined()
-  })
-
-  it('changing the PIN keeps the data readable, and the old PIN stops working', async () => {
-    const { record, key } = await createLock('246810', FAST)
-    const box = await encryptJson(key, { tasks: 3 })
-    const next = await rewrapLock('246810', '135790', record, FAST)
-    expect(next).not.toBeNull()
-    expect(next!.salt).not.toBe(record.salt)
-    expect(await openLock('246810', next!)).toBeNull()
-    const newKey = await openLock('135790', next!)
-    expect(await decryptJson(newKey!, box)).toEqual({ tasks: 3 })
-    expect(await rewrapLock('000000', '135790', record, FAST)).toBeNull()
   })
 
   it('recognises a valid record and refuses anything else', () => {

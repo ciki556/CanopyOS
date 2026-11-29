@@ -1,6 +1,7 @@
 /**
- * Slows down PIN guessing: the first few wrong tries are free, after that each wrong try forces a wait
- * that doubles every time (30 s, 1 min, 2 min ... up to 15 min). The count survives a reload.
+ * Slows down PIN guessing. You get five tries; after the fifth wrong one in a row you have to wait
+ * 30 seconds, and every further wrong try doubles the wait (1 min, 2 min ... up to 15 min).
+ * The count survives a reload.
  */
 import { lsGet, lsSet } from '../storage/local'
 
@@ -12,7 +13,7 @@ export interface Attempts {
 }
 
 export const TRIES_KEY = 'canopy-os:lock-tries'
-/** wrong tries allowed before waits begin */
+/** tries in a row before a wrong one forces a wait */
 export const FREE_TRIES = 5
 const FIRST_WAIT_MS = 30_000
 const MAX_WAIT_MS = 15 * 60_000
@@ -32,15 +33,22 @@ export function afterFailure(a: Attempts, now: number): Attempts {
 
 export const waitLeft = (a: Attempts, now: number): number => Math.max(0, a.until - now)
 
-/** Wrong tries still free before the next one starts a wait. */
-export const triesLeft = (a: Attempts): number => Math.max(0, FREE_TRIES - 1 - a.fails)
+/** Tries still possible before a wrong one forces a wait. */
+export const triesLeft = (a: Attempts): number => Math.max(0, FREE_TRIES - a.fails)
 
-export function loadAttempts(): Attempts {
+export function loadAttempts(now: number = Date.now()): Attempts {
   const a = lsGet<Partial<Attempts>>(TRIES_KEY)
   const fails = typeof a?.fails === 'number' && Number.isFinite(a.fails) ? Math.max(0, Math.floor(a.fails)) : 0
   const until = typeof a?.until === 'number' && Number.isFinite(a.until) ? a.until : 0
-  // A clock set far into the past must not strand the user: never wait longer than the longest delay.
-  return { fails, until: Math.min(until, Date.now() + MAX_WAIT_MS) }
+  // If the clock was ahead when the wait was set and has been corrected since, the stored end lies
+  // further away than the wait itself. Count down from now instead, and remember that.
+  const limit = now + delayFor(fails)
+  if (until > limit) {
+    const fixed = { fails, until: limit }
+    saveAttempts(fixed)
+    return fixed
+  }
+  return { fails, until }
 }
 
 export const saveAttempts = (a: Attempts): void => {

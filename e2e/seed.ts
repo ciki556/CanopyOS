@@ -100,9 +100,10 @@ export async function saved(page: Page, pin: string = TEST_PIN) {
   await page.waitForTimeout(150)
   return page.evaluate(async (thePin) => {
     const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
-    const lock = JSON.parse(localStorage.getItem('canopy-os:lock') ?? 'null')
-    const vault = JSON.parse(localStorage.getItem('canopy-os:vault') ?? 'null')
-    if (!lock || !vault) return {}
+    const record = JSON.parse(localStorage.getItem('canopy-os:vault') ?? 'null')
+    if (!record) return {}
+    const lock = record.lock
+    const vault = record.data
     const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(thePin), 'PBKDF2', false, ['deriveKey'])
     const wrapping = await crypto.subtle.deriveKey(
       { name: 'PBKDF2', hash: 'SHA-256', salt: bytes(lock.salt), iterations: lock.iterations },

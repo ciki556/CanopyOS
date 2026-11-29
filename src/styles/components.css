@@ -219,6 +219,7 @@ select.pillsel.t-none {
 /* tables */
 .scroll-x {
   overflow-x: auto;
+  overscroll-behavior-x: none;
   /* contains visually-hidden (absolutely positioned) text inside wide tables */
   position: relative;
 }
@@ -312,6 +313,7 @@ select.pillsel.t-none {
 .veil {
   position: fixed;
   inset: 0;
+  overscroll-behavior: none;
   z-index: 50;
   background: rgba(8, 10, 8, 0.72);
   display: grid;

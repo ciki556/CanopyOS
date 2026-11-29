@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { COLORS } from '../lib/constants'
+import { getState } from '../lib/store'
 import type { ColorName } from '../lib/types'
 import { Icon } from './Icon'
 
@@ -13,6 +14,9 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
         (el) => !el.hasAttribute('disabled') && el.offsetParent !== null,
       )
     const onKey = (e: KeyboardEvent) => {
+      // While the lock screen is on top the dialog is hidden underneath and the keys belong to the lock screen.
+      const lock = getState().lock
+      if (lock === 'locked' || lock === 'setup') return
       if (e.key === 'Escape') {
         onClose()
         return
