@@ -46,10 +46,9 @@
 }
 /* The page itself never scrolls, so it cannot be dragged past its top or bottom (no rubber-band bounce and
    no pull-to-refresh). All scrolling happens inside #root. */
-/* --app-h is set only for the app installed on an iPhone, where iOS reports a height that is too short (lib/viewport.ts).
-   The page runs from the very top of the screen to the very bottom; the status bar and home indicator sit over it. */
+/* The page runs from the very top of the screen to the very bottom; the status bar and home indicator sit over it. */
 html {
-  height: var(--app-h, 100%);
+  height: 100%;
   box-sizing: border-box;
   overflow: hidden;
   overflow: clip;
@@ -154,4 +153,27 @@ body::before {
 }
 html.scrolled body::before {
   opacity: 1;
+}
+
+/* Installed app (home screen). Current iOS (26 and 27) starts an installed app that draws under the status
+   bar with a screen one status bar too short, leaving an empty strip at the bottom, and only gives the full
+   screen once the page is at least as tall as the screen (WebKit bugs 301108 / 301994). So here the page is
+   made exactly screen-tall: 100lvh is the full screen in an installed app, and the min() with "100% + the
+   status bar" makes it work out to plain 100% wherever iOS already gets it right, on Android and on desktop.
+   html and body must not clip here, or iOS never notices the taller page. */
+@media (display-mode: standalone) {
+  html {
+    height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+    overflow: visible;
+  }
+  body {
+    overflow: visible;
+  }
+}
+html.standalone {
+  height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+  overflow: visible;
+}
+html.standalone body {
+  overflow: visible;
 }

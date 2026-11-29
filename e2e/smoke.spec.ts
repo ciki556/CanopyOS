@@ -495,17 +495,27 @@ test.describe('PIN lock, after review', () => {
   })
 })
 
-test('installed on an iPhone, the app fills the screen from top to bottom with no empty bands', async ({ browser }) => {
-  // iOS reports a height short by the status bar (797 instead of 844) for installed apps with a see-through status bar.
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 797 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+test('installed as an app, the page is exactly screen-tall and the page itself still cannot scroll', async ({ browser }) => {
+  // The iOS bug itself cannot be reproduced in this browser; this checks the fix leaves a correct screen alone.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   const page = await ctx.newPage()
+  const cdp = await ctx.newCDPSession(page)
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34, left: 0, right: 0 } })
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }))
   await seed(page)
   await open(page)
   const m = await page.evaluate(() => {
-    const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect()
-    return { root: [box('#root').top, box('#root').bottom], banner: box('.banner').top }
+    const html = document.documentElement
+    const root = document.getElementById('root')!.getBoundingClientRect()
+    window.scrollTo(0, 500)
+    return {
+      standalone: html.classList.contains('standalone'),
+      html: Math.round(html.getBoundingClientRect().height),
+      root: [Math.round(root.top), Math.round(root.bottom)],
+      pageScrolled: window.scrollY,
+      banner: Math.round(document.querySelector('.banner')!.getBoundingClientRect().top),
+    }
   })
-  expect(m).toEqual({ root: [0, 844], banner: 0 })
+  expect(m).toEqual({ standalone: true, html: 844, root: [0, 844], pageScrolled: 0, banner: 0 })
   await ctx.close()
 })
