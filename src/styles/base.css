@@ -48,6 +48,8 @@
    no pull-to-refresh). All scrolling happens inside #root. */
 /* The page runs from the very top of the screen to the very bottom; the status bar and home indicator sit over it. */
 html {
+  /* No zooming: panning (scrolling) is allowed, pinch and double-tap zoom are not. */
+  touch-action: pan-x pan-y;
   height: 100%;
   box-sizing: border-box;
   overflow: hidden;

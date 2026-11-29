@@ -417,13 +417,13 @@ test.describe('layout', () => {
     }
   })
 
-  test('the banner shows the whole photo, uncropped on a phone', async ({ page }) => {
+  test('the banner shows the lower half of the photo (moved up by half its height)', async ({ page }) => {
     await open(page)
     const img = page.getByAltText('Morning fog over a rainforest canopy')
     const shape = await img.evaluate((el: HTMLImageElement) => ({ natural: el.naturalWidth / el.naturalHeight, shown: el.clientWidth / el.clientHeight, w: el.clientWidth }))
-    // On a phone the picture is shown at its own 3:2 shape; on a wide screen its height is capped but the top is kept.
-    if (shape.w < 700) expect(Math.abs(shape.shown - shape.natural)).toBeLessThan(0.02)
-    expect(await img.evaluate((el) => getComputedStyle(el).objectPosition)).toMatch(/^50% 0(px|%)$/)
+    // On a phone the box is twice as wide for its height as the photo (3:1 against 3:2); wider screens cap the height further.
+    if (shape.w < 700) expect(Math.abs(shape.shown - shape.natural * 2)).toBeLessThan(0.05)
+    expect(await img.evaluate((el) => getComputedStyle(el).objectPosition)).toBe('50% 100%')
   })
 
   test('the page itself cannot scroll, so it cannot be dragged past its top or bottom', async ({ page }) => {
@@ -518,4 +518,22 @@ test('installed as an app, the page is exactly screen-tall and the page itself s
   })
   expect(m).toEqual({ standalone: true, html: 844, root: [0, 844], pageScrolled: 0, banner: 0 })
   await ctx.close()
+})
+
+test('zooming is blocked', async ({ page }) => {
+  await open(page)
+  const m = await page.evaluate(() => ({
+    viewport: document.querySelector('meta[name="viewport"]')!.getAttribute('content'),
+    touchAction: getComputedStyle(document.documentElement).touchAction,
+  }))
+  expect(m.viewport).toContain('maximum-scale=1')
+  expect(m.viewport).toContain('user-scalable=no')
+  expect(m.touchAction).toBe('pan-x pan-y')
+  // a pinch gesture is cancelled
+  const cancelled = await page.evaluate(() => {
+    const e = new Event('gesturestart', { cancelable: true })
+    document.dispatchEvent(e)
+    return e.defaultPrevented
+  })
+  expect(cancelled).toBe(true)
 })

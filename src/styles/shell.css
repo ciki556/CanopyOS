@@ -1,6 +1,7 @@
 /* banner + header */
-/* The banner shows the whole photo at its own 3:2 shape. Only on wide screens, where that would fill the
-   screen, is its height capped; then the bottom is trimmed and the top (sky and tree crowns) always stays. */
+/* The banner shows the lower half of the photo (the tree crowns in the fog): the picture is moved up by
+   half its height, so the box is 3:1 instead of the photo's 3:2 and keeps the bottom edge of the photo.
+   On wide screens the height is capped as well. */
 .banner {
   position: relative;
   border-radius: 0 0 14px 14px;
@@ -10,10 +11,10 @@
 .banner img {
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 2;
-  max-height: min(62vh, 560px);
+  aspect-ratio: 3 / 1;
+  max-height: min(31vh, 280px);
   object-fit: cover;
-  object-position: 50% 0;
+  object-position: 50% 100%;
   display: block;
 }
 /* A soft shade at the top of the photo so the status bar's clock and battery stay readable over it. */
