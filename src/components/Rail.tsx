@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { addDays, MON, pad, QUARTER_NAMES, quarterNow, startOfWeek, today, WEEKDAYS } from '../lib/dates'
 import { saveFile } from '../lib/platform'
 import { quarterStat } from '../lib/selectors'
-import { exportData, getState, importData, openModal, toast, useStore } from '../lib/store'
+import { exportData, getState, importData, lockNow, openModal, toast, useStore } from '../lib/store'
 import type { ModalState } from '../lib/types'
 import { Icon, type IconName } from './Icon'
 import { Panel } from './Panel'
@@ -209,26 +209,30 @@ const ACTIONS: { icon: IconName; label: string; modal: ModalState }[] = [
 ]
 
 /** The left rail: clock and time bars, quick actions, this year's quarters, and where the data is saved. */
-export function Rail() {
+export function Rail({ home }: { home: boolean }) {
   const s = useStore()
   const y = new Date().getFullYear()
   const qn = quarterNow()
   return (
     <aside className="rail">
-      <section className="panel">
-        <Clock />
-        <TimeBars />
-      </section>
-      <Panel label="Quick-Action">
-        <div className="qa">
-          {ACTIONS.map((a) => (
-            <button key={a.label} className="btn sm" onClick={() => openModal(a.modal)}>
-              <Icon n={a.icon} s={14} />
-              {a.label}
-            </button>
-          ))}
-        </div>
-      </Panel>
+      {home ? (
+        <>
+          <section className="panel">
+            <Clock />
+            <TimeBars />
+          </section>
+          <Panel label="Quick-Action">
+            <div className="qa">
+              {ACTIONS.map((a) => (
+                <button key={a.label} className="btn sm" onClick={() => openModal(a.modal)}>
+                  <Icon n={a.icon} s={14} />
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          </Panel>
+        </>
+      ) : null}
       <Panel label="Goal-Tracker" aside={<span className="num">{y}</span>}>
         <div className="qs">
           {([1, 2, 3, 4] as const).map((q) => {
@@ -256,12 +260,25 @@ export function Rail() {
             {s.backend === 'cloud'
               ? 'Saved to your Claude account. Only you can see it.'
               : s.backend === 'local'
-                ? 'Saved in this browser, on this device only. Export a backup now and then.'
+                ? s.lock === 'open'
+                  ? 'Saved on this device only, encrypted and locked with your PIN. Export a backup now and then; the backup file itself is not locked.'
+                  : 'Saved in this browser, on this device only. Export a backup now and then.'
                 : 'Connecting to your saved data…'}
           </span>
         </p>
         {/* Not while the saved data failed to load: a backup made then would be empty. */}
         {s.ready && !s.failed ? <Backup /> : null}
+        {s.lock === 'open' ? (
+          <div className="lock-acts">
+            <button type="button" className="btn sm" onClick={lockNow}>
+              <Icon n="lock" s={14} />
+              Lock now
+            </button>
+            <button type="button" className="btn sm" onClick={() => openModal({ type: 'pin' })}>
+              Change PIN
+            </button>
+          </div>
+        ) : null}
       </div>
     </aside>
   )

@@ -1,8 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
-import { saved, seed, seedData, today } from './seed'
+import { enter, open, saved, seed, seedData, TEST_PIN, today } from './seed'
 
 const noSidewaysScroll = async (page: Page) => {
-  const [content, viewport] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+  // The app scrolls inside #root, so that is where content wider than the screen would show up.
+  const [content, viewport] = await page.evaluate(() => {
+    const root = document.getElementById('root')!
+    return [Math.max(root.scrollWidth, document.documentElement.scrollWidth), window.innerWidth]
+  })
   expect(content, 'the page must not scroll sideways').toBeLessThanOrEqual(viewport)
 }
 
@@ -12,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('bottom bar', () => {
   test('has the five tabs and switches between them', async ({ page }) => {
-    await page.goto('./')
+    await open(page)
     const bar = page.getByRole('navigation', { name: 'Sections' })
     await expect(bar.getByRole('link')).toHaveCount(5)
     await expect(bar.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
@@ -34,25 +38,26 @@ test.describe('bottom bar', () => {
   })
 
   test('stays on screen while the page scrolls', async ({ page }) => {
-    await page.goto('./#projects')
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await open(page, '#projects')
+    await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 1e6))
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeInViewport()
   })
 })
 
 test.describe('habits', () => {
   test('ticking a habit on Home is saved and survives a reload', async ({ page }) => {
-    await page.goto('./')
+    await open(page)
     const box = page.getByRole('checkbox', { name: 'Read 20 pages' })
     await expect(box).not.toBeChecked()
     await box.check()
     expect((await saved(page)).habits.find((h: { id: string }) => h.id === 'h1').log[today()]).toBe(1)
     await page.reload()
+    await enter(page)
     await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeChecked()
   })
 
   test('the weekly grid adds a habit', async ({ page }) => {
-    await page.goto('./#habits')
+    await open(page, '#habits')
     await page.locator('#habit-add').fill('Stretch for 10 minutes')
     await page.locator('#habit-add').press('Enter')
     await expect(page.getByRole('button', { name: 'Stretch for 10 minutes' })).toBeVisible()
@@ -62,7 +67,7 @@ test.describe('habits', () => {
 
 test.describe('projects', () => {
   test('adds a task, edits it in the dialog and shows the change', async ({ page }) => {
-    await page.goto('./#projects')
+    await open(page, '#projects')
     await page.locator('#task-add-p1').fill('Write about page')
     await page.locator('#task-add-p1').press('Enter')
     await page.getByRole('button', { name: 'Write about page' }).first().click()
@@ -74,7 +79,7 @@ test.describe('projects', () => {
   })
 
   test('marking a task done records when', async ({ page }) => {
-    await page.goto('./#projects')
+    await open(page, '#projects')
     await page.getByRole('checkbox', { name: 'Done: Buy running shoes' }).check()
     const task = (await saved(page)).tasks.find((t: { id: string }) => t.id === 't4')
     expect(task.status).toBe('done')
@@ -82,7 +87,7 @@ test.describe('projects', () => {
   })
 
   test('the board and throughput tabs render', async ({ page }) => {
-    await page.goto('./#projects')
+    await open(page, '#projects')
     await page.getByRole('tab', { name: 'Board' }).click()
     await expect(page.locator('.lane')).toHaveCount(3)
     await noSidewaysScroll(page)
@@ -94,7 +99,7 @@ test.describe('projects', () => {
 
 test.describe('goals', () => {
   test('adds and completes a goal in the current quarter', async ({ page }) => {
-    await page.goto('./#goals')
+    await open(page, '#goals')
     const q = Math.floor(new Date().getMonth() / 3) + 1
     await page.locator(`#goal-add-${q}`).fill('Read 6 books')
     await page.locator(`#goal-add-${q}`).press('Enter')
@@ -106,7 +111,7 @@ test.describe('goals', () => {
 
 test.describe('focus timer', () => {
   test('counts down and keeps running on another tab', async ({ page }) => {
-    await page.goto('./')
+    await open(page)
     await page.getByRole('button', { name: 'Start' }).click()
     await expect(page.locator('.time')).not.toHaveText('25:00', { timeout: 4000 })
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Goals' }).click()
@@ -123,7 +128,7 @@ test.describe('Stat Check', () => {
   }
 
   test('takes the test, shows the result, keeps it after a reload and lists it in History', async ({ page }) => {
-    await page.goto('./#stats')
+    await open(page, '#stats')
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await answerAll(page)
     await expect(page.getByText(/^Lv\. \d+$/).first()).toBeVisible()
@@ -137,6 +142,7 @@ test.describe('Stat Check', () => {
     expect(data.statQuiz.active).toBe(false)
 
     await page.reload()
+    await enter(page)
     await expect(page.locator('.stat-row')).toHaveCount(10)
     await page.getByRole('tab', { name: 'History' }).click()
     await expect(page.getByRole('button', { name: 'Open' })).toHaveCount(1)
@@ -144,7 +150,7 @@ test.describe('Stat Check', () => {
   })
 
   test('progress survives closing the app mid-test, and Back returns to the previous question', async ({ page }) => {
-    await page.goto('./#stats')
+    await open(page, '#stats')
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     for (let i = 0; i < 5; i++) await page.locator('.opt').first().click()
     await expect(page.getByText('Question 6 of 32')).toBeVisible()
@@ -153,6 +159,7 @@ test.describe('Stat Check', () => {
     await expect(page.locator('.opt.on')).toHaveCount(1)
 
     await page.reload()
+    await enter(page)
     await page.getByRole('button', { name: /^Continue/ }).click()
     await expect(page.getByText('Question 5 of 32')).toBeVisible()
     await answerAll(page, 4)
@@ -160,7 +167,7 @@ test.describe('Stat Check', () => {
   })
 
   test('a second run shows the change since the first', async ({ page }) => {
-    await page.goto('./#stats')
+    await open(page, '#stats')
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await answerAll(page)
     await page.getByRole('button', { name: 'Retake' }).click()
@@ -171,7 +178,7 @@ test.describe('Stat Check', () => {
   })
 
   test('draws the share card', async ({ page }) => {
-    await page.goto('./#stats')
+    await open(page, '#stats')
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await answerAll(page)
     await page.getByRole('button', { name: 'Share card' }).click()
@@ -191,7 +198,7 @@ test.describe('training mode', () => {
 
   test('picks quests for the three weakest stats, checks in, and keeps the chain after a reload', async ({ page }) => {
     await seed(page, withRun())
-    await page.goto('./#stats')
+    await open(page, '#stats')
     await page.getByRole('tab', { name: 'Training' }).click()
     await expect(page.getByText('Missing two in a row breaks the chain.').first()).toBeVisible()
     await page.getByRole('button', { name: 'Start training' }).click()
@@ -209,6 +216,7 @@ test.describe('training mode', () => {
     expect(data.quests.find((q: { id: string }) => q.id === daily.id).log[today()]).toBe(1)
 
     await page.reload()
+    await enter(page)
     await page.getByRole('tab', { name: 'Training' }).click()
     await expect(page.locator(`#quest-check-full-${daily.id}`)).toBeChecked()
 
@@ -225,7 +233,7 @@ test.describe('training mode', () => {
       unit: 'conversations started', weeklyTarget: 3, log: {}, startedAt: today(), runId: 'run1', active: true, endedAt: null, createdAt: Date.now(),
     }
     await seed(page, { ...data, quests: [quest], training: { cycleStart: today(), baselineRunId: 'run1', retakeDismissed: null } })
-    await page.goto('./#stats')
+    await open(page, '#stats')
     await page.getByRole('tab', { name: 'Training' }).click()
     await page.locator('#count-full-plus-qc').click()
     await page.locator('#count-full-plus-qc').click()
@@ -239,7 +247,7 @@ test.describe('review regressions', () => {
     const data = seedData()
     data.projects[0].name = 'Community sports club website redesign, phase two and three'
     await seed(page, data)
-    await page.goto('./#projects')
+    await open(page, '#projects')
     await noSidewaysScroll(page)
     await page.getByRole('tab', { name: 'Board' }).click()
     await noSidewaysScroll(page)
@@ -250,7 +258,7 @@ test.describe('review regressions', () => {
   })
 
   test('a dialog keeps keyboard focus inside and hands it back when closed', async ({ page }) => {
-    await page.goto('./#goals')
+    await open(page)
     const opener = page.getByRole('button', { name: 'New goal' })
     await opener.focus()
     await page.keyboard.press('Enter')
@@ -272,7 +280,7 @@ test.describe('review regressions', () => {
       log: {}, startedAt: today(), runId: null, active: true, endedAt: null, createdAt: Date.now(),
     }
     await seed(page, { ...data, quests: [quest], training: { cycleStart: today(), baselineRunId: null, retakeDismissed: null } })
-    await page.goto('./#stats-training')
+    await open(page, '#stats-training')
     await expect(page.getByRole('tab', { name: 'Training' })).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByText('Day 1 of 30')).toBeVisible()
 
@@ -283,9 +291,9 @@ test.describe('review regressions', () => {
   })
 
   test('two tabs stay in step instead of overwriting each other', async ({ page, context }) => {
-    await page.goto('./')
+    await open(page)
     const other = await context.newPage()
-    await other.goto('./')
+    await open(other)
     await other.getByRole('checkbox', { name: 'Read 20 pages' }).check()
     await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeChecked()
     await page.getByRole('checkbox', { name: 'Drink 2 L of water' }).check()
@@ -296,7 +304,7 @@ test.describe('review regressions', () => {
 
   test('the four Stat Check sub-tabs fit a small phone', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
-    await page.goto('./#stats')
+    await open(page, '#stats')
     const tab = page.getByRole('tab', { name: 'Training' })
     const box = await tab.boundingBox()
     expect(box!.x + box!.width).toBeLessThanOrEqual(360)
@@ -306,7 +314,7 @@ test.describe('review regressions', () => {
 
 test('a double-tap on the last answer still lands on the results', async ({ page }) => {
   await seed(page)
-  await page.goto('./#stats')
+  await open(page, '#stats')
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   for (let i = 0; i < 31; i++) {
     await expect(page.getByText(`Question ${i + 1} of 32`)).toBeVisible()
@@ -317,4 +325,149 @@ test('a double-tap on the last answer still lands on the results', async ({ page
   await expect(page.locator('.stat-row')).toHaveCount(10)
   await expect(page.getByRole('tab', { name: 'Results' })).toHaveAttribute('aria-selected', 'true')
   expect((await saved(page)).statRuns).toHaveLength(1)
+})
+
+test.describe('PIN lock', () => {
+  test('a first visit sets a PIN, encrypts what was saved before, and every reload asks for it', async ({ page }) => {
+    await page.goto('./')
+    // nothing of the app is reachable before the PIN is set
+    await expect(page.getByRole('heading', { name: 'Set a PIN' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0)
+    await expect(page.getByText('Read 20 pages')).toHaveCount(0)
+
+    await page.locator('#pin-new').fill(TEST_PIN)
+    await page.locator('#pin-repeat').fill('999999')
+    await page.getByRole('button', { name: 'Set PIN and open' }).click()
+    await expect(page.getByText('The two PINs are not the same.')).toBeVisible()
+    await page.locator('#pin-repeat').fill(TEST_PIN)
+    await page.getByRole('button', { name: 'Set PIN and open' }).click()
+    await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeVisible()
+
+    // the old unencrypted copy is gone and nothing readable is left in storage
+    const raw = await page.evaluate(() => ({ plain: localStorage.getItem('canopy-os:data'), all: JSON.stringify(Object.entries(localStorage)) }))
+    expect(raw.plain).toBeNull()
+    expect(raw.all).not.toContain('Read 20 pages')
+    expect(raw.all).not.toContain('landlord')
+    expect(raw.all).not.toContain(TEST_PIN)
+    expect((await saved(page)).habits).toHaveLength(2)
+
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    await expect(page.getByText('Read 20 pages')).toHaveCount(0)
+    await page.locator('#pin').fill('111111')
+    await page.getByRole('button', { name: 'Unlock' }).click()
+    await expect(page.getByText(/Wrong PIN\. 3 tries left/)).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0)
+    await page.locator('#pin').fill(TEST_PIN)
+    await page.getByRole('button', { name: 'Unlock' }).click()
+    await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeVisible()
+  })
+
+  test('five wrong tries force a wait', async ({ page }) => {
+    await open(page)
+    await page.reload()
+    for (let i = 0; i < 5; i++) {
+      await page.locator('#pin').fill(`00000${i}`)
+      await page.getByRole('button', { name: 'Unlock' }).click()
+      await expect(page.locator('#pin')).toHaveValue('')
+      if (i < 4) await expect(page.locator('#pin')).toBeEnabled()
+    }
+    await expect(page.getByText(/Too many wrong tries\. Try again in \d+ seconds\./)).toBeVisible()
+    await expect(page.locator('#pin')).toBeDisabled()
+    // the wait survives a reload
+    await page.reload()
+    await expect(page.locator('#pin')).toBeDisabled()
+  })
+
+  test('"Lock now" locks, and the PIN can be changed', async ({ page }) => {
+    await open(page)
+    await page.getByRole('button', { name: 'Lock now' }).click()
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    await enter(page)
+
+    await page.getByRole('button', { name: 'Change PIN' }).click()
+    await page.locator('#pin-current').fill(TEST_PIN)
+    await page.locator('#pin-next').fill('135790')
+    await page.locator('#pin-next-repeat').fill('135790')
+    await page.getByRole('dialog').getByRole('button', { name: 'Change PIN' }).click()
+    await expect(page.getByText('PIN changed.')).toBeVisible()
+
+    await page.reload()
+    await page.locator('#pin').fill(TEST_PIN)
+    await page.getByRole('button', { name: 'Unlock' }).click()
+    await expect(page.getByText(/Wrong PIN/)).toBeVisible()
+    await enter(page, '135790')
+    await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeVisible()
+  })
+
+  test('forgetting the PIN can only be solved by erasing the device', async ({ page }) => {
+    await open(page)
+    await page.reload()
+    await page.getByText('Forgot your PIN?').click()
+    const erase = page.getByRole('button', { name: 'Erase this device and start over' })
+    await erase.click()
+    await page.getByRole('button', { name: 'Click again to erase everything on this device' }).click()
+    await expect(page.getByRole('heading', { name: 'Set a PIN' })).toBeVisible()
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('canopy-os:')))).toEqual([])
+  })
+})
+
+test.describe('layout', () => {
+  test('the banner, title, clock and quick actions are only on Home', async ({ page }) => {
+    await open(page)
+    await expect(page.getByRole('heading', { name: 'Canopy OS' })).toBeVisible()
+    await expect(page.getByAltText('Morning fog over a rainforest canopy')).toBeVisible()
+    await expect(page.getByText('Quick-Action')).toBeVisible()
+    await expect(page.getByText(/^Year:/)).toBeVisible()
+
+    for (const tab of ['Habits', 'Projects', 'Goals', 'Stats']) {
+      await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: tab }).click()
+      await expect(page.getByRole('heading', { name: 'Canopy OS' })).toHaveCount(0)
+      await expect(page.getByAltText('Morning fog over a rainforest canopy')).toHaveCount(0)
+      await expect(page.getByText('Quick-Action')).toHaveCount(0)
+      await expect(page.getByText(/^Year:/)).toHaveCount(0)
+      await expect(page.getByText('Goal-Tracker')).toBeVisible()
+    }
+  })
+
+  test('the banner shows the whole photo, uncropped on a phone', async ({ page }) => {
+    await open(page)
+    const img = page.getByAltText('Morning fog over a rainforest canopy')
+    const shape = await img.evaluate((el: HTMLImageElement) => ({ natural: el.naturalWidth / el.naturalHeight, shown: el.clientWidth / el.clientHeight, w: el.clientWidth }))
+    // On a phone the picture is shown at its own 3:2 shape; on a wide screen its height is capped but the top is kept.
+    if (shape.w < 700) expect(Math.abs(shape.shown - shape.natural)).toBeLessThan(0.02)
+    expect(await img.evaluate((el) => getComputedStyle(el).objectPosition)).toMatch(/^50% 0(px|%)$/)
+  })
+
+  test('the page itself cannot scroll, so it cannot be dragged past its top or bottom', async ({ page }) => {
+    await open(page, '#projects')
+    const m = await page.evaluate(() => {
+      const root = document.getElementById('root')!
+      const css = (el: Element) => getComputedStyle(el)
+      window.scrollTo(0, 500)
+      return {
+        docScrolls: document.documentElement.scrollHeight > window.innerHeight || window.scrollY !== 0,
+        htmlOver: css(document.documentElement).overscrollBehaviorY,
+        bodyOver: css(document.body).overscrollBehaviorY,
+        rootOver: css(root).overscrollBehaviorY,
+        rootScrolls: root.scrollHeight > root.clientHeight,
+      }
+    })
+    expect(m).toEqual({ docScrolls: false, htmlOver: 'none', bodyOver: 'none', rootOver: 'none', rootScrolls: true })
+  })
+})
+
+test('the built site ships a content security policy and nothing violates it', async ({ page }) => {
+  const violations: string[] = []
+  page.on('console', (msg) => {
+    if (/Content Security Policy|Refused to/i.test(msg.text()) && !/fonts\.(googleapis|gstatic)/.test(msg.text())) violations.push(msg.text())
+  })
+  await open(page)
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')
+  expect(csp).toContain("script-src 'self'")
+  expect(csp).toContain("object-src 'none'")
+  for (const tab of ['Habits', 'Projects', 'Goals', 'Stats']) {
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: tab }).click()
+  }
+  expect(violations).toEqual([])
 })

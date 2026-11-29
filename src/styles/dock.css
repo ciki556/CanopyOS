@@ -43,7 +43,7 @@
   color: var(--fg);
 }
 .dock-item.on {
-  background: #2c312b;
+  background: #353535;
   color: var(--fg);
   padding: 0 18px 0 15px;
 }
@@ -107,4 +107,16 @@
 }
 .shell.minimal > .notice {
   display: none;
+}
+
+/* Tabs other than Home have no banner or title: a little room at the top, and the running-timer chip. */
+.shell.inner {
+  padding-top: 18px;
+}
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+}
+.topbar:not(:empty) {
+  margin-bottom: 12px;
 }

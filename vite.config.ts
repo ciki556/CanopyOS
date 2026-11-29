@@ -1,6 +1,35 @@
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+
+/**
+ * What the built site is allowed to load and run. Scripts only from the site itself (no inline scripts,
+ * no eval), so text someone manages to inject cannot execute; fonts from Google; nothing may embed
+ * plugins or post forms elsewhere. Applied to the production build only (the dev server needs inline scripts).
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ')
+
+const securityMeta = (): Plugin => ({
+  name: 'canopy-security-meta',
+  apply: 'build',
+  transformIndexHtml: () => [
+    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY }, injectTo: 'head-prepend' },
+    { tag: 'meta', attrs: { name: 'referrer', content: 'no-referrer' }, injectTo: 'head-prepend' },
+  ],
+})
 
 // `--mode artifact` builds the copy that is published inside Claude (no service worker there).
 export default defineConfig(({ mode }) => ({
@@ -8,6 +37,8 @@ export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [
     react(),
+    // The copy published inside Claude gets its policy from Claude itself.
+    ...(mode === 'artifact' ? [] : [securityMeta()]),
     VitePWA({
       disable: mode === 'artifact',
       registerType: 'autoUpdate',
@@ -17,8 +48,8 @@ export default defineConfig(({ mode }) => ({
         name: 'Canopy OS',
         short_name: 'Canopy',
         description: 'Habits, projects, goals, a focus timer and Stat Check in one personal dashboard.',
-        theme_color: '#171917',
-        background_color: '#171917',
+        theme_color: '#1f1f1f',
+        background_color: '#1f1f1f',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '.',

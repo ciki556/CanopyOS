@@ -3,14 +3,21 @@
  *
  * State lives in one immutable snapshot (`getState()`); every change replaces it and notifies
  * subscribers. Changes are applied on screen first, then handed to a storage adapter:
- *   - "local": the whole snapshot in this browser's localStorage (the normal web app)
+ *   - "local": the whole snapshot in this browser's localStorage (the normal web app), encrypted and
+ *     locked with a PIN (see the "PIN lock" section below and lib/lock/)
  *   - "cloud": the Claude artifact database, when the app runs as a Claude artifact
  */
 import { useSyncExternalStore } from 'react'
+import { afterFailure, loadAttempts, NO_ATTEMPTS, saveAttempts, triesLeft, waitLeft } from './lock/attempts'
+import { createLock, cryptoAvailable, openLock, rewrapLock, validPin } from './lock/crypto'
+import {
+  createVaultWriter, decryptVault, eraseDevice, LOCK_KEY, parkUnreadableVault, readLock, readVault, VAULT_KEY, writeLock, writeVault,
+  type VaultWriter,
+} from './lock/vault'
 import { isObj, merge } from './merge'
 import { normalizeDoc, normalizeRows } from './normalize'
 import { createCloudAdapter, type CloudDb } from './storage/cloud'
-import { DATA_KEY, loadLocal, parseSnapshot, saveLocal } from './storage/local'
+import { DATA_KEY, loadLocal, lsGet, parseSnapshot, saveLocal } from './storage/local'
 import type { CollectionName, Collections, DeepPartial, DocName, Docs, ID, ModalState } from './types'
 
 export { merge } from './merge'
@@ -45,6 +52,11 @@ export interface AppState extends CollectionState, Docs {
   saveFailed: boolean
   /** saved data existed but could not be read; a copy was set aside */
   unreadable: boolean
+  /**
+   * The PIN lock: "off" where it does not apply (inside Claude, or a page not served over https),
+   * "setup" before a PIN has been chosen on this device, "locked" until the PIN is entered, "open" after.
+   */
+  lock: 'off' | 'setup' | 'locked' | 'open'
   toast: string | null
   modal: ModalState | null
 }
@@ -61,7 +73,7 @@ const emptyData = (): DataSnapshot => ({
 })
 
 const FLAGS = {
-  ready: false, synced: false, backend: 'pending', slow: false, failed: false, readOnly: false, saveFailed: false, unreadable: false,
+  ready: false, synced: false, backend: 'pending', slow: false, failed: false, readOnly: false, saveFailed: false, unreadable: false, lock: 'off',
   toast: null, modal: null,
 } as const
 
@@ -112,10 +124,17 @@ function toSnapshot(raw: Record<string, unknown> | null): DataSnapshot {
   return out as unknown as DataSnapshot
 }
 
-/** Browser storage: every change writes the whole snapshot. */
-function persistLocal(): void {
-  const ok = saveLocal(pickData(state))
+const noteSaveResult = (ok: boolean): void => {
   if (ok === state.saveFailed) setState({ saveFailed: !ok })
+}
+
+/** The encrypted writer, present once the PIN has been entered. */
+let vault: VaultWriter | null = null
+
+/** Browser storage: every change writes the whole snapshot (encrypted whenever the PIN lock is on). */
+function persistLocal(): void {
+  if (vault) vault.save(pickData(state))
+  else noteSaveResult(saveLocal(pickData(state)))
 }
 const localAdapter: Adapter = { setRow: persistLocal, patchRow: persistLocal, removeRow: persistLocal, setDoc: persistLocal }
 
@@ -219,6 +238,143 @@ export function importData(json: string): string | null {
   return null
 }
 
+/* ---------- PIN lock (web app only) ---------- */
+
+/** The key that decrypts the saved data. Only in memory, and only after the right PIN was entered. */
+let dataKey: CryptoKey | null = null
+
+const REFUSED = 'This browser refused to save. Free up some storage, or leave private browsing, and try again.'
+
+function openWith(key: CryptoKey, snapshot: DataSnapshot, unreadable: boolean): void {
+  dataKey = key
+  vault = createVaultWriter(key, noteSaveResult)
+  adapter = localAdapter
+  setState({ ...snapshot, lock: 'open', ready: true, synced: true, unreadable })
+}
+
+/** Another tab (or the installed app) changed something: follow it instead of overwriting it later. */
+function watchOtherTabs(): void {
+  window.addEventListener('storage', (e) => {
+    if (e.key === LOCK_KEY && e.newValue == null) {
+      // The data on this device was erased in another tab.
+      window.location.reload()
+      return
+    }
+    if (e.key !== VAULT_KEY || e.newValue == null || !dataKey) return
+    let raw: unknown = null
+    try {
+      raw = JSON.parse(e.newValue)
+    } catch {
+      return
+    }
+    void decryptVault(dataKey, raw).then((v) => {
+      if (v.data) setState(toSnapshot(v.data))
+    })
+  })
+}
+
+/**
+ * First run: sets the PIN and encrypts whatever was already saved on this device.
+ * Returns an error message, or null when the app is now open.
+ */
+export async function setupPin(pin: string): Promise<string | null> {
+  if (!validPin(pin)) return 'Use 4 to 12 digits.'
+  if (readLock()) return 'A PIN is already set on this device. Reload the page and enter it.'
+  const { record, key } = await createLock(pin)
+  const legacy = loadLocal()
+  const snapshot = toSnapshot(legacy.data)
+  // Encrypted copy first, then the lock record; the old unencrypted copy goes only once the new one reads back.
+  if (!(await writeVault(key, snapshot)) || !writeLock(record)) {
+    removeKeys(VAULT_KEY, LOCK_KEY)
+    return REFUSED
+  }
+  const check = await readVault(key)
+  if (!check.data) {
+    removeKeys(VAULT_KEY, LOCK_KEY)
+    return REFUSED
+  }
+  removeKeys(DATA_KEY)
+  openWith(key, snapshot, legacy.unreadable)
+  return null
+}
+
+export type UnlockResult =
+  | { ok: true }
+  /** wrong PIN; `waitMs` is how long the next try has to wait (0 while tries are still free) */
+  | { ok: false; reason: 'wrong'; waitMs: number; triesLeft: number }
+  /** too many wrong tries: nothing was checked */
+  | { ok: false; reason: 'wait'; waitMs: number }
+  | { ok: false; reason: 'error'; message: string }
+
+/** Checks a PIN against the lock record, counting wrong tries. Returns the data key when it is right. */
+async function checkPin(pin: string): Promise<{ key: CryptoKey } | Exclude<UnlockResult, { ok: true }>> {
+  const record = readLock()
+  if (!record) return { ok: false, reason: 'error', message: 'No PIN is set on this device. Reload the page.' }
+  const now = Date.now()
+  const tries = loadAttempts()
+  if (waitLeft(tries, now) > 0) return { ok: false, reason: 'wait', waitMs: waitLeft(tries, now) }
+  const key = validPin(pin) ? await openLock(pin, record) : null
+  if (!key) {
+    const next = afterFailure(tries, Date.now())
+    saveAttempts(next)
+    return { ok: false, reason: 'wrong', waitMs: waitLeft(next, Date.now()), triesLeft: triesLeft(next) }
+  }
+  saveAttempts(NO_ATTEMPTS)
+  return { key }
+}
+
+/** Enters the PIN: decrypts the saved data (first time after a load) or simply lifts the lock screen. */
+export async function unlock(pin: string): Promise<UnlockResult> {
+  const checked = await checkPin(pin)
+  if (!('key' in checked)) return checked
+  if (dataKey) {
+    // Already decrypted earlier in this visit: the data is still in memory, only the screen was locked.
+    setState({ lock: 'open' })
+    return { ok: true }
+  }
+  const stored = await readVault(checked.key)
+  // Right PIN but the saved data would not decrypt (damaged storage): keep the damaged copy before anything overwrites it.
+  if (stored.unreadable) parkUnreadableVault()
+  openWith(checked.key, toSnapshot(stored.data), stored.unreadable)
+  return { ok: true }
+}
+
+/** Puts the lock screen back. The data stays in memory so the focus timer and reminders keep working. */
+export function lockNow(): void {
+  if (state.lock === 'open') setState({ lock: 'locked', modal: null })
+}
+
+/** Changes the PIN. Returns an error message, or null on success. */
+export async function changePin(currentPin: string, newPin: string): Promise<string | null> {
+  if (!validPin(newPin)) return 'Use 4 to 12 digits for the new PIN.'
+  const checked = await checkPin(currentPin)
+  if (!('key' in checked)) {
+    if (checked.reason === 'wait') return 'Too many wrong tries. Wait a moment and try again.'
+    return checked.reason === 'wrong' ? 'The current PIN is not right.' : checked.message
+  }
+  const record = readLock()
+  const next = record ? await rewrapLock(currentPin, newPin, record) : null
+  if (!next) return 'The PIN could not be changed. Try again.'
+  return writeLock(next) ? null : REFUSED
+}
+
+/** "Forgot your PIN": erases everything saved on this device and starts over. */
+export function eraseAndRestart(): void {
+  eraseDevice()
+  window.location.reload()
+}
+
+function removeKeys(...keys: string[]): void {
+  try {
+    for (const k of keys) localStorage.removeItem(k)
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** True when this device still holds data saved before the PIN lock existed. */
+export const hasUnlockedData = (): boolean => lsGet<unknown>(DATA_KEY) != null
+
 /* ---------- boot ---------- */
 
 interface ClaudeHost {
@@ -243,15 +399,21 @@ export async function boot(): Promise<void> {
     db = null
   }
   if (!db) {
-    const { data, unreadable } = loadLocal()
     adapter = localAdapter
-    setState({ ...toSnapshot(data), backend: 'local', ready: true, synced: true, unreadable })
-    // Another tab or the installed app changed the data: take over its snapshot instead of overwriting it later.
-    window.addEventListener('storage', (e) => {
-      if (e.key !== DATA_KEY || e.newValue == null) return
-      const other = parseSnapshot(e.newValue)
-      if (other) setState(toSnapshot(other))
-    })
+    if (cryptoAvailable()) {
+      // The data stays locked until the PIN is entered; a first visit (or data from before the lock existed) sets one up.
+      setState({ backend: 'local', lock: readLock() ? 'locked' : 'setup' })
+      watchOtherTabs()
+    } else {
+      // No Web Crypto (the page is not served over https): the lock cannot work here, so run without it.
+      const { data, unreadable } = loadLocal()
+      setState({ ...toSnapshot(data), backend: 'local', ready: true, synced: true, unreadable })
+      window.addEventListener('storage', (e) => {
+        if (e.key !== DATA_KEY || e.newValue == null) return
+        const other = parseSnapshot(e.newValue)
+        if (other) setState(toSnapshot(other))
+      })
+    }
     // Ask the browser not to evict the data under storage pressure (it may say no; that is fine).
     void navigator.storage?.persist?.().catch(() => false)
     return
@@ -287,6 +449,8 @@ export async function boot(): Promise<void> {
 export function resetForTests(data: Partial<DataSnapshot> = {}): void {
   adapter = null
   booted = true
+  vault = null
+  dataKey = null
   state = { ...emptyData(), ...data, ...FLAGS, ready: true, synced: true, backend: 'local' }
   listeners.forEach((l) => l())
 }
@@ -295,3 +459,6 @@ export function resetForTests(data: Partial<DataSnapshot> = {}): void {
 export function setAdapterForTests(a: Adapter | null): void {
   adapter = a
 }
+
+/** Test helper: resolves once every queued encrypted write has reached storage. */
+export const savesSettledForTests = (): Promise<void> => vault?.idle() ?? Promise.resolve()

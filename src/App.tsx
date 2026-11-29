@@ -1,5 +1,6 @@
 import { Component, useEffect, type ReactNode } from 'react'
 import { BottomBar } from './components/BottomBar'
+import { LockScreen } from './components/LockScreen'
 import { Icon } from './components/Icon'
 import { Rail } from './components/Rail'
 import { GoalsView } from './features/goals/GoalsView'
@@ -10,6 +11,7 @@ import { ProjectsView } from './features/projects/ProjectsView'
 import { StatsView } from './features/stats/StatsView'
 import { ReminderWatcher } from './features/stats/ui/ReminderWatcher'
 import { useIsMinimalChrome } from './lib/chrome'
+import { useAutoLock } from './lib/lock/useAutoLock'
 import { CREDITS } from './lib/constants'
 import { clockText, MONTHS, WEEKDAYS } from './lib/dates'
 import { useRoute, type Route } from './lib/router'
@@ -67,31 +69,56 @@ export default function App() {
     void boot()
   }, [])
   useEffect(() => {
-    window.scrollTo(0, 0)
+    // The app scrolls inside #root, not the window (see base.css).
+    document.getElementById('root')?.scrollTo(0, 0)
   }, [route])
+
+  useAutoLock(s.lock === 'open')
+
+  // The web app shows nothing until the PIN has been set (first visit) or entered.
+  if (s.lock === 'setup' || s.lock === 'locked') {
+    return (
+      <>
+        <LockScreen mode={s.lock} />
+        {/* Keeps the daily reminder working while the screen is locked; its in-app note stays hidden. */}
+        <div hidden>
+          <ReminderWatcher />
+        </div>
+      </>
+    )
+  }
 
   const now = new Date()
   const hour = now.getHours()
   const greeting = hour < 5 ? 'Late night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
   const View = VIEWS[route]
+  const home = route === 'home'
 
   return (
-    <div className={'shell' + (minimal ? ' minimal' : '')}>
-      <div className="banner">
-        <img src="img/banner.jpg" alt="Morning fog over a rainforest canopy" />
-      </div>
-      <div className="mark">
-        <Icon n="leaf" s={30} />
-      </div>
-      <header className="head">
-        <div>
-          <h1>Canopy OS</h1>
-          <p>
-            {greeting}. It's {WEEKDAYS[now.getDay()]}, {MONTHS[now.getMonth()]} {now.getDate()}.
-          </p>
+    <div className={'shell' + (minimal ? ' minimal' : '') + (home ? '' : ' inner')}>
+      {home ? (
+        <>
+          <div className="banner">
+            <img src="img/banner.jpg" alt="Morning fog over a rainforest canopy" />
+          </div>
+          <div className="mark">
+            <Icon n="leaf" s={30} />
+          </div>
+          <header className="head">
+            <div>
+              <h1>Canopy OS</h1>
+              <p>
+                {greeting}. It's {WEEKDAYS[now.getDay()]}, {MONTHS[now.getMonth()]} {now.getDate()}.
+              </p>
+            </div>
+          </header>
+        </>
+      ) : (
+        // Other tabs start straight with their own heading; only a running focus timer shows up here.
+        <div className="topbar">
+          <TimerChip />
         </div>
-        <div className="chips">{route !== 'home' ? <TimerChip /> : null}</div>
-      </header>
+      )}
 
       {s.slow ? <div className="notice warn">Your saved data can't be reached yet. Still trying; anything shown may be out of date.</div> : null}
       {s.failed ? <div className="notice warn">Your saved data didn't load. Reload the page to try again.</div> : null}
@@ -121,7 +148,7 @@ export default function App() {
       <ReminderWatcher />
 
       <div className="layout">
-        <Rail />
+        <Rail home={home} />
         <main className="main">
           <ScreenBoundary resetKey={route}>
             <View />

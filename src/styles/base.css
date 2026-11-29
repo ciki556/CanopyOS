@@ -3,12 +3,12 @@
    letter-spaced labels. One committed dark look, by request. */
 :root {
   color-scheme: dark;
-  --bg: #171917;
-  --panel: #1d201d;
-  --card: #242824;
-  --card-2: #2c312b;
-  --line: #30352f;
-  --line-2: #444b42;
+  --bg: #1f1f1f;
+  --panel: #262626;
+  --card: #2d2d2d;
+  --card-2: #353535;
+  --line: #383838;
+  --line-2: #4c4c4c;
   --fg: #e6e8e2;
   --fg-2: #b3b8ad;
   --fg-3: #8a9084;
@@ -44,7 +44,30 @@
 * {
   box-sizing: border-box;
 }
+/* The page itself never scrolls, so it cannot be dragged past its top or bottom (no rubber-band bounce and
+   no pull-to-refresh). All scrolling happens inside #root. */
+html {
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  overflow: clip;
+  overscroll-behavior: none;
+}
+#root {
+  /* Also the anchor for absolutely positioned bits (hidden labels and inputs), so they scroll with the
+     content instead of stretching the page underneath. */
+  position: relative;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
 body {
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+  overscroll-behavior: none;
   margin: 0;
   background: var(--bg);
   color: var(--fg);
