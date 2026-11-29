@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../../../components/Icon'
 import { Panel } from '../../../components/Panel'
-import { saveFile } from '../../../lib/platform'
+import { isArtifact, saveFile } from '../../../lib/platform'
 import { toast } from '../../../lib/store'
 import {
   buildIcs,
@@ -34,7 +34,22 @@ const STATE: Record<NotificationState, { text: string; tone: 'ok' | 'warn' | 'pl
  * The daily reminder's settings: on or off and the time, what this browser allows, and the calendar
  * file for a reminder that does not depend on the app being open. Kept per device.
  */
-export function ReminderSettings({ pendingCount }: ReminderSettingsProps) {
+export function ReminderSettings(props: ReminderSettingsProps) {
+  // Inside Claude an artifact can neither show notifications nor save a calendar file.
+  if (isArtifact()) {
+    return (
+      <Panel label="Daily-Reminder">
+        <p className="rem-limit">
+          Reminders are not available inside Claude. Open Canopy OS as the web app (ideally added to your home screen) to get a daily
+          notification or a calendar reminder.
+        </p>
+      </Panel>
+    )
+  }
+  return <ReminderControls {...props} />
+}
+
+function ReminderControls({ pendingCount }: ReminderSettingsProps) {
   const prefs = useReminder()
   const [perm, setPerm] = useState<NotificationState>(notificationState)
   /** what is in the time field while it is not a whole time (cleared, or half typed); null once it is */
