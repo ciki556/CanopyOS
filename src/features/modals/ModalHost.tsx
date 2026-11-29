@@ -2,7 +2,6 @@ import { useStore } from '../../lib/store'
 import { EventModal } from './EventModal'
 import { GoalModal } from './GoalModal'
 import { NamedModal } from './NamedModal'
-import { PinModal } from './PinModal'
 import { TaskModal } from './TaskModal'
 
 /**
@@ -23,7 +22,5 @@ export function ModalHost() {
       return <GoalModal key="goal" />
     case 'event':
       return <EventModal key="event" />
-    case 'pin':
-      return <PinModal key="pin" />
   }
 }

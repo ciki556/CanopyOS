@@ -66,22 +66,13 @@ export async function seed(page: Page, data: object = seedData()): Promise<void>
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort())
 }
 
-/** The PIN used by the tests (not anyone's real one). */
+/** The PIN the test build accepts (see playwright.config.ts); not the app's real PIN. */
 export const TEST_PIN = '246810'
 
-/** Gets past the PIN screen: sets the PIN on a first visit, enters it on later ones. */
+/** Gets past the PIN screen. */
 export async function enter(page: Page, pin: string = TEST_PIN): Promise<void> {
-  const fresh = page.locator('#pin-new')
-  const again = page.locator('#pin')
-  await expect(fresh.or(again)).toBeVisible()
-  if (await fresh.isVisible()) {
-    await fresh.fill(pin)
-    await page.locator('#pin-repeat').fill(pin)
-    await page.getByRole('button', { name: 'Set PIN and open' }).click()
-  } else {
-    await again.fill(pin)
-    await page.getByRole('button', { name: 'Unlock' }).click()
-  }
+  await page.locator('#pin').fill(pin)
+  await page.getByRole('button', { name: 'Unlock' }).click()
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible()
 }
 

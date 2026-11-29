@@ -93,7 +93,7 @@ export default function App() {
   }, [locked])
 
   // Nothing of the app is rendered until the PIN has been set (first visit) or entered once.
-  if (locked && !s.ready) return <LockScreen mode={s.lock as 'setup' | 'locked'} />
+  if (locked && !s.ready) return <LockScreen />
 
   const now = new Date()
   const hour = now.getHours()
@@ -103,7 +103,7 @@ export default function App() {
 
   return (
     <>
-      {locked ? <LockScreen mode={s.lock as 'setup' | 'locked'} /> : null}
+      {locked ? <LockScreen /> : null}
       <div className={'shell' + (minimal ? ' minimal' : '') + (home ? '' : ' inner')} hidden={locked} inert={locked}>
         {home ? (
           <>

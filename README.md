@@ -28,27 +28,25 @@ in every day.
 
 ## The PIN lock
 
-The first time you open the app on a device it asks you to choose a PIN (4 to 12 digits). After that it
-asks for the PIN every time it opens, and again when it comes back after 30 seconds or more in the
-background. *Lock now* and *Change PIN* are in the side panel. Locking keeps your place: unlocking returns
-to the same screen with anything you were typing still there.
+The app has one PIN, and it asks for it every time the app is opened from scratch (and after *Lock now*,
+in the side panel). Switching to another app and back does not lock it. There is no setup and no way to
+change or reset the PIN from inside the app, so someone who finds the public link cannot get in.
 
-- The PIN is never stored and is not in this repository. It is stretched (PBKDF2, 600,000 rounds) into
-  a key that unlocks a random data key; everything you save is encrypted with that (AES-GCM).
-  Changing the PIN makes a new data key and encrypts everything again.
+- The PIN is not written in this repository. `src/lib/lock/gate.ts` holds only a one-way fingerprint of
+  it (PBKDF2-SHA256, 600,000 rounds), enough to check an entered PIN but not to read it back. The comment
+  in that file shows how to change the PIN. A 6-digit PIN has only a million possibilities, so someone
+  determined could still work it out from the fingerprint with a fast computer; it keeps casual visitors
+  out, it is not a vault.
+- What you save never leaves your device. Everything is encrypted (AES-GCM) under a random key that the
+  PIN unlocks, so someone looking at the browser's storage sees nothing readable.
 - You get five tries. After the fifth wrong one in a row you have to wait 30 seconds, and each further
   wrong try doubles the wait, up to 15 minutes.
-- **A forgotten PIN cannot be recovered.** The lock screen offers *Erase this device and start over*;
-  you can then import a backup file.
 - **Backup files are not encrypted.** *Export backup* writes a plain file so it can be restored on any
   device. Keep it somewhere safe.
 - **The lock needs a secure page:** the published site (https) or `localhost`. Opened over plain http
   (for example the dev server's "Network" address on your phone), the browser offers no encryption, so
   the app runs without a PIN and stores data unencrypted.
-- What the lock does and does not do: it keeps your data from someone who picks up your phone or looks
-  at the browser's storage. It cannot stop someone who copies the storage and tries every PIN on their
-  own computer; a longer PIN makes that much slower. Small non-personal settings (timer lengths, reminder
-  time, the last tab you used) are stored unencrypted.
+- Small non-personal settings (timer lengths, reminder time, the last tab you used) are stored unencrypted.
 - The copy that runs inside Claude as an artifact has no PIN; it is behind your Claude login instead.
 
 The site also ships a content security policy (only its own scripts may run), and every push is

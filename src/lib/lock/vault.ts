@@ -153,23 +153,6 @@ export function createVaultWriter(getSession: () => Session | null, onResult: (o
   }
 }
 
-/** Every key the app keeps in this browser starts with this. */
-export const ALL_KEYS_PREFIX = 'canopy-os:'
-
-/** Erases everything the app saved on this device (used by "Forgot your PIN"). */
-export function eraseDevice(): void {
-  try {
-    const doomed: string[] = []
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)
-      if (k && k.startsWith(ALL_KEYS_PREFIX)) doomed.push(k)
-    }
-    for (const k of doomed) localStorage.removeItem(k)
-  } catch {
-    /* storage unavailable: nothing to erase */
-  }
-}
-
 /**
  * Runs `task` while holding a device-wide lock (all tabs), where the browser offers one, so two tabs
  * setting a PIN at the same moment cannot both go ahead.

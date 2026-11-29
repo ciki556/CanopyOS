@@ -328,22 +328,23 @@ test('a double-tap on the last answer still lands on the results', async ({ page
 })
 
 test.describe('PIN lock', () => {
-  test('a first visit sets a PIN, encrypts what was saved before, and every reload asks for it', async ({ page }) => {
+  test('there is no setup: only the app\'s PIN opens it, and every fresh start asks again', async ({ page }) => {
     await page.goto('./')
-    // nothing of the app is reachable before the PIN is set
-    await expect(page.getByRole('heading', { name: 'Set a PIN' })).toBeVisible()
+    // nothing of the app is reachable before the PIN
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    await expect(page.getByText(/Set a PIN|PIN again|Change PIN/)).toHaveCount(0)
     await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0)
     await expect(page.getByText('Read 20 pages')).toHaveCount(0)
 
-    await page.locator('#pin-new').fill(TEST_PIN)
-    await page.locator('#pin-repeat').fill('999999')
-    await page.getByRole('button', { name: 'Set PIN and open' }).click()
-    await expect(page.getByText('The two PINs are not the same.')).toBeVisible()
-    await page.locator('#pin-repeat').fill(TEST_PIN)
-    await page.getByRole('button', { name: 'Set PIN and open' }).click()
-    await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeVisible()
+    await page.locator('#pin').fill('135790')
+    await page.getByRole('button', { name: 'Unlock' }).click()
+    await expect(page.getByText(/Wrong PIN\. 4 tries left/)).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0)
+    expect(await page.evaluate(() => localStorage.getItem('canopy-os:vault'))).toBeNull()
 
-    // the old unencrypted copy is gone and nothing readable is left in storage
+    await enter(page)
+    await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeVisible()
+    // what was saved before is now encrypted, and no readable copy is left
     const raw = await page.evaluate(() => ({ plain: localStorage.getItem('canopy-os:data'), all: JSON.stringify(Object.entries(localStorage)) }))
     expect(raw.plain).toBeNull()
     expect(raw.all).not.toContain('Read 20 pages')
@@ -351,15 +352,20 @@ test.describe('PIN lock', () => {
     expect(raw.all).not.toContain(TEST_PIN)
     expect((await saved(page)).habits).toHaveLength(2)
 
+    // switching away and back does not lock it
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+      document.dispatchEvent(new Event('visibilitychange'))
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeVisible()
+
+    // a fresh start always asks
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
     await expect(page.getByText('Read 20 pages')).toHaveCount(0)
-    await page.locator('#pin').fill('111111')
-    await page.getByRole('button', { name: 'Unlock' }).click()
-    await expect(page.getByText(/Wrong PIN\. 4 tries left/)).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0)
-    await page.locator('#pin').fill(TEST_PIN)
-    await page.getByRole('button', { name: 'Unlock' }).click()
+    await enter(page)
     await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeVisible()
   })
 
@@ -382,40 +388,14 @@ test.describe('PIN lock', () => {
     await expect(page.getByRole('button', { name: 'Unlock' })).toBeDisabled()
   })
 
-  test('"Lock now" locks, and the PIN can be changed', async ({ page }) => {
+  test('"Lock now" locks, and there is no way to change or erase the PIN from the app', async ({ page }) => {
     await open(page)
+    await expect(page.getByRole('button', { name: 'Change PIN' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Lock now' }).click()
     await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    await expect(page.getByText(/Forgot your PIN|Erase this device/)).toHaveCount(0)
     await enter(page)
-
-    await page.getByRole('button', { name: 'Change PIN' }).click()
-    await page.locator('#pin-current').fill(TEST_PIN)
-    await page.locator('#pin-next').fill('135790')
-    await page.locator('#pin-next-repeat').fill('135790')
-    await page.getByRole('dialog').getByRole('button', { name: 'Change PIN' }).click()
-    await expect(page.getByText('PIN changed.')).toBeVisible()
-
-    await page.reload()
-    await page.locator('#pin').fill(TEST_PIN)
-    await page.getByRole('button', { name: 'Unlock' }).click()
-    await expect(page.getByText(/Wrong PIN/)).toBeVisible()
-    await enter(page, '135790')
     await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeVisible()
-  })
-
-  test('forgetting the PIN can only be solved by erasing the device', async ({ page }) => {
-    await open(page)
-    await page.reload()
-    await page.getByText('Forgot your PIN?').click()
-    const erase = page.getByRole('button', { name: 'Erase this device and start over' })
-    await erase.click()
-    // a quick second click (a double-click) is ignored
-    await page.getByRole('button', { name: 'Click again to erase everything on this device' }).click()
-    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
-    await page.waitForTimeout(1000)
-    await page.getByRole('button', { name: 'Click again to erase everything on this device' }).click()
-    await expect(page.getByRole('heading', { name: 'Set a PIN' })).toBeVisible()
-    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('canopy-os:')))).toEqual([])
   })
 })
 
@@ -482,7 +462,7 @@ test('the built site ships a content security policy and nothing violates it', a
 test.describe('PIN lock, after review', () => {
   test('the PIN field is not a password field, so password managers do not offer to save it', async ({ page }) => {
     await page.goto('./')
-    const field = page.locator('#pin-new')
+    const field = page.locator('#pin')
     await expect(field).toHaveAttribute('type', 'text')
     await expect(field).toHaveAttribute('inputmode', 'numeric')
     expect(await field.evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-text-security'))).toBe('disc')
@@ -490,19 +470,11 @@ test.describe('PIN lock, after review', () => {
   })
 
   test('locking keeps the page and a half-written dialog where they were', async ({ page }) => {
-    await page.clock.install()
     await open(page, '#projects')
     await page.getByRole('button', { name: 'New task' }).first().click()
     await page.locator('#task-title').fill('Half-written task')
-    // 31 seconds in the background, the way the app locks itself
-    const setHidden = (hidden: boolean) =>
-      page.evaluate((h) => {
-        Object.defineProperty(document, 'hidden', { configurable: true, get: () => h })
-        document.dispatchEvent(new Event('visibilitychange'))
-      }, hidden)
-    await setHidden(true)
-    await page.clock.fastForward(31_000)
-    await setHidden(false)
+    // the dialog covers "Lock now"; lock the way that button does
+    await page.evaluate(() => (document.querySelector('.lock-acts .btn') as HTMLButtonElement).click())
     await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
     // nothing of the app can be reached while locked, and its keyboard shortcuts are off
     await expect(page.getByRole('dialog')).toBeHidden()
@@ -510,21 +482,6 @@ test.describe('PIN lock, after review', () => {
     await page.keyboard.press('Escape')
     await enter(page)
     await expect(page.locator('#task-title')).toHaveValue('Half-written task')
-  })
-
-  test('setting the clock back while in the background does not skip the PIN', async ({ page }) => {
-    await page.clock.install()
-    await open(page)
-    await page.evaluate(() => {
-      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
-      document.dispatchEvent(new Event('visibilitychange'))
-    })
-    await page.clock.setSystemTime(Date.now() - 3_600_000)
-    await page.evaluate(() => {
-      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false })
-      document.dispatchEvent(new Event('visibilitychange'))
-    })
-    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
   })
 
   test('a swipe or wheel that starts on the bottom bar still scrolls the page', async ({ page }) => {

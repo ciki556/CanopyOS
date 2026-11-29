@@ -274,9 +274,6 @@ export function Rail({ home }: { home: boolean }) {
               <Icon n="lock" s={14} />
               Lock now
             </button>
-            <button type="button" className="btn sm" onClick={() => openModal({ type: 'pin' })}>
-              Change PIN
-            </button>
           </div>
         ) : null}
       </div>

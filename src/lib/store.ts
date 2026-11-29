@@ -10,8 +10,9 @@
 import { useSyncExternalStore } from 'react'
 import { afterFailure, loadAttempts, NO_ATTEMPTS, saveAttempts, triesLeft, waitLeft } from './lock/attempts'
 import { createLock, cryptoAvailable, decryptJson, encryptJson, openLock, validPin, type Box, type LockRecord } from './lock/crypto'
+import { gateMatches } from './lock/gate'
 import {
-  createVaultWriter, eraseDevice, openRecord, readAside, readVaultRecord, sealRecord, setDamagedVaultAside, VAULT_KEY, withDeviceLock,
+  createVaultWriter, openRecord, readAside, readVaultRecord, sealRecord, setDamagedVaultAside, VAULT_KEY, withDeviceLock,
   writeVaultRecord, type Session, type VaultRecord, type VaultWriter,
 } from './lock/vault'
 import { isObj, merge } from './merge'
@@ -54,7 +55,8 @@ export interface AppState extends CollectionState, Docs {
   unreadable: boolean
   /**
    * The PIN lock: "off" where it does not apply (inside Claude, or a page not served over https),
-   * "setup" before a PIN has been chosen on this device, "locked" until the PIN is entered, "open" after.
+   * "setup" on a device where nothing has been encrypted yet (the PIN screen looks the same),
+   * "locked" until the PIN is entered, "open" after.
    */
   lock: 'off' | 'setup' | 'locked' | 'open'
   toast: string | null
@@ -328,20 +330,23 @@ function watchOtherTabs(): void {
   })
 }
 
-export interface SetupResult {
+interface FirstOpen {
   /** null when the app is now open */
   error: string | null
   /** the device still holds data saved before the lock; offer to download it */
   offerBackup?: boolean
 }
 
-/** First run: sets the PIN and encrypts whatever was already saved on this device. */
-export async function setupPin(pin: string): Promise<SetupResult> {
-  if (!validPin(pin)) return { error: 'Use 4 to 12 digits.' }
+/**
+ * The first time the right PIN is entered on a device: encrypts whatever was already saved here (by the
+ * version of the app before the lock) and opens the app.
+ */
+async function firstOpen(pin: string): Promise<FirstOpen> {
   return withDeviceLock('canopy-os:setup', async () => {
     if (readVaultRecord().record) {
+      // Another tab got there first: open with what it wrote.
       setState({ lock: 'locked' })
-      return { error: 'A PIN was already set on this device. Enter it to open.' }
+      return { error: 'Enter the PIN once more to open.' }
     }
     const { record: lock, key } = await createLock(pin)
     const legacyRaw = readRaw(DATA_KEY)
@@ -355,7 +360,7 @@ export async function setupPin(pin: string): Promise<SetupResult> {
     // Another tab may have finished first while this one was working (where the browser has no cross-tab lock).
     if (readVaultRecord().record) {
       setState({ lock: 'locked' })
-      return { error: 'A PIN was already set on this device. Enter it to open.' }
+      return { error: 'Enter the PIN once more to open.' }
     }
     let written = writeVaultRecord(record)
     if (!written && legacyRaw != null) {
@@ -394,23 +399,31 @@ export type UnlockResult =
   | { ok: false; reason: 'wrong'; waitMs: number; triesLeft: number }
   /** too many wrong tries: nothing was checked */
   | { ok: false; reason: 'wait'; waitMs: number }
-  | { ok: false; reason: 'error'; message: string }
+  | { ok: false; reason: 'error'; message: string; offerBackup?: boolean }
 
 /**
  * Checks a PIN against the stored lock. The try is counted BEFORE the slow check and cleared only when it
  * was right, so guesses sent from several tabs at once, or a reload during the check, still count.
  */
-async function checkPin(pin: string): Promise<{ key: CryptoKey; record: VaultRecord } | Exclude<UnlockResult, { ok: true }>> {
-  const { record } = readVaultRecord()
-  if (!record) return { ok: false, reason: 'error', message: 'No PIN is set on this device. Reload the page.' }
-  if (!validPin(pin)) return { ok: false, reason: 'error', message: 'A PIN is 4 to 12 digits.' }
+async function checkPin(
+  pin: string,
+): Promise<{ key: CryptoKey; record: VaultRecord } | { first: true } | Exclude<UnlockResult, { ok: true }>> {
+  if (!validPin(pin)) return { ok: false, reason: 'error', message: 'The PIN is 4 to 12 digits.' }
   const now = Date.now()
   const tries = loadAttempts(now)
   if (waitLeft(tries, now) > 0) return { ok: false, reason: 'wait', waitMs: waitLeft(tries, now) }
   const counted = afterFailure(tries, now)
   saveAttempts(counted)
+  const wrong = { ok: false as const, reason: 'wrong' as const, waitMs: waitLeft(counted, Date.now()), triesLeft: triesLeft(counted) }
+  const { record } = readVaultRecord()
+  if (!record) {
+    // Nothing encrypted on this device yet: the PIN is checked against the app's own PIN.
+    if (!(await gateMatches(pin))) return wrong
+    saveAttempts(NO_ATTEMPTS)
+    return { first: true }
+  }
   const key = await openLock(pin, record.lock)
-  if (!key) return { ok: false, reason: 'wrong', waitMs: waitLeft(counted, Date.now()), triesLeft: triesLeft(counted) }
+  if (!key) return wrong
   saveAttempts(NO_ATTEMPTS)
   return { key, record }
 }
@@ -418,6 +431,10 @@ async function checkPin(pin: string): Promise<{ key: CryptoKey; record: VaultRec
 /** Enters the PIN: decrypts the saved data (first time after a load) or lifts the lock screen. */
 export async function unlock(pin: string): Promise<UnlockResult> {
   const checked = await checkPin(pin)
+  if ('first' in checked) {
+    const opened = await firstOpen(pin)
+    return opened.error ? { ok: false, reason: 'error', message: opened.error, offerBackup: opened.offerBackup } : { ok: true }
+  }
   if (!('key' in checked)) return checked
   if (session) {
     // Already open earlier in this visit: the data is in memory, only the screen was locked.
@@ -443,51 +460,14 @@ export async function unlock(pin: string): Promise<UnlockResult> {
 }
 
 /**
- * Puts the lock screen back. The data stays in memory (so the focus timer and reminders keep working)
- * and the app stays where it was underneath, so nothing being typed is lost.
+ * Puts the lock screen back ("Lock now"). The data stays in memory (so the focus timer and reminders keep
+ * working) and the app stays where it was underneath, so nothing being typed is lost. Opening the app
+ * from scratch always starts locked, because the key is never stored.
  */
 export function lockNow(): void {
   if (state.lock === 'open') setState({ lock: 'locked' })
 }
 
-/**
- * Changes the PIN. A NEW data key is made and everything is encrypted again, so the old PIN (and any old
- * copy of the lock) can never open data saved after the change. Returns an error message, or null.
- */
-export async function changePin(currentPin: string, newPin: string): Promise<string | null> {
-  if (!validPin(newPin)) return 'Use 4 to 12 digits for the new PIN.'
-  const old = session
-  if (!old || !vault) return 'Unlock the app first.'
-  const checked = await checkPin(currentPin)
-  if (!('key' in checked)) {
-    if (checked.reason === 'wait') return 'Too many wrong tries. Wait a moment and try again.'
-    return checked.reason === 'wrong' ? 'The current PIN is not right.' : checked.message
-  }
-  try {
-    await decryptJson(checked.key, old.check)
-  } catch {
-    return 'The PIN on this device was changed. Reload the page.'
-  }
-  const { record: lock, key } = await createLock(newPin)
-  const texts = await readAside(old.key, old.aside)
-  const aside = texts.length ? await encryptJson(key, { texts }) : undefined
-  const next = await startSession(key, lock, aside)
-  // One write replaces lock and data together, with nothing else writing in between.
-  return vault.exclusive(async () => {
-    if (!writeVaultRecord(await sealRecord(next, pickData(state)))) return REFUSED
-    session = next
-    return null
-  })
-}
-
-/** "Forgot your PIN": erases everything saved on this device and starts over. */
-export function eraseAndRestart(): void {
-  eraseDevice()
-  window.location.reload()
-}
-
-/** True when this device still holds data saved before the PIN lock existed. */
-export const hasUnlockedData = (): boolean => readRaw(DATA_KEY) != null
 
 /* ---------- boot ---------- */
 
