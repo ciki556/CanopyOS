@@ -11,7 +11,9 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:artifact": "tsc -b && vite build --mode artifact && node scripts/build-artifact.mjs",
+    "check": "tsc -b && oxlint && vitest run"
   },
   "dependencies": {
     "react": "^19.3.1",

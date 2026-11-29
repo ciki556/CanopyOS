@@ -1,0 +1,183 @@
+import { expect, test, type Page } from '@playwright/test'
+import { saved, seed, today } from './seed'
+
+const noSidewaysScroll = async (page: Page) => {
+  const [content, viewport] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+  expect(content, 'the page must not scroll sideways').toBeLessThanOrEqual(viewport)
+}
+
+test.beforeEach(async ({ page }) => {
+  await seed(page)
+})
+
+test.describe('bottom bar', () => {
+  test('has the five tabs and switches between them', async ({ page }) => {
+    await page.goto('./')
+    const bar = page.getByRole('navigation', { name: 'Sections' })
+    await expect(bar.getByRole('link')).toHaveCount(5)
+    await expect(bar.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+
+    for (const [tab, heading] of [
+      ['Habits', 'Habit Tracker'],
+      ['Projects', 'Projects & Tasks'],
+      ['Goals', 'Goals'],
+      ['Stats', 'Stat Check'],
+    ] as const) {
+      await bar.getByRole('link', { name: tab }).click()
+      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+      await expect(bar.getByRole('link', { name: tab })).toHaveAttribute('aria-current', 'page')
+      await noSidewaysScroll(page)
+    }
+    await bar.getByRole('link', { name: 'Home' }).click()
+    await expect(page.getByText("Today's-Habits")).toBeVisible()
+    await noSidewaysScroll(page)
+  })
+
+  test('stays on screen while the page scrolls', async ({ page }) => {
+    await page.goto('./#projects')
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toBeInViewport()
+  })
+})
+
+test.describe('habits', () => {
+  test('ticking a habit on Home is saved and survives a reload', async ({ page }) => {
+    await page.goto('./')
+    const box = page.getByRole('checkbox', { name: 'Read 20 pages' })
+    await expect(box).not.toBeChecked()
+    await box.check()
+    expect((await saved(page)).habits.find((h: { id: string }) => h.id === 'h1').log[today()]).toBe(1)
+    await page.reload()
+    await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeChecked()
+  })
+
+  test('the weekly grid adds a habit', async ({ page }) => {
+    await page.goto('./#habits')
+    await page.locator('#habit-add').fill('Stretch for 10 minutes')
+    await page.locator('#habit-add').press('Enter')
+    await expect(page.getByRole('button', { name: 'Stretch for 10 minutes' })).toBeVisible()
+    expect((await saved(page)).habits).toHaveLength(3)
+  })
+})
+
+test.describe('projects', () => {
+  test('adds a task, edits it in the dialog and shows the change', async ({ page }) => {
+    await page.goto('./#projects')
+    await page.locator('#task-add-p1').fill('Write about page')
+    await page.locator('#task-add-p1').press('Enter')
+    await page.getByRole('button', { name: 'Write about page' }).first().click()
+    await page.locator('#task-priority').selectOption('high')
+    await page.locator('#task-tags').fill('Writing, Launch')
+    await page.getByRole('button', { name: 'Save task' }).click()
+    const task = (await saved(page)).tasks.find((t: { title: string }) => t.title === 'Write about page')
+    expect(task).toMatchObject({ projectId: 'p1', priority: 'high', tags: ['Writing', 'Launch'], status: 'todo' })
+  })
+
+  test('marking a task done records when', async ({ page }) => {
+    await page.goto('./#projects')
+    await page.getByRole('checkbox', { name: 'Done: Buy running shoes' }).check()
+    const task = (await saved(page)).tasks.find((t: { id: string }) => t.id === 't4')
+    expect(task.status).toBe('done')
+    expect(task.doneAt).toBeGreaterThan(0)
+  })
+
+  test('the board and throughput tabs render', async ({ page }) => {
+    await page.goto('./#projects')
+    await page.getByRole('tab', { name: 'Board' }).click()
+    await expect(page.locator('.lane')).toHaveCount(3)
+    await noSidewaysScroll(page)
+    await page.getByRole('tab', { name: 'Throughput' }).click()
+    await expect(page.getByText('Weekly throughput')).toBeVisible()
+    await noSidewaysScroll(page)
+  })
+})
+
+test.describe('goals', () => {
+  test('adds and completes a goal in the current quarter', async ({ page }) => {
+    await page.goto('./#goals')
+    const q = Math.floor(new Date().getMonth() / 3) + 1
+    await page.locator(`#goal-add-${q}`).fill('Read 6 books')
+    await page.locator(`#goal-add-${q}`).press('Enter')
+    await page.getByRole('checkbox', { name: 'Read 6 books' }).check()
+    const goal = (await saved(page)).goals.find((g: { title: string }) => g.title === 'Read 6 books')
+    expect(goal).toMatchObject({ q, done: true })
+  })
+})
+
+test.describe('focus timer', () => {
+  test('counts down and keeps running on another tab', async ({ page }) => {
+    await page.goto('./')
+    await page.getByRole('button', { name: 'Start' }).click()
+    await expect(page.locator('.time')).not.toHaveText('25:00', { timeout: 4000 })
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Goals' }).click()
+    await expect(page.locator('.chip.live')).toContainText('Focus')
+  })
+})
+
+test.describe('Stat Check', () => {
+  const answerAll = async (page: Page, from = 0) => {
+    for (let i = from; i < 32; i++) {
+      await expect(page.getByText(`Question ${i + 1} of 32`)).toBeVisible()
+      await page.locator('.opt').first().click()
+    }
+  }
+
+  test('takes the test, shows the result, keeps it after a reload and lists it in History', async ({ page }) => {
+    await page.goto('./#stats')
+    await page.getByRole('button', { name: 'Start', exact: true }).click()
+    await answerAll(page)
+    await expect(page.getByText(/^Lv\. \d+$/).first()).toBeVisible()
+    await expect(page.locator('.stat-row')).toHaveCount(10)
+    await expect(page.locator('.path')).toHaveCount(4)
+    await noSidewaysScroll(page)
+
+    const data = await saved(page)
+    expect(data.statRuns).toHaveLength(1)
+    expect(data.statRuns[0].answers).toHaveLength(32)
+    expect(data.statQuiz.active).toBe(false)
+
+    await page.reload()
+    await expect(page.locator('.stat-row')).toHaveCount(10)
+    await page.getByRole('tab', { name: 'History' }).click()
+    await expect(page.getByRole('button', { name: 'Open' })).toHaveCount(1)
+    await noSidewaysScroll(page)
+  })
+
+  test('progress survives closing the app mid-test, and Back returns to the previous question', async ({ page }) => {
+    await page.goto('./#stats')
+    await page.getByRole('button', { name: 'Start', exact: true }).click()
+    for (let i = 0; i < 5; i++) await page.locator('.opt').first().click()
+    await expect(page.getByText('Question 6 of 32')).toBeVisible()
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page.getByText('Question 5 of 32')).toBeVisible()
+    await expect(page.locator('.opt.on')).toHaveCount(1)
+
+    await page.reload()
+    await page.getByRole('button', { name: /^Continue/ }).click()
+    await expect(page.getByText('Question 5 of 32')).toBeVisible()
+    await answerAll(page, 4)
+    expect((await saved(page)).statRuns).toHaveLength(1)
+  })
+
+  test('a second run shows the change since the first', async ({ page }) => {
+    await page.goto('./#stats')
+    await page.getByRole('button', { name: 'Start', exact: true }).click()
+    await answerAll(page)
+    await page.getByRole('button', { name: 'Retake' }).click()
+    await page.getByRole('button', { name: 'Retake the test' }).click()
+    await answerAll(page)
+    expect((await saved(page)).statRuns).toHaveLength(2)
+    await expect(page.locator('.stat-row .delta').first()).toBeVisible()
+  })
+
+  test('draws the share card', async ({ page }) => {
+    await page.goto('./#stats')
+    await page.getByRole('button', { name: 'Start', exact: true }).click()
+    await answerAll(page)
+    await page.getByRole('button', { name: 'Share card' }).click()
+    const img = page.getByRole('dialog').locator('img')
+    await expect(img).toBeVisible({ timeout: 15000 })
+    const size = await img.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight])
+    expect(size).toEqual([1080, 1350])
+  })
+})

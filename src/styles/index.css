@@ -13,4 +13,7 @@
 @import '../features/stats/results.css';
 @import '../features/stats/history.css';
 @import '../features/stats/training.css';
+@import '../features/stats/picker.css';
+@import '../features/stats/chain.css';
+@import '../features/stats/reminder.css';
 @import './responsive.css';
