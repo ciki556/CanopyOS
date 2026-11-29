@@ -1,5 +1,5 @@
 /** A small, realistic data set dated relative to today, loaded into the browser before each test. */
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -66,6 +66,57 @@ export async function seed(page: Page, data: object = seedData()): Promise<void>
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort())
 }
 
-export const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('canopy-os:data') ?? '{}'))
+/** The PIN used by the tests (not anyone's real one). */
+export const TEST_PIN = '246810'
+
+/** Gets past the PIN screen: sets the PIN on a first visit, enters it on later ones. */
+export async function enter(page: Page, pin: string = TEST_PIN): Promise<void> {
+  const fresh = page.locator('#pin-new')
+  const again = page.locator('#pin')
+  await expect(fresh.or(again)).toBeVisible()
+  if (await fresh.isVisible()) {
+    await fresh.fill(pin)
+    await page.locator('#pin-repeat').fill(pin)
+    await page.getByRole('button', { name: 'Set PIN and open' }).click()
+  } else {
+    await again.fill(pin)
+    await page.getByRole('button', { name: 'Unlock' }).click()
+  }
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible()
+}
+
+/** Opens the app at a tab (e.g. '#habits') and gets past the PIN screen. */
+export async function open(page: Page, hash = '', pin: string = TEST_PIN): Promise<void> {
+  await page.goto(`./${hash}`)
+  await enter(page, pin)
+}
+
+/**
+ * What is saved in the browser, decrypted with the test PIN the same way the app does it
+ * (so the tests also prove the stored data really is encrypted under that PIN).
+ */
+export async function saved(page: Page, pin: string = TEST_PIN) {
+  // Saving is asynchronous (encrypt, then write); give the last change a moment to land.
+  await page.waitForTimeout(150)
+  return page.evaluate(async (thePin) => {
+    const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+    const record = JSON.parse(localStorage.getItem('canopy-os:vault') ?? 'null')
+    if (!record) return {}
+    const lock = record.lock
+    const vault = record.data
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(thePin), 'PBKDF2', false, ['deriveKey'])
+    const wrapping = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: bytes(lock.salt), iterations: lock.iterations },
+      material,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt'],
+    )
+    const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(lock.wrapped.iv) }, wrapping, bytes(lock.wrapped.ct))
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt'])
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(vault.iv) }, key, bytes(vault.ct))
+    return JSON.parse(new TextDecoder().decode(plain))
+  }, pin)
+}
 
 export const today = () => day(0)

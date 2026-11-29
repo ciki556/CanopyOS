@@ -1,15 +1,15 @@
-/* Floating bottom bar: a dark pill; the current tab widens to show its name. */
+/* Floating bottom bar: a dark pill; the current tab widens to show its name.
+   It is the last item of the page column and sticks to the bottom of the scrolling area (#root) rather
+   than being fixed to the screen, so a swipe that starts on it still scrolls the page. */
 .dock {
-  position: fixed;
-  left: 0;
-  right: 0;
+  position: sticky;
   bottom: 0;
   z-index: 40;
+  margin-top: auto;
   display: flex;
   justify-content: center;
   pointer-events: none;
-  padding: 0 max(12px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px))
-    max(12px, env(safe-area-inset-left, 0px));
+  padding: 16px 0 calc(14px + env(safe-area-inset-bottom, 0px));
 }
 .dock-in {
   pointer-events: auto;
@@ -43,7 +43,7 @@
   color: var(--fg);
 }
 .dock-item.on {
-  background: #2c312b;
+  background: #353535;
   color: var(--fg);
   padding: 0 18px 0 15px;
 }
@@ -107,4 +107,16 @@
 }
 .shell.minimal > .notice {
   display: none;
+}
+
+/* Tabs other than Home have no banner or title: a little room at the top, and the running-timer chip. */
+.shell.inner {
+  padding-top: 18px;
+}
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+}
+.topbar:not(:empty) {
+  margin-bottom: 12px;
 }

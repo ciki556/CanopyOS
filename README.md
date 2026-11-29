@@ -4,7 +4,8 @@ A personal dashboard that runs in the browser: habits, projects and tasks, quart
 timer, and **Stat Check**, an RPG-style self-assessment with a training mode. It works on a phone
 like an app (add it to the home screen) and keeps working offline.
 
-Everything you enter is stored **on your device, in the browser**. There is no account and no server.
+Everything you enter is stored **on your device, in the browser**, encrypted and locked with a PIN you
+choose. There is no account and no server.
 
 ## The five tabs
 
@@ -24,6 +25,34 @@ in every day.
 - **The chain rule:** missing one day is fine. Missing two days in a row breaks the chain.
 - Quests about volume ("conversations started", "hours studied") are counters with a weekly target.
 - After 30 days the app asks you to retake the test, then shows before and after.
+
+## The PIN lock
+
+The first time you open the app on a device it asks you to choose a PIN (4 to 12 digits). After that it
+asks for the PIN every time it opens, and again when it comes back after 30 seconds or more in the
+background. *Lock now* and *Change PIN* are in the side panel. Locking keeps your place: unlocking returns
+to the same screen with anything you were typing still there.
+
+- The PIN is never stored and is not in this repository. It is stretched (PBKDF2, 600,000 rounds) into
+  a key that unlocks a random data key; everything you save is encrypted with that (AES-GCM).
+  Changing the PIN makes a new data key and encrypts everything again.
+- You get five tries. After the fifth wrong one in a row you have to wait 30 seconds, and each further
+  wrong try doubles the wait, up to 15 minutes.
+- **A forgotten PIN cannot be recovered.** The lock screen offers *Erase this device and start over*;
+  you can then import a backup file.
+- **Backup files are not encrypted.** *Export backup* writes a plain file so it can be restored on any
+  device. Keep it somewhere safe.
+- **The lock needs a secure page:** the published site (https) or `localhost`. Opened over plain http
+  (for example the dev server's "Network" address on your phone), the browser offers no encryption, so
+  the app runs without a PIN and stores data unencrypted.
+- What the lock does and does not do: it keeps your data from someone who picks up your phone or looks
+  at the browser's storage. It cannot stop someone who copies the storage and tries every PIN on their
+  own computer; a longer PIN makes that much slower. Small non-personal settings (timer lengths, reminder
+  time, the last tab you used) are stored unencrypted.
+- The copy that runs inside Claude as an artifact has no PIN; it is behind your Claude login instead.
+
+The site also ships a content security policy (only its own scripts may run), and every push is
+checked with `npm audit` and GitHub code scanning (CodeQL).
 
 ## Use it on your phone
 
@@ -64,7 +93,8 @@ npm run dev
 ```
 
 Then open the address it prints (usually http://localhost:5173). To try it on your phone while
-developing, run `npm run dev -- --host` and open the "Network" address from a phone on the same Wi-Fi.
+developing, run `npm run dev -- --host` and open the "Network" address from a phone on the same Wi-Fi
+(that address is plain http, so the PIN lock is off there; see above).
 
 | Command | What it does |
 | --- | --- |
@@ -98,7 +128,7 @@ original Stat Check and are locked by tests that compare them with outputs recor
 src/
   App.tsx              the shell: banner, header, side rail, the current tab, bottom bar
   components/          shared pieces (icons, panels, forms, task table, dialogs, radar chart)
-  lib/                 dates, data types, the store, storage adapters, timer, router
+  lib/                 dates, data types, the store, storage adapters, the PIN lock (lock/), timer, router
   features/
     home/ habits/ projects/ goals/ modals/
     stats/
@@ -112,7 +142,7 @@ e2e/                   browser tests
 
 State lives in one store (`src/lib/store.ts`). Screens read a snapshot with `useStore()` and change
 data through `add`, `patch`, `remove` and `setDoc`; a storage adapter then saves it. In the normal web
-app that is the browser's `localStorage`. The same code can also run as a Claude artifact
+app that is the browser's `localStorage`, encrypted (see `src/lib/lock/`). The same code can also run as a Claude artifact
 (`npm run build:artifact`), where it saves to the artifact's database instead.
 
 ## Photo credits

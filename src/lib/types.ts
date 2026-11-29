@@ -177,3 +177,4 @@ export type ModalState =
   | { type: 'project'; id?: ID }
   | { type: 'goal' }
   | { type: 'event' }
+  | { type: 'pin' }

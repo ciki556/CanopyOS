@@ -47,11 +47,11 @@ export function Radar({ axes, values, max, title, placeholder = '–', color = '
   return (
     <svg className="radar" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. ${summary}`}>
       {[0.2, 0.4, 0.6, 0.8, 1].map((s) => (
-        <polygon key={s} points={ring(s)} fill="none" stroke={s === 1 ? '#444b42' : '#30352f'} strokeWidth={1} />
+        <polygon key={s} points={ring(s)} fill="none" stroke={s === 1 ? '#4c4c4c' : '#383838'} strokeWidth={1} />
       ))}
       {axes.map((a, i) => {
         const [x, y] = point(i, 1)
-        return <line key={a.key} x1={CX} y1={CY} x2={x} y2={y} stroke="#30352f" strokeWidth={1} />
+        return <line key={a.key} x1={CX} y1={CY} x2={x} y2={y} stroke="#383838" strokeWidth={1} />
       })}
       {has ? (
         <polygon
@@ -68,7 +68,7 @@ export function Radar({ axes, values, max, title, placeholder = '–', color = '
         if (v == null) return null
         const [x, y] = point(i, share(a.key))
         return (
-          <circle key={a.key} cx={x} cy={y} r={4} fill={marked.includes(a.key) ? '#d8a747' : color} stroke="#1d201d" strokeWidth={2}>
+          <circle key={a.key} cx={x} cy={y} r={4} fill={marked.includes(a.key) ? '#d8a747' : color} stroke="#262626" strokeWidth={2}>
             <title>{`${a.label}: ${v} of ${max}`}</title>
           </circle>
         )

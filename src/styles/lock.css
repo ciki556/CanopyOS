@@ -1,0 +1,109 @@
+/* The PIN screen: one centred card, nothing else on the page. */
+.lock {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.lock-card {
+  width: 100%;
+  max-width: 380px;
+  display: grid;
+  gap: 20px;
+  padding: 24px 22px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.lock-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 800 20px/1 var(--f-display);
+  letter-spacing: -0.01em;
+}
+.lock-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--moss);
+  color: var(--moss-ink);
+}
+.lock-form {
+  display: grid;
+  gap: 14px;
+}
+.lock-form h1 {
+  font: 800 24px/1.15 var(--f-display);
+  letter-spacing: -0.015em;
+}
+.lock-lead {
+  color: var(--fg-2);
+}
+.lock-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fg-2);
+}
+.lock-field input {
+  min-height: 52px;
+  padding: 10px 14px;
+  font: 500 22px/1 var(--f-mono);
+  letter-spacing: 0.3em;
+  text-align: center;
+  border-radius: 10px;
+}
+.lock-error {
+  color: var(--t-red-fg);
+  font-size: 13.5px;
+}
+.lock-go {
+  min-height: 48px;
+  justify-content: center;
+  font-size: 15px;
+}
+.lock-go:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.lock-note,
+.lock-forgot p {
+  color: var(--fg-3);
+  font-size: 12.5px;
+}
+.lock-forgot summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  color: var(--fg-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+.lock-forgot p {
+  margin-bottom: 12px;
+}
+.lock-forgot .btn {
+  min-height: 44px;
+  white-space: normal;
+  text-align: left;
+}
+
+/* Lock controls in the side panel. */
+.lock-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Hides the PIN as it is typed without making it a password field (see PinField). */
+.pin-mask {
+  -webkit-text-security: disc;
+}
+.lock-error[hidden] {
+  display: none;
+}

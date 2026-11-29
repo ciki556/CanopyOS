@@ -45,8 +45,10 @@ export function QuizScreen({ onPause, onFinished }: QuizScreenProps) {
   }, [index])
 
   // Keys 1 to 4 choose the option in that position.
+  const locked = s.lock === 'locked' || s.lock === 'setup'
   useEffect(() => {
-    if (!usable || s.modal) return
+    // Not while a dialog or the lock screen is on top: those keys are meant for them.
+    if (!usable || s.modal || locked) return
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       const position = KEYS.indexOf(e.key)
