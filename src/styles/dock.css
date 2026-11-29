@@ -1,0 +1,107 @@
+/* Floating bottom bar: a dark pill; the current tab widens to show its name. */
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: 0 max(12px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px));
+}
+.dock-in {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: #0e100e;
+  border: 1px solid var(--line-2);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.dock-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  min-width: 46px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--fg-2);
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    padding 0.2s;
+}
+.dock-item:hover {
+  color: var(--fg);
+}
+.dock-item.on {
+  background: #2c312b;
+  color: var(--fg);
+  padding: 0 18px 0 15px;
+}
+.dock-label {
+  font-weight: 600;
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 0;
+  opacity: 0;
+  transition:
+    max-width 0.25s ease,
+    opacity 0.2s,
+    margin 0.2s;
+}
+.dock-item.on .dock-label {
+  max-width: 96px;
+  opacity: 1;
+  margin-left: 9px;
+}
+/* Very narrow phones: icons only, so five tabs always fit. */
+@media (max-width: 350px) {
+  .dock-item {
+    min-width: 42px;
+    padding: 0 10px;
+  }
+  .dock-item.on {
+    padding: 0 12px;
+  }
+  .dock-item.on .dock-label {
+    display: none;
+  }
+}
+
+/* Minimal chrome (quiz): the view owns the screen. */
+.shell.minimal .banner,
+.shell.minimal .mark,
+.shell.minimal .rail,
+.shell.minimal .credits,
+.shell.minimal .head p {
+  display: none;
+}
+.shell.minimal .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell.minimal .head {
+  margin: 14px 0 16px;
+}
+.shell.minimal .head h1 {
+  font-size: 20px;
+}
+
+/* Backup controls in the rail. */
+.backup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.modal.wide {
+  width: min(680px, 100%);
+}

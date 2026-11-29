@@ -1,0 +1,10 @@
+import { Radar } from '../../../components/Radar'
+import type { StatKey } from '../../../lib/types'
+import { STATS } from '../data/stats'
+
+const AXES = STATS.map((s) => ({ key: s.key, label: s.short }))
+
+/** The ten-axis stat web. Unscored stats show "?"; `marked` stats (the ones to train) get amber dots. */
+export function StatWeb({ values, marked }: { values: Partial<Record<StatKey, number | null>>; marked?: readonly StatKey[] }) {
+  return <Radar axes={AXES} values={values} max={100} title="Stat web" placeholder="?" color="#8dbb6f" marked={marked} floor={0.04} />
+}

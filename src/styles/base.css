@@ -1,0 +1,96 @@
+/* Layout: a rainforest banner over a charcoal page. A narrow left rail of small instruments
+   (clock, time bars, quick actions, quarters) beside a wide column of bordered panels with
+   letter-spaced labels. One committed dark look, by request. */
+:root {
+  color-scheme: dark;
+  --bg: #171917;
+  --panel: #1d201d;
+  --card: #242824;
+  --card-2: #2c312b;
+  --line: #30352f;
+  --line-2: #444b42;
+  --fg: #e6e8e2;
+  --fg-2: #b3b8ad;
+  --fg-3: #8a9084;
+  --moss: #8dbb6f;
+  --moss-ink: #10140e;
+  --amber: #d8a747;
+  --orchid: #dc6c8f;
+  --sky: #74ade6;
+  --t-gray-bg: #373b36;
+  --t-gray-fg: #cbcfc6;
+  --t-green-bg: #264a2f;
+  --t-green-fg: #9fd9a8;
+  --t-amber-bg: #56431a;
+  --t-amber-fg: #eecb7d;
+  --t-red-bg: #5c2c2a;
+  --t-red-fg: #f5aaa2;
+  --t-blue-bg: #20405f;
+  --t-blue-fg: #a1caf4;
+  --t-violet-bg: #43325c;
+  --t-violet-fg: #cfb7f2;
+  --t-pink-bg: #5a2b45;
+  --t-pink-fg: #f2abd0;
+  --t-teal-bg: #1f4a47;
+  --t-teal-fg: #93d9d0;
+  --t-clay-bg: #5c3a1e;
+  --t-clay-fg: #f2bc8e;
+  --f-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r: 9px;
+  --r-sm: 6px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.shell {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  /* room at the bottom for the floating bar */
+  padding-block: 0 calc(108px + env(safe-area-inset-bottom, 0px));
+}
+.muted {
+  color: var(--fg-3);
+}
+.num {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+.ic {
+  flex: none;
+  display: block;
+}

@@ -1,0 +1,71 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { COLORS } from '../lib/constants'
+import type { ColorName } from '../lib/types'
+import { Icon } from './Icon'
+
+/** A centered dialog. Closes on Escape, on the X, and on a click outside. */
+export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    ref.current?.querySelector<HTMLElement>('input,select,textarea')?.focus()
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return (
+    <div
+      className="veil"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div className={'modal' + (wide ? ' wide' : '')} ref={ref} role="dialog" aria-modal="true" aria-label={title}>
+        <div className="modal-h">
+          <h2>{title}</h2>
+          <button className="iconbtn" aria-label="Close" onClick={onClose}>
+            <Icon n="x" s={16} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/** Cancel / primary action row for a form inside a Modal, with an optional two-click Delete. */
+export function ModalFooter({ cta, onCancel, onDelete }: { cta: string; onCancel: () => void; onDelete?: (() => void) | null }) {
+  const [sure, setSure] = useState(false)
+  return (
+    <div className="modal-f">
+      {onDelete ? (
+        <button type="button" className="btn danger" onClick={() => (sure ? onDelete() : setSure(true))}>
+          <Icon n="trash" s={14} />
+          {sure ? 'Click again to delete' : 'Delete'}
+        </button>
+      ) : (
+        <span />
+      )}
+      <span className="chips">
+        <button type="button" className="btn ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="btn pri">
+          {cta}
+        </button>
+      </span>
+    </div>
+  )
+}
+
+export function Swatches({ value, onPick }: { value: ColorName; onPick: (c: ColorName) => void }) {
+  return (
+    <div className="swatches" role="group" aria-label="Color">
+      {COLORS.map((c) => (
+        <button key={c} type="button" className={`swatch c-${c}`} aria-pressed={value === c} aria-label={c} onClick={() => onPick(c)} />
+      ))}
+    </div>
+  )
+}

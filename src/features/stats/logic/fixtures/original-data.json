@@ -1,0 +1,878 @@
+{
+ "S": [
+  {
+   "k": "cre",
+   "n": "Creativity",
+   "sh": "Create",
+   "cls": "Idea Smith",
+   "q": [
+    "Make one small thing every day for 14 days: a Short, a sketch, or a list of 10 ideas.",
+    "Take a format that works in your niche and change one element. Post it."
+   ]
+  },
+  {
+   "k": "com",
+   "n": "Communication",
+   "sh": "Talk",
+   "cls": "Storyteller",
+   "q": [
+    "Record a 60-second explanation of something you know. Rewatch it and redo it 3 times.",
+    "Write one post or message a day where every sentence has to earn its place."
+   ]
+  },
+  {
+   "k": "cha",
+   "n": "Charisma",
+   "sh": "Charm",
+   "cls": "Closer",
+   "q": [
+    "Start 3 conversations with strangers this week (gym, class, shop).",
+    "Sell one small thing to someone who isn’t a friend: an old item or a small service."
+   ]
+  },
+  {
+   "k": "log",
+   "n": "Logic",
+   "sh": "Logic",
+   "cls": "Strategist",
+   "q": [
+    "15 minutes a day of chess, puzzles or math problems.",
+    "Before any decision, write the options and the numbers down first."
+   ]
+  },
+  {
+   "k": "tec",
+   "n": "Tech",
+   "sh": "Tech",
+   "cls": "Builder",
+   "q": [
+    "Learn one tool deeply: CapCut or Premiere, spreadsheets, or basic Python.",
+    "Build one tiny thing that does a real job: a site, an automation, a tracker."
+   ]
+  },
+  {
+   "k": "vis",
+   "n": "Visual eye",
+   "sh": "Eye",
+   "cls": "Designer",
+   "q": [
+    "Recreate 5 top thumbnails or designs in your niche as exactly as you can.",
+    "One short tutorial a day for a week on contrast, spacing and colour."
+   ]
+  },
+  {
+   "k": "dis",
+   "n": "Discipline",
+   "sh": "Discipline",
+   "cls": "Machine",
+   "q": [
+    "Pick one daily action under 20 minutes. Rule: never miss two days in a row.",
+    "Plan tomorrow the night before. Three tasks, no more."
+   ]
+  },
+  {
+   "k": "lrn",
+   "n": "Learning",
+   "sh": "Learn",
+   "cls": "Fast Learner",
+   "q": [
+    "After each lesson or video, explain it out loud as if teaching someone.",
+    "Block 3 hours a week of self-study in your calendar and protect it."
+   ]
+  },
+  {
+   "k": "grt",
+   "n": "Grit",
+   "sh": "Grit",
+   "cls": "Tank",
+   "q": [
+    "Post something you expect to flop, then post the next one anyway.",
+    "Ask 3 people for honest criticism of your work and write down what repeats."
+   ]
+  },
+  {
+   "k": "biz",
+   "n": "Business sense",
+   "sh": "Business",
+   "cls": "Merchant",
+   "q": [
+    "Make your first €50 on your own: sell, flip, or offer a small service.",
+    "Break down exactly how 3 creators or apps you like make their money."
+   ]
+  }
+ ],
+ "G": {
+  "cre": [
+   [
+    "When you need an idea (a video, a gift, a fix), what usually happens?",
+    [
+     "I copy what I’ve seen others do",
+     "I get one okay idea after a while",
+     "I come up with a few options fairly fast",
+     "Ideas come fast; my problem is picking one"
+    ]
+   ],
+   [
+    "Things you made from scratch in the last 3 months (videos, drawings, songs, projects, recipes)?",
+    [
+     "None",
+     "1–2",
+     "3–9",
+     "10 or more"
+    ]
+   ],
+   [
+    "Has anyone said “how did you think of that?” about something you made or said?",
+    [
+     "Never",
+     "Once or twice",
+     "Sometimes",
+     "Often"
+    ]
+   ]
+  ],
+  "com": [
+   [
+    "You have 60 seconds to explain something you know well to a stranger.",
+    [
+     "I’d freeze or ramble",
+     "They’d get the rough idea",
+     "It’d be clear",
+     "Clear, and they’d enjoy listening"
+    ]
+   ],
+   [
+    "How often do people misunderstand your messages?",
+    [
+     "Often",
+     "Sometimes",
+     "Rarely",
+     "Almost never, people even ask me to write things for them"
+    ]
+   ],
+   [
+    "Talking on camera or in front of a group:",
+    [
+     "I avoid it",
+     "I can, but it’s painful",
+     "Fine after a few tries",
+     "Comfortable, I barely need retakes"
+    ]
+   ]
+  ],
+  "cha": [
+   [
+    "When you suggest a plan to a group of friends…",
+    [
+     "It usually gets ignored",
+     "Sometimes they go with it",
+     "They often go with it",
+     "They usually end up doing what I said"
+    ]
+   ],
+   [
+    "Have you sold something (an item, a service, an idea) to someone outside your family?",
+    [
+     "Never",
+     "Once",
+     "A few times",
+     "Regularly"
+    ]
+   ],
+   [
+    "Starting a conversation with a stranger:",
+    [
+     "Very uncomfortable, I avoid it",
+     "Only if I have to",
+     "Easy enough",
+     "I enjoy it and do it often"
+    ]
+   ]
+  ],
+  "log": [
+   [
+    "Next number: 2, 6, 12, 20, 30, ?",
+    [
+     "36",
+     "40",
+     "42",
+     "44"
+    ],
+    2
+   ],
+   [
+    "A bat and a ball cost €1.10 together. The bat costs €1.00 more than the ball. What does the ball cost?",
+    [
+     "10 cents",
+     "5 cents",
+     "1 cent",
+     "15 cents"
+    ],
+    1
+   ],
+   [
+    "All bloops are razzies. Some razzies are lazzies. What must be true?",
+    [
+     "All bloops are lazzies",
+     "Some bloops are lazzies",
+     "No bloops are lazzies",
+     "None of these must be true"
+    ],
+    3
+   ],
+   [
+    "A €50 shirt is cut by 20%, then the new price is raised by 20%. Final price?",
+    [
+     "€50",
+     "€48",
+     "€52",
+     "€45"
+    ],
+    1
+   ],
+   [
+    "5 machines make 5 parts in 5 minutes. How long do 100 machines take to make 100 parts?",
+    [
+     "100 minutes",
+     "20 minutes",
+     "5 minutes",
+     "1 minute"
+    ],
+    2
+   ]
+  ],
+  "tec": [
+   [
+    "An app or your computer does something weird. You…",
+    [
+     "Ask someone else",
+     "Restart and hope",
+     "Search it and usually fix it",
+     "Usually know why it happened"
+    ]
+   ],
+   [
+    "The most technical thing you’ve actually done:",
+    [
+     "Nothing beyond using apps",
+     "Edited video or photos in a proper editor",
+     "Built a website, automation or formula-heavy spreadsheet",
+     "Written code that worked"
+    ]
+   ],
+   [
+    "How fast do you get comfortable with new software?",
+    [
+     "Weeks, and I need help",
+     "A few days",
+     "An afternoon",
+     "Under an hour, I just explore"
+    ]
+   ]
+  ],
+  "vis": [
+   [
+    "Can you tell why one thumbnail, poster or outfit looks better than another?",
+    [
+     "Not really",
+     "I feel it but can’t say why",
+     "Usually, I can name it (colour, spacing, contrast)",
+     "Yes, and I could fix the worse one"
+    ]
+   ],
+   [
+    "Do people ask you to pick photos, edit, design or judge how things look?",
+    [
+     "Never",
+     "Rarely",
+     "Sometimes",
+     "Often"
+    ]
+   ],
+   [
+    "Your own visual work (edits, thumbnails, designs, photos):",
+    [
+     "I don’t make any",
+     "Looks amateur",
+     "Looks decent",
+     "Looks professional"
+    ]
+   ]
+  ],
+  "dis": [
+   [
+    "In the last 30 days, how often did you do what you planned for the day?",
+    [
+     "Rarely",
+     "About half the days",
+     "Most days",
+     "Almost every day"
+    ]
+   ],
+   [
+    "Your longest-running habit (gym, posting, studying) has lasted:",
+    [
+     "Under 2 weeks",
+     "A month or two",
+     "Several months",
+     "A year or more"
+    ]
+   ],
+   [
+    "A task is boring but important. You…",
+    [
+     "Put it off until it’s urgent",
+     "Do it late and rushed",
+     "Do it, with a bit of procrastination",
+     "Just do it"
+    ]
+   ]
+  ],
+  "lrn": [
+   [
+    "The last time you picked up a new skill or game, compared to friends you got decent…",
+    [
+     "Slower",
+     "About the same",
+     "Faster",
+     "Much faster"
+    ]
+   ],
+   [
+    "How do you usually learn something new?",
+    [
+     "I wait to be taught",
+     "I watch videos and hope it sticks",
+     "I watch, then practise",
+     "I start doing it right away and look things up as I go"
+    ]
+   ],
+   [
+    "Hours a week you spend learning something on your own (outside school)?",
+    [
+     "0",
+     "1–2",
+     "3–6",
+     "7 or more"
+    ]
+   ]
+  ],
+  "grt": [
+   [
+    "Something you made flopped (no views, bad grade, rejected). You…",
+    [
+     "Quit that thing",
+     "Took a long break",
+     "Felt bad, then tried again",
+     "Worked out why and went again quickly"
+    ]
+   ],
+   [
+    "Criticism of your work:",
+    [
+     "Ruins my day",
+     "Hurts, so I ignore it",
+     "I take what’s useful",
+     "I go looking for it"
+    ]
+   ],
+   [
+    "The longest you’ve kept working on something with no reward yet:",
+    [
+     "Days",
+     "Weeks",
+     "Months",
+     "Over a year"
+    ]
+   ]
+  ],
+  "biz": [
+   [
+    "Money you’ve made on your own (not from a job someone gave you):",
+    [
+     "None",
+     "Under €100 total",
+     "€100–1,000",
+     "More than €1,000"
+    ]
+   ],
+   [
+    "When a product or channel is doing well, do you think about how it makes money?",
+    [
+     "Never",
+     "Sometimes",
+     "Usually",
+     "Always, and I can usually break it down"
+    ]
+   ],
+   [
+    "If you offered a service tomorrow, would you know what to charge?",
+    [
+     "No idea",
+     "I’d guess",
+     "I’d check what others charge",
+     "I’d price on the value I deliver and test it"
+    ]
+   ]
+  ]
+ },
+ "P": [
+  {
+   "n": "Content creator",
+   "w": {
+    "cre": 3,
+    "com": 3,
+    "dis": 3,
+    "grt": 2,
+    "vis": 1
+   },
+   "d": "Ads, sponsors and your own products once an audience trusts you.",
+   "s": "Post 3 Shorts a week for 8 weeks, same niche."
+  },
+  {
+   "n": "Freelance video editor",
+   "w": {
+    "vis": 3,
+    "tec": 3,
+    "dis": 2,
+    "cre": 2
+   },
+   "d": "Creators pay per video; steady work once you have regulars.",
+   "s": "Edit 3 sample videos and pitch 10 small creators."
+  },
+  {
+   "n": "Thumbnail & graphic designer",
+   "w": {
+    "vis": 3,
+    "cre": 3,
+    "tec": 1,
+    "biz": 1
+   },
+   "d": "Fast jobs, easy to show off in a portfolio.",
+   "s": "Redesign 10 thumbnails from small channels as a portfolio."
+  },
+  {
+   "n": "Online coach",
+   "w": {
+    "com": 3,
+    "cha": 3,
+    "biz": 2,
+    "dis": 2
+   },
+   "d": "Fitness, study or any skill you’re ahead in; high price per client.",
+   "s": "Coach 3 people free in exchange for results and reviews."
+  },
+  {
+   "n": "Sales or appointment setter",
+   "w": {
+    "cha": 3,
+    "grt": 3,
+    "com": 2,
+    "dis": 1
+   },
+   "d": "Commission work for coaches and agencies; pays for nerve.",
+   "s": "Practise by selling 5 used items online this month."
+  },
+  {
+   "n": "Copywriter or ghostwriter",
+   "w": {
+    "com": 3,
+    "cre": 2,
+    "log": 2,
+    "dis": 1
+   },
+   "d": "Writing posts, scripts and emails for busy people.",
+   "s": "Write 5 sample scripts or threads for a niche you know."
+  },
+  {
+   "n": "App or web developer",
+   "w": {
+    "tec": 3,
+    "log": 3,
+    "lrn": 2,
+    "dis": 2
+   },
+   "d": "Slow start, high ceiling; can turn into your own products.",
+   "s": "Ship one small working app in 30 days."
+  },
+  {
+   "n": "Tutor",
+   "w": {
+    "com": 3,
+    "log": 2,
+    "lrn": 2,
+    "cha": 1
+   },
+   "d": "Quick, reliable money from subjects or languages you’re strong in.",
+   "s": "Offer 2 trial lessons in a subject you aced."
+  },
+  {
+   "n": "Reselling & e-commerce",
+   "w": {
+    "biz": 3,
+    "log": 2,
+    "grt": 2,
+    "dis": 2
+   },
+   "d": "Buy low, sell higher; teaches real business fast.",
+   "s": "Flip 5 items and track every euro."
+  },
+  {
+   "n": "Founder (app, brand, startup)",
+   "w": {
+    "biz": 3,
+    "grt": 3,
+    "cha": 2,
+    "lrn": 2,
+    "tec": 1
+   },
+   "d": "Highest risk and ceiling; needs selling and staying power.",
+   "s": "Get 10 people to say they’d pay before building anything."
+  },
+  {
+   "n": "Social media manager",
+   "w": {
+    "com": 2,
+    "cre": 2,
+    "biz": 2,
+    "dis": 2,
+    "vis": 1
+   },
+   "d": "Run accounts for small local businesses on a monthly fee.",
+   "s": "Run one local business’s page free for a month."
+  }
+ ],
+ "SC": [
+  10,
+  40,
+  70,
+  100
+ ],
+ "QQ": [
+  {
+   "s": "cre",
+   "q": "When you need an idea (a video, a gift, a fix), what usually happens?",
+   "o": [
+    "I copy what I’ve seen others do",
+    "I get one okay idea after a while",
+    "I come up with a few options fairly fast",
+    "Ideas come fast; my problem is picking one"
+   ]
+  },
+  {
+   "s": "com",
+   "q": "You have 60 seconds to explain something you know well to a stranger.",
+   "o": [
+    "I’d freeze or ramble",
+    "They’d get the rough idea",
+    "It’d be clear",
+    "Clear, and they’d enjoy listening"
+   ]
+  },
+  {
+   "s": "cha",
+   "q": "When you suggest a plan to a group of friends…",
+   "o": [
+    "It usually gets ignored",
+    "Sometimes they go with it",
+    "They often go with it",
+    "They usually end up doing what I said"
+   ]
+  },
+  {
+   "s": "log",
+   "q": "Next number: 2, 6, 12, 20, 30, ?",
+   "o": [
+    "36",
+    "40",
+    "42",
+    "44"
+   ],
+   "c": 2
+  },
+  {
+   "s": "tec",
+   "q": "An app or your computer does something weird. You…",
+   "o": [
+    "Ask someone else",
+    "Restart and hope",
+    "Search it and usually fix it",
+    "Usually know why it happened"
+   ]
+  },
+  {
+   "s": "vis",
+   "q": "Can you tell why one thumbnail, poster or outfit looks better than another?",
+   "o": [
+    "Not really",
+    "I feel it but can’t say why",
+    "Usually, I can name it (colour, spacing, contrast)",
+    "Yes, and I could fix the worse one"
+   ]
+  },
+  {
+   "s": "dis",
+   "q": "In the last 30 days, how often did you do what you planned for the day?",
+   "o": [
+    "Rarely",
+    "About half the days",
+    "Most days",
+    "Almost every day"
+   ]
+  },
+  {
+   "s": "lrn",
+   "q": "The last time you picked up a new skill or game, compared to friends you got decent…",
+   "o": [
+    "Slower",
+    "About the same",
+    "Faster",
+    "Much faster"
+   ]
+  },
+  {
+   "s": "grt",
+   "q": "Something you made flopped (no views, bad grade, rejected). You…",
+   "o": [
+    "Quit that thing",
+    "Took a long break",
+    "Felt bad, then tried again",
+    "Worked out why and went again quickly"
+   ]
+  },
+  {
+   "s": "biz",
+   "q": "Money you’ve made on your own (not from a job someone gave you):",
+   "o": [
+    "None",
+    "Under €100 total",
+    "€100–1,000",
+    "More than €1,000"
+   ]
+  },
+  {
+   "s": "cre",
+   "q": "Things you made from scratch in the last 3 months (videos, drawings, songs, projects, recipes)?",
+   "o": [
+    "None",
+    "1–2",
+    "3–9",
+    "10 or more"
+   ]
+  },
+  {
+   "s": "com",
+   "q": "How often do people misunderstand your messages?",
+   "o": [
+    "Often",
+    "Sometimes",
+    "Rarely",
+    "Almost never, people even ask me to write things for them"
+   ]
+  },
+  {
+   "s": "cha",
+   "q": "Have you sold something (an item, a service, an idea) to someone outside your family?",
+   "o": [
+    "Never",
+    "Once",
+    "A few times",
+    "Regularly"
+   ]
+  },
+  {
+   "s": "log",
+   "q": "A bat and a ball cost €1.10 together. The bat costs €1.00 more than the ball. What does the ball cost?",
+   "o": [
+    "10 cents",
+    "5 cents",
+    "1 cent",
+    "15 cents"
+   ],
+   "c": 1
+  },
+  {
+   "s": "tec",
+   "q": "The most technical thing you’ve actually done:",
+   "o": [
+    "Nothing beyond using apps",
+    "Edited video or photos in a proper editor",
+    "Built a website, automation or formula-heavy spreadsheet",
+    "Written code that worked"
+   ]
+  },
+  {
+   "s": "vis",
+   "q": "Do people ask you to pick photos, edit, design or judge how things look?",
+   "o": [
+    "Never",
+    "Rarely",
+    "Sometimes",
+    "Often"
+   ]
+  },
+  {
+   "s": "dis",
+   "q": "Your longest-running habit (gym, posting, studying) has lasted:",
+   "o": [
+    "Under 2 weeks",
+    "A month or two",
+    "Several months",
+    "A year or more"
+   ]
+  },
+  {
+   "s": "lrn",
+   "q": "How do you usually learn something new?",
+   "o": [
+    "I wait to be taught",
+    "I watch videos and hope it sticks",
+    "I watch, then practise",
+    "I start doing it right away and look things up as I go"
+   ]
+  },
+  {
+   "s": "grt",
+   "q": "Criticism of your work:",
+   "o": [
+    "Ruins my day",
+    "Hurts, so I ignore it",
+    "I take what’s useful",
+    "I go looking for it"
+   ]
+  },
+  {
+   "s": "biz",
+   "q": "When a product or channel is doing well, do you think about how it makes money?",
+   "o": [
+    "Never",
+    "Sometimes",
+    "Usually",
+    "Always, and I can usually break it down"
+   ]
+  },
+  {
+   "s": "cre",
+   "q": "Has anyone said “how did you think of that?” about something you made or said?",
+   "o": [
+    "Never",
+    "Once or twice",
+    "Sometimes",
+    "Often"
+   ]
+  },
+  {
+   "s": "com",
+   "q": "Talking on camera or in front of a group:",
+   "o": [
+    "I avoid it",
+    "I can, but it’s painful",
+    "Fine after a few tries",
+    "Comfortable, I barely need retakes"
+   ]
+  },
+  {
+   "s": "cha",
+   "q": "Starting a conversation with a stranger:",
+   "o": [
+    "Very uncomfortable, I avoid it",
+    "Only if I have to",
+    "Easy enough",
+    "I enjoy it and do it often"
+   ]
+  },
+  {
+   "s": "log",
+   "q": "All bloops are razzies. Some razzies are lazzies. What must be true?",
+   "o": [
+    "All bloops are lazzies",
+    "Some bloops are lazzies",
+    "No bloops are lazzies",
+    "None of these must be true"
+   ],
+   "c": 3
+  },
+  {
+   "s": "tec",
+   "q": "How fast do you get comfortable with new software?",
+   "o": [
+    "Weeks, and I need help",
+    "A few days",
+    "An afternoon",
+    "Under an hour, I just explore"
+   ]
+  },
+  {
+   "s": "vis",
+   "q": "Your own visual work (edits, thumbnails, designs, photos):",
+   "o": [
+    "I don’t make any",
+    "Looks amateur",
+    "Looks decent",
+    "Looks professional"
+   ]
+  },
+  {
+   "s": "dis",
+   "q": "A task is boring but important. You…",
+   "o": [
+    "Put it off until it’s urgent",
+    "Do it late and rushed",
+    "Do it, with a bit of procrastination",
+    "Just do it"
+   ]
+  },
+  {
+   "s": "lrn",
+   "q": "Hours a week you spend learning something on your own (outside school)?",
+   "o": [
+    "0",
+    "1–2",
+    "3–6",
+    "7 or more"
+   ]
+  },
+  {
+   "s": "grt",
+   "q": "The longest you’ve kept working on something with no reward yet:",
+   "o": [
+    "Days",
+    "Weeks",
+    "Months",
+    "Over a year"
+   ]
+  },
+  {
+   "s": "biz",
+   "q": "If you offered a service tomorrow, would you know what to charge?",
+   "o": [
+    "No idea",
+    "I’d guess",
+    "I’d check what others charge",
+    "I’d price on the value I deliver and test it"
+   ]
+  },
+  {
+   "s": "log",
+   "q": "A €50 shirt is cut by 20%, then the new price is raised by 20%. Final price?",
+   "o": [
+    "€50",
+    "€48",
+    "€52",
+    "€45"
+   ],
+   "c": 1
+  },
+  {
+   "s": "log",
+   "q": "5 machines make 5 parts in 5 minutes. How long do 100 machines take to make 100 parts?",
+   "o": [
+    "100 minutes",
+    "20 minutes",
+    "5 minutes",
+    "1 minute"
+   ],
+   "c": 2
+  }
+ ]
+}
