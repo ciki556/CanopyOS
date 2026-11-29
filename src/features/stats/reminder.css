@@ -1,1 +1,129 @@
-/* reminder styles */
+/* Daily reminder: the settings panel (.rem) and the notice at the top of the app (.rem-notice).
+   Every control here is at least 44px to tap. */
+
+/* ---------- settings panel ---------- */
+.rem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+/* on/off, then the time beside it; the time drops under on a narrow screen */
+.rem-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 28px;
+}
+.rem-main {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.rem-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 500;
+  cursor: pointer;
+}
+/* lined up with the label's text, past the checkbox */
+.rem-hint {
+  padding-left: 32px;
+  font-size: 12.5px;
+  color: var(--fg-3);
+  overflow-wrap: anywhere;
+}
+.rem-at {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+.rem-time {
+  min-height: 44px;
+  padding: 7px 9px;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  color: var(--fg);
+  /* below 16px, iOS zooms the page when the field is focused */
+  font-size: 16px;
+}
+
+/* what this browser allows, in words, with a dot for its tone */
+.rem-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--fg-2);
+}
+.rem-state:empty {
+  display: none;
+}
+.rem-state p {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 64ch;
+  padding-left: 15px;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.rem-state p::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-3);
+}
+.rem-state.ok p::before {
+  background: var(--moss);
+}
+.rem-state.warn {
+  color: var(--t-amber-fg);
+}
+.rem-state.warn p::before {
+  background: var(--amber);
+}
+
+/* what a website cannot do, and the calendar file that can */
+.rem-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.rem-limit {
+  max-width: 64ch;
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+.rem-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rem .btn,
+.rem-notice .btn {
+  min-height: 44px;
+}
+
+/* ---------- notice at the top of the app ---------- */
+.rem-notice {
+  justify-content: space-between;
+}
+.rem-notice-acts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rem-notice a.btn {
+  text-decoration: none;
+}

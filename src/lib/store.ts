@@ -237,7 +237,7 @@ export async function boot(): Promise<void> {
   }
   adapter = createCloudAdapter(db, {
     onRows: (col, rows) => setState({ [col]: rows } as unknown as Partial<AppState>),
-    onDoc: (name, data) => setState({ [name]: { ...DOC_DEFAULTS[name], ...(data ?? {}) } } as unknown as Partial<AppState>),
+    onDoc: (name, data) => setState({ [name]: { ...DOC_DEFAULTS[name], ...data } } as unknown as Partial<AppState>),
     onReady: () => setState({ ready: true }),
     onSlow: (slow) => setState({ slow }),
     onFail: () => setState({ failed: true, ready: true }),

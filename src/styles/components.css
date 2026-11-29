@@ -219,6 +219,8 @@ select.pillsel.t-none {
 /* tables */
 .scroll-x {
   overflow-x: auto;
+  /* contains visually-hidden (absolutely positioned) text inside wide tables */
+  position: relative;
 }
 .tbl {
   width: 100%;

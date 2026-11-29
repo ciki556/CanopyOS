@@ -25,7 +25,7 @@ export interface TimerState {
 const KEY = 'canopy-os:timer'
 const DEFAULT: TimerState = { mode: 'focus', running: false, endAt: 0, left: 25 * 60, mins: { focus: 25, short: 5, long: 15 } }
 
-let timer: TimerState = { ...DEFAULT, ...(lsGet<Partial<TimerState>>(KEY) ?? {}) }
+let timer: TimerState = { ...DEFAULT, ...lsGet<Partial<TimerState>>(KEY) }
 let tick = 0
 const listeners = new Set<() => void>()
 

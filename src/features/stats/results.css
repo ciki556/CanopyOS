@@ -1,1 +1,385 @@
-/* results styles */
+/* Stat Check results: one run as a character sheet, and the share-card dialog. */
+.res {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.res .notice {
+  margin-bottom: 0;
+}
+/* for screen readers only */
+.res-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* summary: the stat web beside level, class and the actions */
+.res-sum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.res-id {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+.res-lv {
+  font: 800 clamp(46px, 9vw, 68px) / 1 var(--f-display);
+  letter-spacing: -0.02em;
+}
+.res-class {
+  font: 600 clamp(18px, 3.4vw, 22px) / 1.25 var(--f-display);
+  color: var(--moss);
+  overflow-wrap: anywhere;
+}
+.res-when {
+  font-size: 12.5px;
+  color: var(--fg-3);
+  margin-top: 2px;
+}
+.res-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+/* wide enough for "Copy my stats", so the row holds still while it reads "Copied" */
+.res-copy {
+  min-width: 10.2em;
+}
+.res-out {
+  justify-self: stretch;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--fg-2);
+  font: 12.5px/1.6 var(--f-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* headings and notes inside the panels */
+.res-h {
+  font: 800 18px/1.25 var(--f-display);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.res-note {
+  margin: 4px 0 12px;
+  max-width: 64ch;
+  font-size: 12.5px;
+  color: var(--fg-3);
+}
+.res-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* the ten stats: name, value, grade (and change) over a full-width bar; one line where there is room */
+.res-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  container-type: inline-size;
+}
+.res .stat-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px 28px;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.res .stat-row:first-of-type {
+  border-top: 0;
+  padding-top: 2px;
+}
+.res .stat-row:last-of-type {
+  padding-bottom: 0;
+}
+.res-stats.has-delta .stat-row {
+  grid-template-columns: minmax(0, 1fr) 30px 28px 36px;
+}
+.res-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.res-track {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--card-2);
+  overflow: hidden;
+}
+.res-track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--moss);
+  animation: res-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes res-grow {
+  from {
+    width: 0;
+  }
+}
+.res .stat-row.low .res-track i {
+  background: var(--amber);
+}
+.res .stat-row.low .res-val {
+  color: var(--t-amber-fg);
+}
+.res-val {
+  text-align: right;
+  font-size: 13px;
+}
+.res .grade {
+  display: inline-grid;
+  place-items: center;
+  height: 22px;
+  border-radius: 5px;
+  font: 500 12px/1 var(--f-mono);
+  background: var(--t-gray-bg);
+  color: var(--t-gray-fg);
+}
+.res .grade.g-S {
+  background: var(--moss);
+  color: var(--moss-ink);
+  font-weight: 600;
+}
+.res .grade.g-A {
+  background: var(--t-green-bg);
+  color: var(--t-green-fg);
+}
+.res .grade.g-C {
+  background: var(--card-2);
+  color: var(--fg-2);
+}
+.res .grade.g-D {
+  background: var(--card);
+  color: var(--fg-3);
+}
+.res .delta {
+  text-align: right;
+  white-space: nowrap;
+  font: 12.5px var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-3);
+}
+.res .delta.up {
+  color: var(--t-green-fg);
+}
+.res .delta.down {
+  color: var(--t-red-fg);
+}
+@container (min-width: 400px) {
+  .res .stat-row {
+    grid-template-columns: 124px minmax(0, 1fr) 30px 28px;
+    gap: 12px;
+    padding: 7px 0;
+  }
+  .res-stats.has-delta .stat-row {
+    grid-template-columns: 124px minmax(0, 1fr) 30px 28px 36px;
+  }
+  .res-track {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* quests for the three weakest stats */
+.res-quests {
+  display: grid;
+  gap: 10px;
+}
+.res-quest {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  min-width: 0;
+}
+.res-quest h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font: 600 14px/1.35 var(--f-body);
+}
+.res-quest ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--fg-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.res-quest li::marker {
+  color: var(--fg-3);
+}
+.res-train {
+  margin-top: 12px;
+}
+
+/* money paths */
+.res-paths {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+.res .path {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  min-width: 0;
+}
+.res-path-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.res-path-h h4 {
+  margin: 0;
+  font: 600 15px/1.3 var(--f-body);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.res-fit {
+  flex: none;
+  font: 800 20px/1 var(--f-display);
+  color: var(--moss);
+}
+.res .path p {
+  font-size: 13px;
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+.res .path b {
+  font-weight: 600;
+  color: var(--fg);
+}
+.res .path .res-hold {
+  font-size: 12.5px;
+  color: var(--t-amber-fg);
+}
+
+@media (max-width: 640px) {
+  .res-sum {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* share card dialog: the picture, with its actions beside it (below it on a phone) */
+.sc {
+  --sc-chrome: 300px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 14px;
+  outline: none;
+}
+.sc-frame {
+  display: grid;
+  place-items: center;
+  /* never taller than the screen: the width follows from the height left over */
+  width: min(100%, 360px, max(170px, (100vh - var(--sc-chrome)) * 0.8));
+  width: min(100%, 360px, max(170px, (100dvh - var(--sc-chrome)) * 0.8));
+  aspect-ratio: 1080 / 1350;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  overflow: hidden;
+}
+.sc-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-touch-callout: default;
+}
+.sc-status {
+  padding: 16px;
+  text-align: center;
+  color: var(--fg-3);
+}
+.sc-status[role="alert"] {
+  color: var(--t-red-fg);
+}
+.sc-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sc-meta {
+  font-size: 12px;
+  color: var(--fg-3);
+}
+.sc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.sc .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sc-hint {
+  max-width: 30ch;
+  font-size: 12.5px;
+  color: var(--t-amber-fg);
+  text-align: center;
+}
+@media (min-width: 620px) {
+  .sc {
+    --sc-chrome: 130px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .sc-frame {
+    flex: none;
+  }
+  .sc-side {
+    flex: 1;
+    justify-items: start;
+  }
+  .sc-actions {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  .sc-hint {
+    text-align: left;
+  }
+}

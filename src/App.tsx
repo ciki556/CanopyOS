@@ -8,6 +8,7 @@ import { HomeView } from './features/home/HomeView'
 import { ModalHost } from './features/modals/ModalHost'
 import { ProjectsView } from './features/projects/ProjectsView'
 import { StatsView } from './features/stats/StatsView'
+import { ReminderWatcher } from './features/stats/ui/ReminderWatcher'
 import { useIsMinimalChrome } from './lib/chrome'
 import { CREDITS } from './lib/constants'
 import { clockText, MONTHS, WEEKDAYS } from './lib/dates'
@@ -82,6 +83,8 @@ export default function App() {
           </button>
         </div>
       ) : null}
+
+      <ReminderWatcher />
 
       <div className="layout">
         <Rail />

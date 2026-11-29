@@ -1,1 +1,488 @@
-/* chain styles */
+/* Training mode pieces: today's quest rows (.tq), the chain calendar (.chain) and the counter for
+   count quests (.qc), plus the two bits they share: the "- n +" stepper (.qstep) and the
+   "n / target unit this week" line (.qweek). Every control here is at least 44px to tap. */
+
+/* ---------- shared: stepper ---------- */
+.qstep {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--card);
+}
+.qstep button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--fg);
+}
+.qstep button:hover:not(:disabled) {
+  background: var(--card-2);
+}
+.qstep button:disabled {
+  color: var(--fg-3);
+  opacity: 0.45;
+  cursor: default;
+}
+.qstep button:focus-visible {
+  outline-offset: -2px;
+}
+.qstep output {
+  min-width: 2.6ch;
+  padding: 0 2px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---------- shared: this week against the target ---------- */
+.qweek {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.qweek p {
+  font-size: 12.5px;
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+.qweek .num {
+  color: var(--fg);
+  font-weight: 600;
+}
+.qweek.met .num {
+  color: var(--moss);
+}
+.qweek.big {
+  gap: 8px;
+}
+.qweek.big p {
+  font-size: 14px;
+}
+.qweek.big .num {
+  margin-right: 3px;
+  font: 800 30px/1.05 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+.qweek.big .bar {
+  height: 7px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qweek .bar i {
+    transition: width 0.25s ease;
+  }
+}
+
+/* ---------- today's quests ---------- */
+.tq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tq-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  min-width: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.tq-row:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.tq-row:last-child {
+  padding-bottom: 2px;
+}
+.tq-compact .tq-row {
+  padding-block: 8px;
+}
+.tq-compact .tq-row:first-child {
+  padding-top: 2px;
+}
+.tq-compact .tq-row:last-child {
+  padding-bottom: 2px;
+}
+.tq-count {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.tq-count .qweek {
+  grid-column: 1 / -1;
+}
+/* A 44px target around a 26px box. The negative margins line the box up with the panel's edge
+   and keep the row as tall as its text. */
+.tq-check {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -7px 0 -7px -9px;
+  cursor: pointer;
+}
+.tq-check .ck.lg {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+.tq-check .ck.lg:checked::after {
+  width: 13px;
+  height: 7px;
+}
+.tq-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+.tq-daily .tq-main {
+  padding-top: 4px;
+}
+.tq-title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+label.tq-title {
+  cursor: pointer;
+}
+.tq-row.done .tq-title {
+  color: var(--fg-3);
+  text-decoration: line-through;
+}
+.tq-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.tq-chain {
+  font-size: 12px;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.tq-chain.s-new {
+  color: var(--fg-3);
+}
+.tq-chain.s-alive {
+  color: var(--moss);
+}
+.tq-chain.s-at-risk {
+  color: var(--amber);
+}
+.tq-chain.s-broken {
+  color: var(--t-red-fg);
+}
+.tq-status {
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+.tq-status.warn {
+  color: var(--amber);
+}
+.tq-status.bad {
+  color: var(--t-red-fg);
+}
+
+/* ---------- chain calendar ---------- */
+.chain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+/* The header is as wide as the calendar under it, so "Best" and the status sit over its right edge. */
+.chain-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px 16px;
+  max-width: 364px;
+}
+.chain-len {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.chain-n {
+  font: 800 44px/0.95 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.chain-unit {
+  font: 500 11.5px/1.4 var(--f-mono);
+  letter-spacing: 0.16em;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.chain-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+.chain-cal {
+  width: 100%;
+  max-width: 364px;
+}
+.chain-wd,
+.chain-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.chain-wd span {
+  padding-bottom: 2px;
+  font: 10.5px var(--f-mono);
+  color: var(--fg-3);
+  text-align: center;
+}
+.chain-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chain-grid li {
+  display: grid;
+  min-width: 0;
+}
+/* The cell is the tap target (44px or more, no gaps between cells); the box inside is what shows. */
+.chain-cell {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  aspect-ratio: 1;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+}
+.chain-box {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--card);
+}
+.chain-box svg {
+  display: block;
+  width: 56%;
+  height: 56%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.chain-box.m-done {
+  background: rgba(141, 187, 111, 0.14);
+  border-color: rgba(141, 187, 111, 0.4);
+  color: var(--moss);
+}
+.chain-amt {
+  font-size: 13px;
+  font-weight: 600;
+}
+.chain-ring {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.chain-box.m-break {
+  background: var(--t-red-bg);
+  color: var(--t-red-fg);
+}
+.chain-box.m-break svg {
+  stroke-width: 2.4;
+}
+.chain-box.m-open {
+  background: transparent;
+}
+.chain-box.m-future,
+.chain-box.m-before {
+  background: transparent;
+  border-color: var(--line);
+  opacity: 0.55;
+}
+.chain-cell.today .chain-box {
+  border: 1.5px solid var(--fg);
+}
+button.chain-cell:hover .chain-box {
+  border-color: var(--fg-3);
+}
+button.chain-cell.today:hover .chain-box {
+  border-color: var(--fg);
+}
+button.chain-cell:focus-visible {
+  outline: none;
+}
+button.chain-cell:focus-visible .chain-box {
+  outline: 2px solid var(--moss);
+  outline-offset: 1px;
+}
+.chain-range {
+  margin-top: 4px;
+  padding-inline: 2px;
+  font-size: 11.5px;
+  color: var(--fg-3);
+}
+.chain-foot {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.chain-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+.chain-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.chain-key {
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.chain-key .chain-box {
+  border-radius: 5px;
+}
+.chain-key .chain-ring {
+  width: 8px;
+  height: 8px;
+}
+.chain-key .chain-amt {
+  font-size: 11.5px;
+}
+.chain-rule {
+  color: var(--fg);
+  font-weight: 500;
+}
+.chain-hint {
+  font-size: 12.5px;
+  color: var(--fg-3);
+}
+/* Seven 44px cells need 308px. A panel on a 360px phone leaves 298px, so the grid borrows 5px
+   of the panel's padding on each side. */
+@media (max-width: 380px) {
+  .chain-cal {
+    width: auto;
+    margin-inline: -5px;
+  }
+  .chain-range {
+    padding-inline: 7px;
+  }
+}
+
+/* ---------- counter for a count quest ---------- */
+.qc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.qc-top {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.qc-run {
+  font-size: 12.5px;
+  color: var(--moss);
+}
+.qc-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+}
+.qc-field {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  min-width: 0;
+}
+.qc-lab {
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+.qc-add {
+  display: flex;
+  gap: 8px;
+}
+.qc-add input[type="number"] {
+  width: 96px;
+  min-height: 46px;
+  /* 16px keeps phones from zooming in when the field takes focus */
+  font: 16px var(--f-mono);
+}
+.qc-add .btn {
+  min-height: 46px;
+  padding-inline: 16px;
+}
+.qc-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.qc-days li {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 6px 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--card);
+}
+.qc-days .wd {
+  font: 10.5px var(--f-mono);
+  color: var(--fg-3);
+}
+.qc-days .num {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-3);
+}
+.qc-days .has {
+  background: rgba(141, 187, 111, 0.14);
+}
+.qc-days .has .num {
+  color: var(--moss);
+}
+.qc-days .off {
+  background: transparent;
+  border-color: var(--line);
+}
+.qc-days .off .wd,
+.qc-days .off .num {
+  opacity: 0.6;
+}
+.qc-days .today {
+  border-color: var(--fg);
+}

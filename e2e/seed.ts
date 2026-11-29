@@ -46,14 +46,22 @@ export function seedData() {
 
 export type Seed = ReturnType<typeof seedData>
 
-/** Loads the seed once per browser context (a reload keeps whatever the test changed). */
+let seedCount = 0
+
+/**
+ * Loads data into the browser before the app starts, once per browser context (a reload keeps whatever
+ * the test changed). Calling it again in a test replaces the default seed with that test's own data.
+ */
 export async function seed(page: Page, data: object = seedData()): Promise<void> {
-  await page.addInitScript((json) => {
-    if (!sessionStorage.getItem('seeded')) {
+  const mark = `seeded:${++seedCount}`
+  await page.addInitScript(
+    ([json, key]) => {
+      if (sessionStorage.getItem(key)) return
       localStorage.setItem('canopy-os:data', json)
-      sessionStorage.setItem('seeded', '1')
-    }
-  }, JSON.stringify(data))
+      sessionStorage.setItem(key, '1')
+    },
+    [JSON.stringify(data), mark] as const,
+  )
   // Fonts come from Google; tests should not depend on the network.
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort())
 }

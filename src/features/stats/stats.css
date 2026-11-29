@@ -1,1 +1,105 @@
-/* stats styles */
+/* Stat Check: the start screen, and the pieces its screens share (level line, action row, notes). */
+
+/* Two panels side by side when each can be at least 340px wide, otherwise stacked. */
+.st-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* Level line under a stat web: a big number, then a title over a small line of detail. */
+.st-level {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 14px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.st-level .n {
+  grid-row: 1 / span 2;
+  font: 800 28px/1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--moss);
+  white-space: nowrap;
+}
+.st-level .c {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.st-level .s {
+  color: var(--fg-3);
+  font-size: 12.5px;
+}
+
+/* Character sheet */
+.st-h {
+  font: 800 20px/1.2 var(--f-display);
+  letter-spacing: -0.01em;
+}
+.st-intro {
+  margin-top: 8px;
+  color: var(--fg-2);
+  max-width: 60ch;
+}
+.st-intro b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.st-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.st-list li {
+  position: relative;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+.st-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.48em;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--moss);
+}
+
+/* A row of full-size buttons (44px tall, comfortable to tap). */
+.st-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.st-actions .btn {
+  min-height: 44px;
+  padding: 9px 16px;
+  justify-content: center;
+  touch-action: manipulation;
+}
+.st-actions .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.st-note {
+  margin-top: 12px;
+  color: var(--fg-3);
+  font-size: 12.5px;
+  max-width: 62ch;
+}
+
+@media (max-width: 480px) {
+  .st-actions .btn.pri {
+    flex: 1 1 100%;
+  }
+}

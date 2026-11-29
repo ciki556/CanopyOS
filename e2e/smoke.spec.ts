@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { saved, seed, today } from './seed'
+import { saved, seed, seedData, today } from './seed'
 
 const noSidewaysScroll = async (page: Page) => {
   const [content, viewport] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
@@ -179,5 +179,57 @@ test.describe('Stat Check', () => {
     await expect(img).toBeVisible({ timeout: 15000 })
     const size = await img.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight])
     expect(size).toEqual([1080, 1350])
+  })
+})
+
+test.describe('training mode', () => {
+  const withRun = () => {
+    const data = seedData()
+    const values = { cre: 40, com: 60, cha: 40, log: 64, tec: 80, vis: 60, dis: 50, lrn: 30, grt: 30, biz: 60 }
+    return { ...data, statRuns: [{ id: 'run1', date: Date.now() - 864e5, values, answers: Array.from({ length: 32 }, () => 1) }] }
+  }
+
+  test('picks quests for the three weakest stats, checks in, and keeps the chain after a reload', async ({ page }) => {
+    await seed(page, withRun())
+    await page.goto('./#stats')
+    await page.getByRole('tab', { name: 'Training' }).click()
+    await expect(page.getByText('Missing two in a row breaks the chain.').first()).toBeVisible()
+    await page.getByRole('button', { name: 'Start training' }).click()
+
+    let data = await saved(page)
+    expect(data.quests).toHaveLength(3)
+    expect(new Set(data.quests.map((q: { stat: string }) => q.stat))).toEqual(new Set(['cha', 'grt', 'lrn']))
+    expect(data.training).toMatchObject({ cycleStart: today(), baselineRunId: 'run1' })
+    await expect(page.getByText('Day 1 of 30')).toBeVisible()
+    await noSidewaysScroll(page)
+
+    const daily = data.quests.find((q: { kind: string }) => q.kind === 'daily')
+    await page.locator(`#quest-check-full-${daily.id}`).check()
+    data = await saved(page)
+    expect(data.quests.find((q: { id: string }) => q.id === daily.id).log[today()]).toBe(1)
+
+    await page.reload()
+    await page.getByRole('tab', { name: 'Training' }).click()
+    await expect(page.locator(`#quest-check-full-${daily.id}`)).toBeChecked()
+
+    // the same check-in shows on Home
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Home' }).click()
+    await expect(page.getByText("Today's-Quests")).toBeVisible()
+    await expect(page.locator(`#quest-check-compact-${daily.id}`)).toBeChecked()
+  })
+
+  test('a counter quest adds up towards its weekly target', async ({ page }) => {
+    const data = withRun()
+    const quest = {
+      id: 'qc', stat: 'cha', title: 'Start 3 conversations with strangers this week (gym, class, shop).', custom: false, kind: 'count',
+      unit: 'conversations started', weeklyTarget: 3, log: {}, startedAt: today(), runId: 'run1', active: true, endedAt: null, createdAt: Date.now(),
+    }
+    await seed(page, { ...data, quests: [quest], training: { cycleStart: today(), baselineRunId: 'run1', retakeDismissed: null } })
+    await page.goto('./#stats')
+    await page.getByRole('tab', { name: 'Training' }).click()
+    await page.locator('#count-full-plus-qc').click()
+    await page.locator('#count-full-plus-qc').click()
+    expect((await saved(page)).quests[0].log[today()]).toBe(2)
+    await expect(page.getByText('2 / 3').first()).toBeVisible()
   })
 })

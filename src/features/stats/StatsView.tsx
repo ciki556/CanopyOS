@@ -4,7 +4,7 @@
  *   Test      start screen, and the quiz itself once started
  *   Results   one run: stat web, level, class, stats, money paths, quests
  *   History   every past run and how each stat moved
- *   Training  daily quests for the weak stats (hidden until TRAINING_ENABLED)
+ *   Training  daily quests for the weak stats
  */
 import { useState } from 'react'
 import { Icon, type IconName } from '../../components/Icon'
@@ -19,7 +19,7 @@ import { ResultsScreen } from './ui/ResultsScreen'
 import { StartScreen } from './ui/StartScreen'
 import { TrainingScreen } from './ui/TrainingScreen'
 
-export const TRAINING_ENABLED = false
+export const TRAINING_ENABLED = true
 
 type Tab = 'test' | 'results' | 'history' | 'training'
 const TAB_KEY = 'canopy-os:stats-tab'

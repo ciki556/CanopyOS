@@ -1,1 +1,226 @@
-/* picker styles */
+/* quest picker: a block per weak stat, its options as rows, and the tracking fields under the chosen one */
+.qp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.qp-stat {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel);
+  padding: 12px;
+  min-width: 0;
+}
+.qp-h {
+  font: 600 15px/1.35 var(--f-body);
+  padding-bottom: 9px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.qp-opts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.qp-opt {
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  min-width: 0;
+}
+.qp-opt.on {
+  background: var(--card);
+  border-color: var(--line-2);
+}
+.qp-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 11px 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.qp-row.quiet {
+  color: var(--fg-2);
+}
+.qp-opt.on .qp-row {
+  color: var(--fg);
+}
+.qp-opt:not(.on) .qp-row:hover {
+  background: var(--card);
+}
+/* the app's checkbox, as a radio */
+.qp-radio {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1.5px 0 0;
+  border: 1.5px solid var(--fg-3);
+  border-radius: 50%;
+  background: transparent;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+}
+.qp-radio:checked {
+  border-color: var(--moss);
+}
+.qp-radio:checked::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--moss);
+}
+.qp-radio:focus-visible {
+  border-radius: 50%;
+}
+
+/* under the chosen option, lined up with its text */
+.qp-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 2px 10px 12px 38px;
+}
+/* fields stay a readable width on a wide screen */
+.qp-detail > * {
+  max-width: 560px;
+}
+.qp-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.qp-lab {
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+.qp-hint {
+  font-size: 12.5px;
+  color: var(--fg-3);
+}
+/* two radios drawn as the app's segmented control */
+.qp-seg {
+  display: inline-flex;
+  justify-self: start;
+  max-width: 100%;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  overflow: hidden;
+}
+.qp-seg label {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+}
+.qp-seg label + label {
+  border-left: 1px solid var(--line-2);
+}
+.qp-seg input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.qp-seg span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: var(--fg-3);
+  text-align: center;
+}
+.qp-seg input:checked + span {
+  background: var(--card-2);
+  color: var(--fg);
+  font-weight: 500;
+}
+.qp-seg input:focus-visible + span {
+  outline: 2px solid var(--moss);
+  outline-offset: -2px;
+  border-radius: var(--r-sm);
+}
+.qp-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 10px;
+  align-items: start;
+}
+.qp-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+}
+.qp input[type="text"],
+.qp input[type="number"] {
+  min-height: 44px;
+}
+.qp input[aria-invalid="true"] {
+  border-color: var(--t-red-fg);
+}
+.qp-err {
+  font-size: 12.5px;
+  color: var(--t-red-fg);
+}
+
+.qp-rule {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  margin: 0;
+}
+.qp-rule .ic {
+  margin-top: 3px;
+  color: var(--fg-3);
+}
+.qp-rule span {
+  flex: 1;
+  min-width: 0;
+}
+.qp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+.qp-foot .btn {
+  min-height: 44px;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  /* every pixel of width goes to the fields */
+  .qp-detail {
+    padding-left: 10px;
+  }
+  .qp-seg {
+    display: flex;
+    justify-self: stretch;
+  }
+  .qp-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qp-foot .btn.pri {
+    flex: 1 1 auto;
+  }
+}
+/* touch keyboards: 16px text keeps iOS from zooming the page when a field takes focus */
+@media (pointer: coarse) {
+  .qp input[type="text"],
+  .qp input[type="number"] {
+    font-size: 16px;
+  }
+}
