@@ -31,6 +31,12 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,webmanifest}'],
+        // sw-notify.js handles taps on the reminder notification; it is imported, not precached as a page asset.
+        globIgnores: ['sw-notify.js'],
+        importScripts: ['sw-notify.js'],
+        // A new version takes over on the next load instead of waiting for every tab to close.
+        skipWaiting: true,
+        clientsClaim: true,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,

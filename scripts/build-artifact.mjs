@@ -5,6 +5,11 @@
  *
  * Claude wraps an artifact page in its own <html>/<head>/<body>, so this file is only the body content:
  * title, fonts, the CSS inlined in a <style>, the mount point, and the JS inlined as a module script.
+ *
+ * Publish it with these artifact capabilities (the app relies on them):
+ *   db:        { rules: [{ path: "", read: "admin", write: "admin" }] }   only the owner/editors read and write
+ *   user:      {}                                                        to tell a read-only viewer so
+ *   downloads: true                                                      backup export, share card, calendar file
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

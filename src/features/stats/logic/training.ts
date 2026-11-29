@@ -34,10 +34,16 @@ export interface ChainInfo {
 /** The last day that is part of the quest's record: today while it runs, its end day once ended. */
 const lastDayOf = (q: Quest, todayStr: string): string => (!q.active && q.endedAt && q.endedAt < todayStr ? q.endedAt : todayStr)
 
-/** Every day from the quest's start to `end`, oldest first. Empty when `end` is before the start. */
-function daysOf(q: Quest, end: string): string[] {
-  const n = daysBetween(q.startedAt, end)
-  return n < 0 ? [] : Array.from({ length: n + 1 }, (_, i) => addDaysYmd(q.startedAt, i))
+/**
+ * The first day of the quest's record. Normally its start day; if the device's date is now earlier than
+ * that (a time-zone change or a corrected clock), today, so a check-in made now still counts.
+ */
+const firstDayOf = (q: Quest, todayStr: string): string => (q.startedAt > todayStr ? todayStr : q.startedAt)
+
+/** Every day from `start` to `end`, oldest first. Empty when `end` is before the start. */
+function daysFrom(start: string, end: string): string[] {
+  const n = daysBetween(start, end)
+  return n < 0 ? [] : Array.from({ length: n + 1 }, (_, i) => addDaysYmd(start, i))
 }
 
 export function chainInfo(q: Quest, todayStr: string = today()): ChainInfo {
@@ -47,7 +53,7 @@ export function chainInfo(q: Quest, todayStr: string = today()): ChainInfo {
   let best = 0
   let missRun = 0
   let doneDays = 0
-  for (const day of daysOf(q, end)) {
+  for (const day of daysFrom(firstDayOf(q, todayStr), end)) {
     if (questDone(q, day)) {
       doneDays++
       chain++
@@ -90,7 +96,8 @@ export function dayMarks(q: Quest, from: string, to: string, todayStr: string = 
     for (const d of run) runLength.set(d, run.length)
     run = []
   }
-  for (const day of daysOf(q, end)) {
+  const start = firstDayOf(q, todayStr)
+  for (const day of daysFrom(start, end)) {
     if (questDone(q, day) || (running && day === todayStr)) flush()
     else run.push(day)
   }
@@ -101,7 +108,7 @@ export function dayMarks(q: Quest, from: string, to: string, todayStr: string = 
     const amount = q.log?.[day] ?? 0
     let mark: DayMark
     if (day > todayStr) mark = 'future'
-    else if (day < q.startedAt || day > end) mark = 'before'
+    else if (day < start || day > end) mark = 'before'
     else if (amount > 0) mark = 'done'
     else if (running && day === todayStr) mark = 'open'
     else mark = (runLength.get(day) ?? 1) >= 2 ? 'break' : 'skip'
@@ -173,14 +180,31 @@ export interface CycleResult {
 }
 
 /**
- * The before/after pair for the current cycle: the run it started from and the newest run taken
- * after that one. Null until a later run exists.
+ * The before/after pair for the current cycle: the run it started from and the newest run taken once
+ * the 30 days were up. A retake earlier in the cycle does not count, so it neither ends the comparison
+ * early nor silences the retake prompt. Null until such a run exists.
  */
 export function cycleResult(training: TrainingDoc, runs: readonly StatRun[]): CycleResult | null {
+  if (!training.cycleStart) return null
   const before = runs.find((r) => r.id === training.baselineRunId)
   if (!before) return null
-  const later = runs.filter((r) => r.date > before.date).sort((a, b) => b.date - a.date)[0]
+  const doneDay = addDaysYmd(training.cycleStart, CYCLE_DAYS)
+  const later = runs.filter((r) => r.date > before.date && ymd(new Date(r.date)) >= doneDay).sort((a, b) => b.date - a.date)[0]
   return later ? { before, after: later } : null
+}
+
+/**
+ * The stats that were actually trained in the cycle that `after` closes: quests started during the
+ * cycle and before that run, with at least one check-in by then.
+ */
+export function trainedStats(quests: readonly Quest[], training: TrainingDoc, after: StatRun): StatKey[] {
+  const start = training.cycleStart
+  if (!start) return []
+  const afterDay = ymd(new Date(after.date))
+  const counted = quests.filter(
+    (q) => q.startedAt >= start && q.startedAt < afterDay && Object.entries(q.log ?? {}).some(([day, n]) => n > 0 && day <= afterDay),
+  )
+  return [...new Set(counted.map((q) => q.stat))]
 }
 
 /* ---------- actions ---------- */
@@ -197,8 +221,12 @@ export interface QuestChoice {
 export const activeQuests = (quests: readonly Quest[]): Quest[] =>
   quests.filter((q) => q.active).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))
 
-/** Adds the chosen quests and, if none is running, starts a 30-day cycle from `run`. */
+/**
+ * Adds the chosen quests. When no quest was running (first time, or after every quest was ended), a
+ * fresh 30-day cycle starts from `run`; otherwise the quests join the cycle already under way.
+ */
 export function startTraining(choices: readonly QuestChoice[], run: StatRun | null, todayStr: string = today()): ID[] {
+  const hadActive = getState().quests.some((q) => q.active)
   const ids = choices.map((c, i) =>
     add('quests', {
       stat: c.stat,
@@ -216,7 +244,7 @@ export function startTraining(choices: readonly QuestChoice[], run: StatRun | nu
     }),
   )
   const training = getState().training
-  if (!training.cycleStart) setDoc('training', { cycleStart: todayStr, baselineRunId: run?.id ?? null, retakeDismissed: null })
+  if (!training.cycleStart || !hadActive) setDoc('training', { cycleStart: todayStr, baselineRunId: run?.id ?? null, retakeDismissed: null })
   return ids
 }
 

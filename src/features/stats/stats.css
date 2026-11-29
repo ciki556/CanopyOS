@@ -103,3 +103,38 @@
     flex: 1 1 100%;
   }
 }
+
+/* The Stats tab is one grid item of the main column; it spaces its own screens the same way. */
+.st-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+/* Right after the last answer: ignore taps for a moment so a double-tap cannot hit what just appeared. */
+.st-view.settling {
+  pointer-events: none;
+}
+.st-view .vh:focus {
+  outline: none;
+}
+.st-view .vh:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+/* Four sub-tabs must fit a small phone: tighter tabs, no icons. */
+@media (max-width: 420px) {
+  .st-view .subtabs .tabs {
+    width: 100%;
+  }
+  .st-view .subtabs .tab {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 9px 4px;
+    font-size: 13.5px;
+  }
+  .st-view .subtabs .tab .ic {
+    display: none;
+  }
+}

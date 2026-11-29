@@ -479,7 +479,7 @@ describe('ReminderWatcher', () => {
     const html = render()
     expect(html).toContain('class="notice rem-notice"')
     expect(html).toContain('You have 2 quests to check in today.')
-    expect(html).toContain('<a class="btn" href="#stats">Check in</a>')
+    expect(html).toContain('<a class="btn" href="#stats-training">Check in</a>')
     expect(html).toContain('<button type="button" class="btn ghost">Dismiss</button>')
   })
 

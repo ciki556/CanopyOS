@@ -4,6 +4,7 @@ import { useStore } from '../../../lib/store'
 import type { StatKey } from '../../../lib/types'
 import { STATS } from '../data/stats'
 import { activeQuests, chainInfo, checkIn, questDone, type ChainInfo } from '../logic/training'
+import { useToday } from '../../../lib/useToday'
 import type { TodayQuestsProps } from './contracts'
 import { CountStepper, WeekLine } from './QuestCounter'
 
@@ -29,9 +30,9 @@ function statusLine(info: ChainInfo, doneToday: boolean): { text: string; tone: 
  */
 export function TodayQuests({ variant }: TodayQuestsProps) {
   const s = useStore()
+  const day = useToday()
   const quests = activeQuests(s.quests)
   if (!quests.length) return null
-  const day = today()
 
   return (
     <ul className={`tq tq-${variant}`} aria-label="Today's quests">
@@ -58,7 +59,7 @@ export function TodayQuests({ variant }: TodayQuestsProps) {
         return (
           <li key={q.id} className={`tq-row tq-daily${done ? ' done' : ''}`}>
             <label className="tq-check">
-              <input id={id} type="checkbox" className="ck lg" checked={done} onChange={(e) => checkIn(q, day, e.target.checked)} aria-label={q.title} />
+              <input id={id} type="checkbox" className="ck lg" checked={done} onChange={(e) => checkIn(q, today(), e.target.checked)} aria-label={q.title} />
             </label>
             <div className="tq-main">
               <label className="tq-title" htmlFor={id}>

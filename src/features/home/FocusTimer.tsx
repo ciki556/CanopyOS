@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
-import { addDays, clockText, startOfWeek, today, WD, ymd } from '../../lib/dates'
+import { addDays, clockText, startOfWeek, WD, ymd } from '../../lib/dates'
+import { useToday } from '../../lib/useToday'
 import { useStore } from '../../lib/store'
 import {
   focusToday,
@@ -67,7 +68,7 @@ export function FocusTimer() {
 
   const left = remaining()
   const done = focusToday()
-  const day = today()
+  const day = useToday()
   const weekStart = startOfWeek(new Date())
   const week = WD.map((w, i) => {
     const k = ymd(addDays(weekStart, i))

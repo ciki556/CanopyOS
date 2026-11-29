@@ -3,7 +3,7 @@ import { getState, resetForTests } from '../../../lib/store'
 import type { Quest, StatRun } from '../../../lib/types'
 import {
   addCount, chainInfo, checkIn, cycleComplete, cycleDay, cycleResult, dayMarks, dismissRetake, endQuest, finishCycle, retakeDue,
-  startTraining, weekProgress, weeksOnTarget, weekStartOf, weekTotal,
+  startTraining, trainedStats, weekProgress, weeksOnTarget, weekStartOf, weekTotal,
 } from './training'
 
 /** A quest started on 2026-11-01 with the given days (of November) checked in. */
@@ -152,13 +152,41 @@ describe('the 30-day cycle', () => {
     expect(retakeDue({ ...t, retakeDismissed: '2026-12-01' }, '2026-12-02')).toBe(true)
   })
 
-  it('pairs the baseline run with the newest later run', () => {
-    expect(cycleResult(t, [run('r1', 100)])).toBeNull()
-    expect(cycleResult(t, [run('r0', 50), run('r1', 100)])).toBeNull()
-    const res = cycleResult(t, [run('r1', 100), run('r2', 200), run('r3', 300)])
+  it('pairs the baseline run with the newest run taken once the 30 days are up', () => {
+    const at = (d: string) => new Date(`${d}T12:00:00`).getTime()
+    const base = run('r1', at('2026-11-01'))
+    expect(cycleResult(t, [base])).toBeNull()
+    // a retake on day 10 is too early to close the cycle
+    expect(cycleResult(t, [base, run('early', at('2026-11-10'))])).toBeNull()
+    expect(cycleResult(t, [base, run('day30', at('2026-11-30'))])).toBeNull()
+    const res = cycleResult(t, [base, run('early', at('2026-11-10')), run('r2', at('2026-12-01')), run('r3', at('2026-12-05'))])
     expect(res?.before.id).toBe('r1')
     expect(res?.after.id).toBe('r3')
-    expect(cycleResult({ ...t, baselineRunId: 'missing' }, [run('r1', 100)])).toBeNull()
+    // runs older than the baseline never count
+    expect(cycleResult(t, [run('r0', at('2026-10-01')), base])).toBeNull()
+    expect(cycleResult({ ...t, baselineRunId: 'missing' }, [base, run('r2', at('2026-12-01'))])).toBeNull()
+    expect(cycleResult({ ...t, cycleStart: null }, [base, run('r2', at('2026-12-01'))])).toBeNull()
+  })
+
+  it('counts a stat as trained only if its quest ran during the cycle, before the retake, with a check-in', () => {
+    const after = run('r2', new Date('2026-12-01T12:00:00').getTime())
+    const q = (stat: Quest['stat'], startedAt: string, log: Record<string, number>): Quest => quest([], { stat, startedAt, log })
+    const quests = [
+      q('dis', day(1), { [day(2)]: 1 }), // trained
+      q('cha', day(5), { [day(6)]: 3 }), // trained (a counter)
+      q('grt', day(3), {}), // never checked in
+      q('biz', '2026-12-01', { '2026-12-01': 1 }), // started on the day of the retake
+      q('tec', '2026-10-20', { '2026-10-21': 1 }), // from before this cycle
+      q('lrn', day(4), { '2026-12-03': 1 }), // only checked in after the retake
+    ]
+    expect(trainedStats(quests, t, after).sort()).toEqual(['cha', 'dis'])
+    expect(trainedStats(quests, { ...t, cycleStart: null }, after)).toEqual([])
+  })
+
+  it('treats a start day in the future as starting today', () => {
+    const q = quest([], { startedAt: day(10), log: { [day(8)]: 1 } })
+    expect(chainInfo(q, day(8))).toMatchObject({ chain: 1, status: 'alive', doneDays: 1 })
+    expect(dayMarks(q, day(7), day(9), day(8)).map((c) => c.mark)).toEqual(['before', 'done', 'future'])
   })
 })
 
@@ -177,6 +205,15 @@ describe('actions', () => {
     expect(s.training).toEqual({ cycleStart: day(1), baselineRunId: 'r1', retakeDismissed: null })
     startTraining([choice], null, day(9))
     expect(getState().training.cycleStart).toBe(day(1))
+  })
+
+  it('picking quests after every quest was ended starts a fresh cycle', () => {
+    const r1 = { id: 'r1', date: 1, values: {} as StatRun['values'], answers: [] }
+    const r2 = { id: 'r2', date: 2, values: {} as StatRun['values'], answers: [] }
+    startTraining([choice], r1, day(1))
+    endQuest(getState().quests[0], day(5))
+    startTraining([choice], r2, day(20))
+    expect(getState().training).toEqual({ cycleStart: day(20), baselineRunId: 'r2', retakeDismissed: null })
   })
 
   it('checks in, counts, ends and finishes the cycle', () => {

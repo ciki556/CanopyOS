@@ -233,3 +233,88 @@ test.describe('training mode', () => {
     await expect(page.getByText('2 / 3').first()).toBeVisible()
   })
 })
+
+test.describe('review regressions', () => {
+  test('a very long project name never makes the page scroll sideways', async ({ page }) => {
+    const data = seedData()
+    data.projects[0].name = 'Community sports club website redesign, phase two and three'
+    await seed(page, data)
+    await page.goto('./#projects')
+    await noSidewaysScroll(page)
+    await page.getByRole('tab', { name: 'Board' }).click()
+    await noSidewaysScroll(page)
+    await page.getByRole('tab', { name: 'Throughput' }).click()
+    await noSidewaysScroll(page)
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Home' }).click()
+    await noSidewaysScroll(page)
+  })
+
+  test('a dialog keeps keyboard focus inside and hands it back when closed', async ({ page }) => {
+    await page.goto('./#goals')
+    const opener = page.getByRole('button', { name: 'New goal' })
+    await opener.focus()
+    await page.keyboard.press('Enter')
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab')
+      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+    }
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
+  })
+
+  test('"#stats-training" opens the Training screen, and the Home link goes there', async ({ page }) => {
+    const data = seedData()
+    const quest = {
+      id: 'qd', stat: 'dis', title: 'Plan tomorrow the night before', custom: false, kind: 'daily', unit: '', weeklyTarget: 0,
+      log: {}, startedAt: today(), runId: null, active: true, endedAt: null, createdAt: Date.now(),
+    }
+    await seed(page, { ...data, quests: [quest], training: { cycleStart: today(), baselineRunId: null, retakeDismissed: null } })
+    await page.goto('./#stats-training')
+    await expect(page.getByRole('tab', { name: 'Training' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByText('Day 1 of 30')).toBeVisible()
+
+    await page.getByRole('tab', { name: 'History' }).click()
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Home' }).click()
+    await page.getByRole('link', { name: 'Training' }).click()
+    await expect(page.getByText('Day 1 of 30')).toBeVisible()
+  })
+
+  test('two tabs stay in step instead of overwriting each other', async ({ page, context }) => {
+    await page.goto('./')
+    const other = await context.newPage()
+    await other.goto('./')
+    await other.getByRole('checkbox', { name: 'Read 20 pages' }).check()
+    await expect(page.getByRole('checkbox', { name: 'Read 20 pages' })).toBeChecked()
+    await page.getByRole('checkbox', { name: 'Drink 2 L of water' }).check()
+    const data = await saved(page)
+    expect(data.habits.find((h: { id: string }) => h.id === 'h1').log[today()]).toBe(1)
+    expect(data.habits.find((h: { id: string }) => h.id === 'h2').log[today()]).toBe(1)
+  })
+
+  test('the four Stat Check sub-tabs fit a small phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('./#stats')
+    const tab = page.getByRole('tab', { name: 'Training' })
+    const box = await tab.boundingBox()
+    expect(box!.x + box!.width).toBeLessThanOrEqual(360)
+    await noSidewaysScroll(page)
+  })
+})
+
+test('a double-tap on the last answer still lands on the results', async ({ page }) => {
+  await seed(page)
+  await page.goto('./#stats')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  for (let i = 0; i < 31; i++) {
+    await expect(page.getByText(`Question ${i + 1} of 32`)).toBeVisible()
+    await page.locator('.opt').first().click()
+  }
+  await expect(page.getByText('Question 32 of 32')).toBeVisible()
+  await page.locator('.opt').first().dblclick()
+  await expect(page.locator('.stat-row')).toHaveCount(10)
+  await expect(page.getByRole('tab', { name: 'Results' })).toHaveAttribute('aria-selected', 'true')
+  expect((await saved(page)).statRuns).toHaveLength(1)
+})

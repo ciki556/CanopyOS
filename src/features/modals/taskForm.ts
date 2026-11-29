@@ -37,4 +37,4 @@ export const blockerChoices = (tasks: readonly Task[], selfId: ID | undefined, s
   sorted(tasks.filter((t) => t.id !== selfId && (t.status !== 'done' || selected.includes(t.id))))
 
 export const parseTags = (text: string): string[] =>
-  text.split(',').map((tag) => tag.trim()).filter(Boolean).slice(0, MAX_TAGS)
+  [...new Set(text.split(',').map((tag) => tag.trim()).filter(Boolean))].slice(0, MAX_TAGS)

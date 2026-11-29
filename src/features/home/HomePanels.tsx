@@ -7,7 +7,8 @@ import { Radar } from '../../components/Radar'
 import { StreakBadge } from '../../components/TaskBits'
 import { TaskTable } from '../../components/TaskTable'
 import { AREAS } from '../../lib/constants'
-import { addDays, daysBetween, fmtDay, startOfWeek, today, ymd } from '../../lib/dates'
+import { addDays, daysBetween, fmtDay, startOfWeek, ymd } from '../../lib/dates'
+import { useToday } from '../../lib/useToday'
 import { doneOn, newTask, setStatus, sortDue, sorted } from '../../lib/selectors'
 import { add, openModal, patch, remove, useStore } from '../../lib/store'
 import type { AreaKey } from '../../lib/types'
@@ -15,7 +16,7 @@ import type { AreaKey } from '../../lib/types'
 /** Every habit with a checkbox for today and its current streak. */
 export function HabitsToday() {
   const s = useStore()
-  const day = today()
+  const day = useToday()
   const habits = sorted(s.habits)
   const done = habits.filter((h) => doneOn(h, day)).length
   return (
@@ -58,7 +59,7 @@ export function HabitsToday() {
 /** Tasks without a project. Finished ones stay until the end of the day they were ticked. */
 export function QuickList() {
   const s = useStore()
-  const day = today()
+  const day = useToday()
   const items = sorted(s.tasks).filter((t) => !t.projectId && (t.status !== 'done' || (t.doneAt != null && ymd(new Date(t.doneAt)) === day)))
   return (
     <Panel label="Mini-To-Do's">
@@ -92,7 +93,7 @@ export function QuickList() {
 /** Upcoming dated reminders, soonest first. They drop off the list once their day has passed. */
 export function Reminders() {
   const s = useStore()
-  const day = today()
+  const day = useToday()
   const events = s.events.filter((e) => e.date >= day).sort((a, b) => a.date.localeCompare(b.date))
   const when = (date: string) => {
     const n = daysBetween(day, date)

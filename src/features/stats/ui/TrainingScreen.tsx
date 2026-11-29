@@ -10,15 +10,16 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Icon } from '../../../components/Icon'
 import { Panel, Pill } from '../../../components/Panel'
-import { fmtDay, today } from '../../../lib/dates'
+import { fmtDay } from '../../../lib/dates'
 import { toast, useStore } from '../../../lib/store'
 import type { Quest, QuestKind, StatKey } from '../../../lib/types'
+import { useToday } from '../../../lib/useToday'
 import { STATS, statByKey } from '../data/stats'
 import { pendingToday } from '../logic/reminder'
 import { level } from '../logic/scoring'
 import { latestRun } from '../logic/session'
 import {
-  activeQuests, chainInfo, CYCLE_DAYS, cycleDay, cycleResult, deleteQuest, dismissRetake, endQuest, finishCycle, retakeDue, startTraining,
+  activeQuests, chainInfo, CYCLE_DAYS, cycleDay, cycleResult, deleteQuest, dismissRetake, endQuest, finishCycle, retakeDue, startTraining, trainedStats,
 } from '../logic/training'
 import { BeforeAfter } from './BeforeAfter'
 import { ChainCalendar } from './ChainCalendar'
@@ -52,10 +53,10 @@ function ConfirmButton({ label, confirmLabel, onConfirm, className = 'btn sm' }:
   )
 }
 
-/** "Day 12 of 30" with a progress bar. */
-function CycleHeader() {
+/** "Day 12 of 30" with a progress bar. Once the 30 days are up it can also close the cycle. */
+function CycleHeader({ showFinish }: { showFinish: boolean }) {
   const s = useStore()
-  const day = cycleDay(s.training)
+  const day = cycleDay(s.training, useToday())
   if (day == null || !s.training.cycleStart) return null
   const done = day > CYCLE_DAYS
   const baseline = s.statRuns.find((r) => r.id === s.training.baselineRunId)
@@ -80,6 +81,19 @@ function CycleHeader() {
         <i style={{ width: `${Math.min(100, (day / CYCLE_DAYS) * 100)}%` }} />
       </div>
       <p className="st-note">Missing one day is fine. Missing two in a row breaks the chain.</p>
+      {done && showFinish ? (
+        <div className="st-actions">
+          <ConfirmButton
+            className="btn"
+            label="Finish this cycle"
+            confirmLabel="Click again to finish the cycle"
+            onConfirm={() => {
+              finishCycle()
+              toast('Cycle finished. Pick quests from your latest result.')
+            }}
+          />
+        </div>
+      ) : null}
     </section>
   )
 }
@@ -235,6 +249,7 @@ function PastQuests({ quests }: { quests: Quest[] }) {
 
 export function TrainingScreen({ onRetake, onSeeResults }: TrainingScreenProps) {
   const s = useStore()
+  const day = useToday()
   if (!s.ready) {
     return (
       <section className="panel">
@@ -247,8 +262,7 @@ export function TrainingScreen({ onRetake, onSeeResults }: TrainingScreenProps) 
   const active = activeQuests(s.quests)
   const past = s.quests.filter((q) => !q.active).sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
   const result = cycleResult(s.training, s.statRuns)
-  // The stats trained in this cycle: every quest started since the cycle began, running or ended.
-  const trained = [...new Set(s.quests.filter((q) => s.training.cycleStart && q.startedAt >= s.training.cycleStart).map((q) => q.stat))]
+  const trained: StatKey[] = result ? trainedStats(s.quests, s.training, result.after) : []
 
   const beforeAfter = result ? (
     <Panel label="Before / After">
@@ -293,12 +307,11 @@ export function TrainingScreen({ onRetake, onSeeResults }: TrainingScreenProps) 
     )
   }
 
-  const day = today()
   const pending = pendingToday(active, day)
   return (
     <>
-      <CycleHeader />
-      {retakeDue(s.training) && !result ? (
+      <CycleHeader showFinish={!result} />
+      {retakeDue(s.training, day) && !result ? (
         <div className="notice warn tr-retake">
           <span>30 days done. Retake Stat Check to see what moved.</span>
           <span className="chips">

@@ -1,6 +1,7 @@
 import { useRef, type FormEvent } from 'react'
 import { Icon } from '../../../components/Icon'
 import { addDaysYmd, fmtDay, today, WD } from '../../../lib/dates'
+import { useToday } from '../../../lib/useToday'
 import type { Quest } from '../../../lib/types'
 import { addCount, weekProgress, weeksOnTarget, weekStartOf } from '../logic/training'
 import type { QuestCounterProps } from './contracts'
@@ -20,12 +21,12 @@ export function CountStepper({ quest, day, scope }: { quest: Quest; day: string;
         type="button"
         aria-label={`Remove one: ${quest.title}`}
         disabled={amount <= 0}
-        onClick={() => addCount(quest, day, -1)}
+        onClick={() => addCount(quest, today(), -1)}
       >
         <Icon n="minus" s={18} />
       </button>
       <output className="num">{amount}</output>
-      <button id={`count-${scope}-plus-${quest.id}`} type="button" aria-label={`Add one: ${quest.title}`} onClick={() => addCount(quest, day, 1)}>
+      <button id={`count-${scope}-plus-${quest.id}`} type="button" aria-label={`Add one: ${quest.title}`} onClick={() => addCount(quest, today(), 1)}>
         <Icon n="plus" s={18} />
       </button>
     </div>
@@ -52,7 +53,7 @@ export function WeekLine({ quest, headline }: { quest: Quest; headline?: boolean
 /** A count quest in full: the week against its target, today's stepper, a bulk add, and the week day by day. */
 export function QuestCounter({ quest }: QuestCounterProps) {
   const input = useRef<HTMLInputElement>(null)
-  const day = today()
+  const day = useToday()
   const weekStart = weekStartOf(day)
   const running = weeksOnTarget(quest, day)
   const inputId = `count-add-${quest.id}`

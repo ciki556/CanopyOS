@@ -4,7 +4,8 @@
  */
 import { Panel } from '../../components/Panel'
 import { useStore } from '../../lib/store'
-import { activeQuests } from '../stats/logic/training'
+import { useToday } from '../../lib/useToday'
+import { activeQuests, cycleResult, retakeDue } from '../stats/logic/training'
 import { TodayQuests } from '../stats/ui/TodayQuests'
 import { FocusTimer } from './FocusTimer'
 import { HabitsToday, QuickList, Reminders, WeekTasks, WheelCard } from './HomePanels'
@@ -13,17 +14,24 @@ import { Spaces } from './Spaces'
 /** Today's training check-in, shown only while quests are running. */
 function QuestsToday() {
   const s = useStore()
+  const day = useToday()
   if (!activeQuests(s.quests).length) return null
+  const retake = retakeDue(s.training, day) && !cycleResult(s.training, s.statRuns)
   return (
     <Panel
       label="Today's-Quests"
       aside={
-        <a className="btn sm ghost" href="#stats">
+        <a className="btn sm ghost" href="#stats-training">
           Training
         </a>
       }
     >
       <TodayQuests variant="compact" />
+      {retake ? (
+        <p className="st-note">
+          30 days done. <a href="#stats-training">Retake Stat Check</a> to see what moved.
+        </p>
+      ) : null}
     </Panel>
   )
 }

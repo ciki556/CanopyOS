@@ -23,7 +23,7 @@ in every day.
 
 - **The chain rule:** missing one day is fine. Missing two days in a row breaks the chain.
 - Quests about volume ("conversations started", "hours studied") are counters with a weekly target.
-- After 30 days the app asks you to retake the test and shows before and after.
+- After 30 days the app asks you to retake the test, then shows before and after.
 
 ## Use it on your phone
 
@@ -34,8 +34,8 @@ in every day.
 Installing matters for more than looks: iPhones delete the saved data of websites you have not
 opened for a week, but not of apps added to the home screen.
 
-**Back up now and then.** On the Home tab (in the side panel on a computer, further down the page on
-a phone) use *Export backup* to save a file, and *Import backup* to restore it or move to another device.
+**Back up now and then.** In the side panel (below the page content on a phone) use *Export backup*
+to save a file, and *Import backup* to restore it or move to another device.
 
 **About the daily reminder.** A website can only show a notification while it is open or was used
 recently; it cannot wake itself up like a native app. The reminder setting therefore also offers an

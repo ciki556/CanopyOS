@@ -19,7 +19,7 @@ const dayOf = (ms: number): string => fmtDay(ymd(new Date(ms)))
 const changeText = (d: number): string => (d > 0 ? `+${d}` : d === 0 ? '±0' : `−${Math.abs(d)}`)
 
 /** One run as a character sheet: stat web, level and class, the ten stats, quests and money paths. */
-export function ResultsScreen({ run, previous, isLatest, onRetake, onTrain }: ResultsScreenProps) {
+export function ResultsScreen({ run, previous, isLatest, onRetake, onTrain, onShowLatest }: ResultsScreenProps) {
   const v = run.values
   const strongest = ranked(v)
   const weak = weakest(v)
@@ -52,7 +52,16 @@ export function ResultsScreen({ run, previous, isLatest, onRetake, onTrain }: Re
 
   return (
     <div className="res">
-      {!isLatest ? <div className="notice">You're looking at an older run from {when}.</div> : null}
+      {!isLatest ? (
+        <div className="notice">
+          <span>You're looking at an older run from {when}.</span>
+          {onShowLatest ? (
+            <button type="button" className="btn sm" onClick={onShowLatest}>
+              Show the latest
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       <Panel label="Character-Sheet">
         <div className="res-sum">

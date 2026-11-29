@@ -1,5 +1,6 @@
 import { Icon, type IconName } from '../../components/Icon'
-import { quarterNow, today } from '../../lib/dates'
+import { quarterNow } from '../../lib/dates'
+import { useToday } from '../../lib/useToday'
 import { doneOn, quarterStat } from '../../lib/selectors'
 import { useStore } from '../../lib/store'
 import { className, level } from '../stats/logic/scoring'
@@ -17,7 +18,7 @@ interface SpaceCard {
 /** The row of photo cards at the top of Home: one per space, each with a one-line status. */
 export function Spaces() {
   const s = useStore()
-  const day = today()
+  const day = useToday()
   const habitsDone = s.habits.filter((h) => doneOn(h, day)).length
   const open = s.tasks.filter((t) => t.status !== 'done')
   const dueNow = open.filter((t) => t.due && t.due <= day).length

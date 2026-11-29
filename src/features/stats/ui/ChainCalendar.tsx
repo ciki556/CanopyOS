@@ -1,5 +1,6 @@
 import { Pill } from '../../../components/Panel'
-import { addDaysYmd, fmtDay, today, WD } from '../../../lib/dates'
+import { addDaysYmd, fmtDay, WD } from '../../../lib/dates'
+import { useToday } from '../../../lib/useToday'
 import type { Quest } from '../../../lib/types'
 import { chainInfo, checkIn, dayMarks, weekStartOf, type ChainInfo, type DayCell, type DayMark } from '../logic/training'
 import type { ChainCalendarProps } from './contracts'
@@ -61,7 +62,7 @@ function cellLabel(cell: DayCell, quest: Quest, todayStr: string): string {
  * In a running daily quest, today and the past days are buttons, so a forgotten check-in can be added.
  */
 export function ChainCalendar({ quest, weeks = 6 }: ChainCalendarProps) {
-  const td = today()
+  const td = useToday()
   const info = chainInfo(quest, td)
   const count = quest.kind === 'count'
   const editable = quest.active && !count

@@ -196,7 +196,7 @@ select.pillsel.t-none {
   align-items: center;
   gap: 7px;
   min-width: 0;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* bars */

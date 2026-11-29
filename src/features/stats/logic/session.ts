@@ -90,4 +90,9 @@ export function previousRun(runs: readonly StatRun[], run: StatRun): StatRun | n
   return i > 0 ? ordered[i - 1] : null
 }
 
-export const deleteRun = (id: ID): void => remove('statRuns', id)
+/** Deletes a run. If a training cycle started from it, the cycle carries on without a "before" run. */
+export function deleteRun(id: ID): void {
+  const training = getState().training
+  if (training.baselineRunId === id) setDoc('training', { ...training, baselineRunId: null })
+  remove('statRuns', id)
+}

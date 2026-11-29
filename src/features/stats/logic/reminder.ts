@@ -96,7 +96,9 @@ export function loadDismissed(): string | null {
   return typeof day === 'string' && DAY_RE.test(day) ? day : null
 }
 
-export const saveDismissed = (day: string): void => lsSet(DISMISSED_KEY, day)
+export const saveDismissed = (day: string): void => {
+  lsSet(DISMISSED_KEY, day)
+}
 
 /* ---------- when a reminder is due ---------- */
 
@@ -280,7 +282,7 @@ export async function showReminder(pendingCount: number): Promise<boolean> {
     const note = new Notification(NOTIFY_TITLE, options)
     note.onclick = () => {
       window.focus()
-      window.location.hash = 'stats'
+      window.location.hash = 'stats-training'
       note.close()
     }
     return true

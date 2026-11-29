@@ -25,8 +25,10 @@ export interface ResultsScreenProps {
   /** true when `run` is the newest one */
   isLatest: boolean
   onRetake: () => void
-  /** open training mode (phase 2); undefined while training is not available */
+  /** open training mode; left out for older runs, because quests are picked from the latest result */
   onTrain?: () => void
+  /** switch from an older run back to the latest one */
+  onShowLatest?: () => void
 }
 
 export interface HistoryScreenProps {
