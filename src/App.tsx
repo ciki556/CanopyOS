@@ -2,7 +2,6 @@ import { Component, useEffect, useLayoutEffect, useRef, type ReactNode } from 'r
 import { BottomBar } from './components/BottomBar'
 import { LockScreen } from './components/LockScreen'
 import { Icon } from './components/Icon'
-import { Rail } from './components/Rail'
 import { GoalsView } from './features/goals/GoalsView'
 import { HabitsView } from './features/habits/HabitsView'
 import { HomeView } from './features/home/HomeView'
@@ -12,10 +11,9 @@ import { StatsView } from './features/stats/StatsView'
 import { ReminderWatcher } from './features/stats/ui/ReminderWatcher'
 import { useIsMinimalChrome } from './lib/chrome'
 import { useAutoLock } from './lib/lock/useAutoLock'
-import { CREDITS } from './lib/constants'
-import { clockText, MONTHS, WEEKDAYS } from './lib/dates'
+import { clockText } from './lib/dates'
 import { useRoute, type Route } from './lib/router'
-import { boot, clearExamples, hasExamples, useStore } from './lib/store'
+import { boot, useStore } from './lib/store'
 import { MODES, remaining, useTimer } from './lib/timer'
 
 /** If a screen crashes, say so and keep the rest of the app (tabs, backup) usable instead of going blank. */
@@ -33,7 +31,7 @@ class ScreenBoundary extends Component<{ children: ReactNode; resetKey: string }
       <section className="panel" role="alert">
         <p>This screen ran into a problem and could not be shown.</p>
         <p className="st-note">
-          Your data is still saved. Try another tab, or reload. If it keeps happening, export a backup from the side panel.
+          Your data is still saved. Try another tab, or reload. If it keeps happening, export a backup from Settings.
         </p>
         <button className="btn" style={{ marginTop: 12 }} onClick={() => window.location.reload()}>
           Reload
@@ -95,35 +93,15 @@ export default function App() {
   // Nothing of the app is rendered until the PIN has been set (first visit) or entered once.
   if (locked && !s.ready) return <LockScreen />
 
-  const now = new Date()
-  const hour = now.getHours()
-  const greeting = hour < 5 ? 'Late night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
   const View = VIEWS[route]
   const home = route === 'home'
 
   return (
     <>
       {locked ? <LockScreen /> : null}
-      <div className={'shell' + (minimal ? ' minimal' : '') + (home ? '' : ' inner')} hidden={locked} inert={locked}>
-        {home ? (
-          <>
-            <div className="banner">
-              <img src="img/banner.jpg" alt="Morning fog over a rainforest canopy" />
-            </div>
-            <div className="mark">
-              <Icon n="leaf" s={30} />
-            </div>
-            <header className="head">
-              <div>
-                <h1>Canopy OS</h1>
-                <p>
-                  {greeting}. It's {WEEKDAYS[now.getDay()]}, {MONTHS[now.getMonth()]} {now.getDate()}.
-                </p>
-              </div>
-            </header>
-          </>
-        ) : (
-          // Other tabs start straight with their own heading; only a running focus timer shows up here.
+      <div className={'shell' + (minimal ? ' minimal' : '') + (home ? ' home' : ' inner')} hidden={locked} inert={locked}>
+        {/* Every screen draws its own header (lib: components/Headers.tsx). A running focus timer shows here on the other tabs. */}
+        {home ? null : (
           <div className="topbar">
             <TimerChip />
           </div>
@@ -135,7 +113,7 @@ export default function App() {
         {s.failed ? <div className="notice warn">Your saved data didn't load. Reload the page to try again.</div> : null}
         {s.saveFailed ? (
           <div className="notice warn" role="alert">
-            Changes are not being saved: this browser's storage is full or blocked. Export a backup from the side panel so nothing is lost.
+            Changes are not being saved: this browser's storage is full or blocked. Export a backup from Settings so nothing is lost.
           </div>
         ) : null}
         {s.unreadable ? (
@@ -147,38 +125,14 @@ export default function App() {
         {s.readOnly ? (
           <div className="notice">This workspace is private to its owner, so it shows up empty for you and changes won't be saved.</div>
         ) : null}
-        {s.ready && hasExamples(s) ? (
-          <div className="notice">
-            <span>You're looking at example data, added so you can see how everything works.</span>
-            <button className="btn sm" onClick={clearExamples}>
-              Clear examples
-            </button>
-          </div>
-        ) : null}
 
         <ReminderWatcher />
 
-        <div className="layout">
-          <Rail home={home} />
-          <main className="main">
-            <ScreenBoundary resetKey={route}>
-              <View />
-            </ScreenBoundary>
-          </main>
-        </div>
-
-        <footer className="credits">
-          Photos from Wikimedia Commons, cropped:{' '}
-          {CREDITS.map((c, i) => (
-            <span key={c.file}>
-              {i ? ' · ' : ''}
-              <a href={`https://commons.wikimedia.org/wiki/File:${encodeURI(c.file)}`} target="_blank" rel="noopener noreferrer">
-                {c.title}
-              </a>{' '}
-              by {c.author} ({c.licence})
-            </span>
-          ))}
-        </footer>
+        <main className="main">
+          <ScreenBoundary resetKey={route}>
+            <View />
+          </ScreenBoundary>
+        </main>
 
         <ModalHost />
         {s.toast ? (

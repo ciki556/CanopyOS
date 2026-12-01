@@ -3,19 +3,20 @@
   appearance: none;
   -webkit-appearance: none;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   margin: 0;
-  border: 1.5px solid var(--fg-3);
-  border-radius: 4px;
-  background: transparent;
+  border: 1.5px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--surface);
   display: inline-grid;
   place-content: center;
   cursor: pointer;
 }
 .ck:checked {
-  background: var(--moss);
-  border-color: var(--moss);
+  background: var(--accent-grad);
+  border-color: transparent;
+  box-shadow: 0 4px 10px -4px rgba(121, 159, 86, 0.8);
 }
 .ck:checked::after {
   content: "";
@@ -30,9 +31,9 @@
   cursor: default;
 }
 .ck.lg {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
 }
 .ck.lg:checked::after {
   width: 12px;
@@ -55,9 +56,9 @@
 .rowlist li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 5px 4px;
-  border-radius: var(--r-sm);
+  gap: 12px;
+  padding: 8px 6px;
+  border-radius: 12px;
   min-width: 0;
 }
 .rowlist li:hover {
@@ -87,9 +88,10 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 1px 8px;
-  border-radius: 5px;
-  font-size: 12.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.55;
   white-space: nowrap;
   background: var(--t-gray-bg);
@@ -143,15 +145,16 @@ select.pillsel {
   appearance: none;
   -webkit-appearance: none;
   border: 0;
-  border-radius: 5px;
-  padding: 2px 9px;
-  font-size: 12.5px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.5;
   cursor: pointer;
   max-width: 100%;
 }
 select.pillsel option {
-  background: var(--card);
+  background: var(--surface);
   color: var(--fg);
 }
 select.pillsel.t-none {
@@ -160,35 +163,35 @@ select.pillsel.t-none {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .c-moss {
-  --c: #8dbb6f;
+  --c: #97ba77;
 }
 .c-amber {
-  --c: #d8a747;
+  --c: #e3a63e;
 }
 .c-orchid {
-  --c: #dc6c8f;
+  --c: #d9708f;
 }
 .c-sky {
-  --c: #74ade6;
+  --c: #6fa6db;
 }
 .c-violet {
-  --c: #a98be0;
+  --c: #9c82d6;
 }
 .c-clay {
-  --c: #d98a55;
+  --c: #d78a57;
 }
 .c-teal {
-  --c: #5fbfb3;
+  --c: #4fb3a6;
 }
 .c-stone {
-  --c: #a3a89c;
+  --c: #9ea397;
 }
 .dotc {
   display: inline-block;
   flex: none;
   width: 9px;
   height: 9px;
-  border-radius: 3px;
+  border-radius: 50%;
   background: var(--c, var(--fg-3));
 }
 .proj {
@@ -201,19 +204,19 @@ select.pillsel.t-none {
 
 /* bars */
 .bar {
-  height: 5px;
-  border-radius: 3px;
+  height: 6px;
+  border-radius: 999px;
   background: var(--card-2);
   overflow: hidden;
 }
 .bar i {
   display: block;
   height: 100%;
-  border-radius: 3px;
-  background: var(--amber);
+  border-radius: 999px;
+  background: var(--accent-grad);
 }
 .bar.moss i {
-  background: var(--moss);
+  background: var(--accent-grad);
 }
 
 /* tables */
@@ -232,7 +235,7 @@ select.pillsel.t-none {
   min-width: 560px;
 }
 .tbl th {
-  font-weight: 400;
+  font-weight: 600;
   color: var(--fg-3);
   text-align: left;
   font-size: 12.5px;
@@ -245,10 +248,7 @@ select.pillsel.t-none {
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
-.tbl td + td,
-.tbl th + th {
-  border-left: 1px solid var(--line);
-}
+
 .tbl tr.done .linkish {
   color: var(--fg-3);
   text-decoration: line-through;
@@ -291,22 +291,26 @@ select.pillsel.t-none {
 }
 .seg {
   display: inline-flex;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  overflow: hidden;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--card);
 }
 .seg button {
   border: 0;
   background: none;
-  padding: 3px 9px;
+  padding: 4px 10px;
+  border-radius: 9px;
   font-size: 12px;
+  font-weight: 600;
   color: var(--fg-3);
   letter-spacing: 0;
   font-family: var(--f-body);
 }
 .seg button[aria-pressed="true"] {
-  background: var(--card-2);
+  background: var(--surface);
   color: var(--fg);
+  box-shadow: var(--shadow);
 }
 
 /* modal + toast */
@@ -315,7 +319,9 @@ select.pillsel.t-none {
   inset: 0;
   overscroll-behavior: none;
   z-index: 50;
-  background: rgba(8, 10, 8, 0.72);
+  background: rgba(28, 33, 23, 0.34);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
@@ -324,13 +330,23 @@ select.pillsel.t-none {
 }
 .modal {
   width: min(520px, 100%);
-  background: var(--panel);
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
-  padding: 18px;
+  background: var(--surface);
+  border-radius: 26px;
+  padding: 20px;
   display: grid;
-  gap: 14px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  gap: 16px;
+  box-shadow: var(--shadow-lg);
+}
+@media (max-width: 560px) {
+  .veil {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .modal {
+    width: 100%;
+    border-radius: 26px 26px 0 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
 }
 .modal-h {
   display: flex;
@@ -339,6 +355,7 @@ select.pillsel.t-none {
 }
 .modal-h h2 {
   font: 800 20px var(--f-display);
+  letter-spacing: -0.015em;
 }
 .form {
   display: grid;
@@ -349,6 +366,7 @@ select.pillsel.t-none {
   display: grid;
   gap: 5px;
   font-size: 12.5px;
+  font-weight: 600;
   color: var(--fg-2);
 }
 .form .two {
@@ -363,12 +381,11 @@ select.pillsel.t-none {
 .picks {
   max-height: 132px;
   overflow: auto;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  padding: 6px 8px;
+  border-radius: 12px;
+  padding: 8px 10px;
   display: grid;
-  gap: 5px;
-  background: var(--bg);
+  gap: 6px;
+  background: var(--card);
 }
 .picks label {
   display: flex;
@@ -384,16 +401,16 @@ select.pillsel.t-none {
   flex-wrap: wrap;
 }
 .swatch {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   border: 2px solid transparent;
   background: var(--c);
   padding: 0;
 }
 .swatch[aria-pressed="true"] {
   border-color: var(--fg);
-  box-shadow: 0 0 0 2px var(--panel) inset;
+  box-shadow: 0 0 0 2px var(--surface) inset;
 }
 .modal-f {
   display: flex;
@@ -404,25 +421,79 @@ select.pillsel.t-none {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(86px + max(0px, env(safe-area-inset-bottom, 0px) - 12px));
+  bottom: calc(112px + max(0px, env(safe-area-inset-bottom, 0px) - 12px));
   transform: translateX(-50%);
   z-index: 60;
   background: var(--fg);
-  color: var(--bg);
-  padding: 9px 14px;
-  border-radius: 8px;
-  font-weight: 500;
+  color: #fff;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-weight: 600;
   max-width: min(92vw, 460px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-lg);
 }
 .credits {
-  margin-top: 32px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
   color: var(--fg-3);
   font-size: 12px;
   line-height: 1.7;
 }
 .credits a {
   color: var(--fg-2);
+}
+
+/* task card (components/TaskCard.tsx) */
+.task-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 14px 14px 26px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.task-card.bar-l::before {
+  left: 13px;
+  top: 16px;
+  bottom: 16px;
+}
+.tc-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.tc-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  padding-top: 2px;
+}
+.task-card.done .tc-title {
+  color: var(--fg-3);
+  text-decoration: line-through;
+}
+.tc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 36px;
+}
+.tc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 0 0 36px;
+  border-top: 1px solid var(--line);
+}
+.tc-sel {
+  display: flex;
+  gap: 6px;
+}
+.task-list {
+  display: grid;
+  gap: 12px;
 }

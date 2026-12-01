@@ -12,11 +12,14 @@
   width: 100%;
   max-width: 380px;
   display: grid;
-  gap: 20px;
-  padding: 24px 22px;
-  border: 1px solid var(--line-2);
-  border-radius: 14px;
-  background: var(--panel);
+  gap: 22px;
+  padding: 26px 22px;
+  border-radius: 28px;
+  background: var(--surface-glass);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-lg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .lock-brand {
   display: flex;
@@ -28,11 +31,12 @@
 .lock-mark {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 11px;
-  background: var(--moss);
-  color: var(--moss-ink);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--accent-grad);
+  color: #fff;
+  box-shadow: var(--glow);
 }
 .lock-form {
   display: grid;
@@ -52,21 +56,22 @@
   color: var(--fg-2);
 }
 .lock-field input {
-  min-height: 52px;
+  min-height: 56px;
   padding: 10px 14px;
-  font: 500 22px/1 var(--f-mono);
+  font: 700 24px/1 var(--f-body);
   letter-spacing: 0.3em;
   text-align: center;
-  border-radius: 10px;
+  border-radius: 16px;
 }
 .lock-error {
   color: var(--t-red-fg);
   font-size: 13.5px;
 }
 .lock-go {
-  min-height: 48px;
+  min-height: 52px;
   justify-content: center;
   font-size: 15px;
+  border-radius: 16px;
 }
 .lock-go:disabled {
   opacity: 0.55;

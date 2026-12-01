@@ -2,6 +2,8 @@ import { useStore } from '../../lib/store'
 import { EventModal } from './EventModal'
 import { GoalModal } from './GoalModal'
 import { NamedModal } from './NamedModal'
+import { QuickAddModal } from './QuickAddModal'
+import { SettingsModal } from './SettingsModal'
 import { TaskModal } from './TaskModal'
 
 /**
@@ -22,5 +24,9 @@ export function ModalHost() {
       return <GoalModal key="goal" />
     case 'event':
       return <EventModal key="event" />
+    case 'settings':
+      return <SettingsModal key="settings" />
+    case 'quick':
+      return <QuickAddModal key="quick" />
   }
 }

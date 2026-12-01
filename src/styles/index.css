@@ -2,7 +2,7 @@
 @import './base.css';
 @import './shell.css';
 @import './components.css';
-@import './rail.css';
+@import './widgets.css';
 @import './dock.css';
 @import './lock.css';
 @import '../features/home/home.css';
@@ -17,4 +17,3 @@
 @import '../features/stats/picker.css';
 @import '../features/stats/chain.css';
 @import '../features/stats/reminder.css';
-@import './responsive.css';

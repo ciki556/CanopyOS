@@ -1,0 +1,161 @@
+/* Small shared widgets: the clock and time bars (Home), backup controls and the settings and add sheets. */
+
+/* clock */
+.clock {
+  display: grid;
+  justify-items: center;
+}
+.clock svg {
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+}
+.clock text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* how much of the year, month, week and day has gone */
+.batts {
+  display: grid;
+  gap: 10px;
+}
+.batt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 86px;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+.batt .cell {
+  order: 2;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--card-2);
+  overflow: hidden;
+}
+.batt .cell i {
+  display: block;
+  height: 100%;
+  background: var(--accent-grad);
+  border-radius: 999px;
+  min-width: 4px;
+}
+
+/* backup */
+.backup-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.backup-confirm {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--r-sm);
+  background: var(--t-amber-bg);
+  color: var(--t-amber-fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+.backup-name {
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.backup-confirm .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* settings sheet */
+.set-sec {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.set-sec + .set-sec {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.set-sec h3 {
+  font: 700 14px/1.3 var(--f-display);
+  color: var(--fg);
+}
+.set-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--fg-2);
+  font-size: 13px;
+}
+.set-note .ic {
+  margin-top: 2px;
+  color: var(--accent-600);
+}
+
+/* add sheet */
+.quick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.quick-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  text-align: left;
+  color: var(--fg-3);
+}
+.quick-item:hover {
+  background: var(--accent-50);
+}
+.quick-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--accent-grad);
+  color: #fff;
+  box-shadow: var(--glow);
+}
+.quick-txt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.quick-txt b {
+  color: var(--fg);
+  font-weight: 700;
+}
+.quick-txt small {
+  color: var(--fg-2);
+  font-size: 12.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

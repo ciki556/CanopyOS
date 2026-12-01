@@ -1,45 +1,70 @@
-/* Layout: a rainforest banner over a charcoal page. A narrow left rail of small instruments
-   (clock, time bars, quick actions, quarters) beside a wide column of bordered panels with
-   letter-spaced labels. One committed dark look, by request. */
+/* Look: a light, soft app in the style of a modern task-app mock-up. Everything is derived from one accent,
+   sage green #97BA77: its tints make the backgrounds and soft fills, its shades make text and pressed states,
+   and its neighbours on the colour wheel (lime and mint) tint the background glow. White cards float on a
+   pale sage page with soft shadows; the bottom bar has Home as a raised green button in the middle. */
 :root {
-  color-scheme: dark;
-  --bg: #1f1f1f;
-  --panel: #262626;
-  --card: #2d2d2d;
-  --card-2: #353535;
-  --line: #383838;
-  --line-2: #4c4c4c;
-  --fg: #e6e8e2;
-  --fg-2: #b3b8ad;
-  --fg-3: #8a9084;
-  --moss: #8dbb6f;
-  --moss-ink: #10140e;
-  --amber: #d8a747;
-  --orchid: #dc6c8f;
-  --sky: #74ade6;
-  --t-gray-bg: #373b36;
-  --t-gray-fg: #cbcfc6;
-  --t-green-bg: #264a2f;
-  --t-green-fg: #9fd9a8;
-  --t-amber-bg: #56431a;
-  --t-amber-fg: #eecb7d;
-  --t-red-bg: #5c2c2a;
-  --t-red-fg: #f5aaa2;
-  --t-blue-bg: #20405f;
-  --t-blue-fg: #a1caf4;
-  --t-violet-bg: #43325c;
-  --t-violet-fg: #cfb7f2;
-  --t-pink-bg: #5a2b45;
-  --t-pink-fg: #f2abd0;
-  --t-teal-bg: #1f4a47;
-  --t-teal-fg: #93d9d0;
-  --t-clay-bg: #5c3a1e;
-  --t-clay-fg: #f2bc8e;
-  --f-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
-  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --r: 9px;
-  --r-sm: 6px;
+  color-scheme: light;
+
+  /* accent, from light to dark */
+  --accent-50: #f2f7ed;
+  --accent-100: #e5efdc;
+  --accent-200: #cedfbe;
+  --accent: #97ba77;
+  --accent-600: #799f56;
+  --accent-700: #537138;
+  --accent-800: #374c24;
+  --accent-grad: linear-gradient(145deg, #a9c88c 0%, #97ba77 45%, #7fa55c 100%);
+  --glow: 0 10px 22px -8px rgba(121, 159, 86, 0.75);
+
+  /* page, surfaces and lines */
+  --bg: #f6f8f4;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --panel: #ffffff;
+  --card: #f3f6f1;
+  --card-2: #ecefe8;
+  --line: #e5eae1;
+  --line-2: #d6dcd1;
+  --shadow: 0 1px 2px rgba(55, 76, 36, 0.05), 0 12px 32px -14px rgba(55, 76, 36, 0.22);
+  --shadow-lg: 0 2px 6px rgba(55, 76, 36, 0.06), 0 22px 48px -18px rgba(55, 76, 36, 0.3);
+
+  /* text */
+  --fg: #1c2117;
+  --fg-2: #646c5d;
+  --fg-3: #a3aa9d;
+
+  /* names kept from the first design, now pointing at the new palette */
+  --moss: var(--accent);
+  --moss-ink: #ffffff;
+  --amber: #e3a63e;
+  --orchid: #d9708f;
+  --sky: #6fa6db;
+
+  /* tags: pale fill, dark text of the same hue */
+  --t-gray-bg: #eef0ea;
+  --t-gray-fg: #59604f;
+  --t-green-bg: var(--accent-100);
+  --t-green-fg: var(--accent-700);
+  --t-amber-bg: #fbefd6;
+  --t-amber-fg: #85570c;
+  --t-red-bg: #fbe4e0;
+  --t-red-fg: #a3392b;
+  --t-blue-bg: #e2edf8;
+  --t-blue-fg: #2b5c8b;
+  --t-violet-bg: #ece6f8;
+  --t-violet-fg: #5a3f92;
+  --t-pink-bg: #f8e3ee;
+  --t-pink-fg: #8d3360;
+  --t-teal-bg: #ddf1ee;
+  --t-teal-fg: #1d6a61;
+  --t-clay-bg: #f8e8dc;
+  --t-clay-fg: #874a1f;
+
+  --f-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-body: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 22px;
+  --r-sm: 14px;
 }
 * {
   box-sizing: border-box;
@@ -74,7 +99,13 @@ body {
   overflow: clip;
   overscroll-behavior: none;
   margin: 0;
-  background: var(--bg);
+  /* the soft glow behind everything: sage at the top right, lime in the middle, mint at the bottom left */
+  background:
+    radial-gradient(70% 38% at 92% 0%, #dbeacc 0%, rgba(219, 234, 204, 0) 70%),
+    radial-gradient(60% 30% at 8% 46%, #f0f4d7 0%, rgba(240, 244, 215, 0) 72%),
+    radial-gradient(70% 34% at 20% 100%, #dbf0e2 0%, rgba(219, 240, 226, 0) 70%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--fg);
   font: 14px/1.5 var(--f-body);
   -webkit-font-smoothing: antialiased;
@@ -104,7 +135,7 @@ a {
   border-radius: 4px;
 }
 .shell {
-  max-width: 1260px;
+  max-width: 600px;
   margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -112,6 +143,7 @@ a {
   /* A column that fills the screen, so the bottom bar (its last item) sits at the bottom even on short pages. */
   display: flex;
   flex-direction: column;
+  gap: 16px;
   min-height: 100%;
 }
 .muted {
@@ -147,7 +179,7 @@ body::before {
   right: 0;
   /* fades out below the status bar, so it reads as shade rather than a bar */
   height: calc(env(safe-area-inset-top, 0px) * 1.35);
-  background: linear-gradient(180deg, var(--bg) 70%, rgba(31, 31, 31, 0));
+  background: linear-gradient(180deg, var(--bg) 70%, rgba(246, 248, 244, 0));
   opacity: 0;
   transition: opacity 0.2s;
   pointer-events: none;
