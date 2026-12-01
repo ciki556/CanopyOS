@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
-import { Panel } from '../../components/Panel'
-import { fmtDay, MONTHS, parseYmd, startOfWeek, today, WD, ymd } from '../../lib/dates'
+import { MONTHS, today, WD } from '../../lib/dates'
 import { useStore } from '../../lib/store'
-import { doneCount, heatLevel, monthGrid } from './week'
+import { dayName, doneCount, heatLevel, monthGrid } from './week'
 
-/** Legend swatches, lightest to darkest: the same five shades the day cells use (.heat .l0 to .l4). */
-const SHADES = ['var(--card)', '#2c3f27', '#446534', '#659049', 'var(--moss)']
+interface Props {
+  /** the day selected above, ringed here too */
+  selected: string
+  /** picks a day up to today: the strip above moves to it */
+  onPick: (day: string) => void
+}
 
-/** A month at a glance: each day is shaded by the share of habits done. Picking a day shows its week in the grid. */
-export function MonthHeat({ onPick }: { onPick: (weekStart: string) => void }) {
+/** A month at a glance: each day is shaded by the share of habits done (light to full green). */
+export function MonthHeat({ selected, onPick }: Props) {
   const s = useStore()
   const [[year, month], setMonth] = useState<[number, number]>(() => {
     const d = new Date()
@@ -23,25 +26,30 @@ export function MonthHeat({ onPick }: { onPick: (weekStart: string) => void }) {
     setMonth([d.getFullYear(), d.getMonth()])
   }
 
-  const nav = (
-    <span className="weeknav">
-      <button className="iconbtn" aria-label="Previous month" onClick={() => move(-1)}>
-        <Icon n="left" s={15} />
-      </button>
-      <span className="num">
-        {MONTHS[month]} {year}
-      </span>
-      <button className="iconbtn" aria-label="Next month" onClick={() => move(1)}>
-        <Icon n="right" s={15} />
-      </button>
-    </span>
-  )
-
   return (
-    <Panel label="Calendar" aside={nav}>
-      <div className="heat">
+    <section className="panel hb-card-sec hb-cal">
+      <div className="label">
+        <span className="hb-title">
+          <span className="hb-ico" aria-hidden="true">
+            <Icon n="cal" s={18} />
+          </span>
+          <h2>Calendar</h2>
+        </span>
+        <span className="hb-monthnav">
+          <button type="button" className="round-btn sm" aria-label="Previous month" onClick={() => move(-1)}>
+            <Icon n="left" s={15} />
+          </button>
+          <span className="num">
+            {MONTHS[month].slice(0, 3)} {year}
+          </span>
+          <button type="button" className="round-btn sm" aria-label="Next month" onClick={() => move(1)}>
+            <Icon n="right" s={15} />
+          </button>
+        </span>
+      </div>
+      <div className="hb-heat" aria-label={`${MONTHS[month]} ${year}`} role="group">
         {WD.map((w) => (
-          <span key={w} className="wd">
+          <span key={w} className="wd" aria-hidden="true">
             {w[0]}
           </span>
         ))}
@@ -50,15 +58,19 @@ export function MonthHeat({ onPick }: { onPick: (weekStart: string) => void }) {
         ))}
         {days.map((d, i) => {
           const n = doneCount(habits, d)
-          const summary = `${fmtDay(d)}: ${n} of ${habits.length} habits`
+          const summary = `${dayName(d)}: ${n} of ${habits.length} habits`
+          const cls = [`l${heatLevel(n, habits.length)}`, d === td ? 'today' : '', d > td ? 'future' : ''].filter(Boolean).join(' ')
           return (
             <button
+              type="button"
               key={d}
-              className={`l${heatLevel(n, habits.length)}${d === td ? ' today' : ''}${d > td ? ' future' : ''}`}
+              className={cls}
               title={summary}
-              aria-label={`${summary} done`}
+              aria-label={`${summary} done${d === td ? ', today' : ''}`}
+              aria-pressed={d === selected}
+              aria-disabled={d > td || undefined}
               onClick={() => {
-                if (d <= td) onPick(ymd(startOfWeek(parseYmd(d))))
+                if (d <= td) onPick(d)
               }}
             >
               {i + 1}
@@ -66,13 +78,13 @@ export function MonthHeat({ onPick }: { onPick: (weekStart: string) => void }) {
           )
         })}
       </div>
-      <div className="legend">
-        <span>Fewer</span>
-        {SHADES.map((background) => (
-          <i key={background} style={{ background }} />
+      <div className="hb-legend" aria-hidden="true">
+        <span>None</span>
+        {[0, 1, 2, 3, 4].map((l) => (
+          <i key={l} className={`l${l}`} />
         ))}
-        <span>All habits done</span>
+        <span>All done</span>
       </div>
-    </Panel>
+    </section>
   )
 }

@@ -1,54 +1,74 @@
-/* Daily reminder: the settings panel (.rem) and the notice at the top of the app (.rem-notice).
+/* Daily reminder: the settings card (.rem) and the notice at the top of the app (.rem-notice).
    Every control here is at least 44px to tap. */
 
-/* ---------- settings panel ---------- */
+/* ---------- settings card ---------- */
 .rem {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 /* on/off, then the time beside it; the time drops under on a narrow screen */
 .rem-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 6px 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--accent-50);
 }
 .rem-main {
-  flex: 0 1 auto;
+  flex: 1 1 200px;
   min-width: 0;
 }
 .rem-on {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 44px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
+}
+.rem-on .ck.lg {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border-width: 2px;
+}
+/* The shared `input:focus { outline: none }` outranks the app's :focus-visible ring; put it back. */
+.rem-on .ck:focus-visible {
+  outline: 2px solid var(--accent-700);
+  outline-offset: 2px;
 }
 /* lined up with the label's text, past the checkbox */
 .rem-hint {
-  padding-left: 32px;
+  padding-left: 38px;
   font-size: 12.5px;
-  color: var(--fg-3);
+  font-weight: 500;
+  color: var(--fg-2);
   overflow-wrap: anywhere;
 }
 .rem-at {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex: none;
   font-size: 12.5px;
+  font-weight: 600;
   color: var(--fg-2);
 }
 .rem-time {
-  min-height: 44px;
-  padding: 7px 9px;
-  background: var(--bg);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
+  width: auto;
+  min-height: 46px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
   color: var(--fg);
+  font-weight: 700;
   /* below 16px, iOS zooms the page when the field is focused */
   font-size: 16px;
 }
@@ -60,6 +80,7 @@
   align-items: center;
   gap: 8px 14px;
   color: var(--fg-2);
+  font-weight: 500;
 }
 .rem-state:empty {
   display: none;
@@ -68,7 +89,7 @@
   flex: 0 1 auto;
   min-width: 0;
   max-width: 64ch;
-  padding-left: 15px;
+  padding-left: 16px;
   position: relative;
   overflow-wrap: anywhere;
 }
@@ -76,14 +97,14 @@
   content: "";
   position: absolute;
   left: 0;
-  top: 0.55em;
-  width: 7px;
-  height: 7px;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--fg-3);
 }
 .rem-state.ok p::before {
-  background: var(--moss);
+  background: var(--accent);
 }
 .rem-state.warn {
   color: var(--t-amber-fg);
@@ -97,27 +118,39 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  padding-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
 }
 .rem-limit {
   max-width: 64ch;
   color: var(--fg-2);
+  font-size: 13.5px;
   overflow-wrap: anywhere;
 }
 .rem-acts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 .rem .btn,
 .rem-notice .btn {
   min-height: 44px;
+  border-radius: 14px;
+}
+.rem-acts .btn:not(.ghost) {
+  background: var(--accent-50);
+  color: var(--accent-700);
+  box-shadow: none;
+}
+.rem-acts .btn:not(.ghost):hover {
+  background: var(--accent-100);
 }
 
 /* ---------- notice at the top of the app ---------- */
 .rem-notice {
   justify-content: space-between;
+  font-weight: 600;
+  color: var(--fg);
 }
 .rem-notice-acts {
   display: inline-flex;

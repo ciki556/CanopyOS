@@ -22,8 +22,8 @@ test.describe('bottom bar', () => {
     await expect(bar.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
 
     for (const [tab, heading] of [
-      ['Habits', 'Habit Tracker'],
-      ['Projects', 'Projects & Tasks'],
+      ['Habits', 'Habits'],
+      ['Projects', 'Projects'],
       ['Goals', 'Goals'],
       ['Stats', 'Stat Check'],
     ] as const) {
@@ -33,8 +33,19 @@ test.describe('bottom bar', () => {
       await noSidewaysScroll(page)
     }
     await bar.getByRole('link', { name: 'Home' }).click()
-    await expect(page.getByText("Today's-Habits")).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Schedule' })).toBeVisible()
     await noSidewaysScroll(page)
+  })
+
+  test('Home is the raised round button in the middle', async ({ page }) => {
+    await open(page)
+    const bar = page.getByRole('navigation', { name: 'Sections' })
+    const names = await bar.getByRole('link').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))
+    expect(names).toEqual(['Habits', 'Projects', 'Home', 'Goals', 'Stats'])
+    const home = (await bar.getByRole('link', { name: 'Home' }).boundingBox())!
+    const pill = (await page.locator('.dock-in').boundingBox())!
+    expect(Math.abs(home.x + home.width / 2 - (pill.x + pill.width / 2))).toBeLessThan(2)
+    expect(home.y).toBeLessThan(pill.y)
   })
 
   test('stays on screen while the page scrolls', async ({ page }) => {
@@ -112,6 +123,7 @@ test.describe('goals', () => {
 test.describe('focus timer', () => {
   test('counts down and keeps running on another tab', async ({ page }) => {
     await open(page)
+    await page.getByRole('button', { name: 'Focus', exact: true }).click()
     await page.getByRole('button', { name: 'Start' }).click()
     await expect(page.locator('.time')).not.toHaveText('25:00', { timeout: 4000 })
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Goals' }).click()
@@ -222,7 +234,8 @@ test.describe('training mode', () => {
 
     // the same check-in shows on Home
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Home' }).click()
-    await expect(page.getByText("Today's-Quests")).toBeVisible()
+    await page.getByRole('button', { name: 'Habits', exact: true }).click()
+    await expect(page.getByRole('heading', { name: "Today's quests" })).toBeVisible()
     await expect(page.locator(`#quest-check-compact-${daily.id}`)).toBeChecked()
   })
 
@@ -259,7 +272,7 @@ test.describe('review regressions', () => {
 
   test('a dialog keeps keyboard focus inside and hands it back when closed', async ({ page }) => {
     await open(page)
-    const opener = page.getByRole('button', { name: 'New goal' })
+    const opener = page.locator('.app-head').getByRole('button', { name: 'Add', exact: true })
     await opener.focus()
     await page.keyboard.press('Enter')
     const dialog = page.getByRole('dialog')
@@ -286,6 +299,7 @@ test.describe('review regressions', () => {
 
     await page.getByRole('tab', { name: 'History' }).click()
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Home' }).click()
+    await page.getByRole('button', { name: 'Habits', exact: true }).click()
     await page.getByRole('link', { name: 'Training' }).click()
     await expect(page.getByText('Day 1 of 30')).toBeVisible()
   })
@@ -390,6 +404,8 @@ test.describe('PIN lock', () => {
 
   test('"Lock now" locks, and there is no way to change or erase the PIN from the app', async ({ page }) => {
     await open(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Change PIN' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Lock now' }).click()
     await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
@@ -400,30 +416,33 @@ test.describe('PIN lock', () => {
 })
 
 test.describe('layout', () => {
-  test('the banner, title, clock and quick actions are only on Home', async ({ page }) => {
+  test('the greeting header, search and clock are only on Home; other tabs get a back button', async ({ page }) => {
     await open(page)
-    await expect(page.getByRole('heading', { name: 'Canopy OS' })).toBeVisible()
-    await expect(page.getByAltText('Morning fog over a rainforest canopy')).toBeVisible()
-    await expect(page.getByText('Quick-Action')).toBeVisible()
-    await expect(page.getByText(/^Year:/)).toBeVisible()
+    await expect(page.locator('.app-head')).toContainText('Canopy OS')
+    await expect(page.getByRole('searchbox')).toBeVisible()
+    await expect(page.getByRole('img', { name: /^Clock showing/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Back to Home' })).toHaveCount(0)
 
     for (const tab of ['Habits', 'Projects', 'Goals', 'Stats']) {
       await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: tab }).click()
-      await expect(page.getByRole('heading', { name: 'Canopy OS' })).toHaveCount(0)
-      await expect(page.getByAltText('Morning fog over a rainforest canopy')).toHaveCount(0)
-      await expect(page.getByText('Quick-Action')).toHaveCount(0)
-      await expect(page.getByText(/^Year:/)).toHaveCount(0)
-      await expect(page.getByText('Goal-Tracker')).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Back to Home' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible()
+      await expect(page.locator('.app-head')).toHaveCount(0)
+      await expect(page.getByRole('searchbox')).toHaveCount(0)
+      await expect(page.getByRole('img', { name: /^Clock showing/ })).toHaveCount(0)
     }
+    await page.getByRole('link', { name: 'Back to Home' }).click()
+    await expect(page.locator('.app-head')).toBeVisible()
   })
 
-  test('the banner shows the lower half of the photo (moved up by half its height)', async ({ page }) => {
+  test('the design is light, built from the green accent', async ({ page }) => {
     await open(page)
-    const img = page.getByAltText('Morning fog over a rainforest canopy')
-    const shape = await img.evaluate((el: HTMLImageElement) => ({ natural: el.naturalWidth / el.naturalHeight, shown: el.clientWidth / el.clientHeight, w: el.clientWidth }))
-    // On a phone the box is twice as wide for its height as the photo (3:1 against 3:2); wider screens cap the height further.
-    if (shape.w < 700) expect(Math.abs(shape.shown - shape.natural * 2)).toBeLessThan(0.05)
-    expect(await img.evaluate((el) => getComputedStyle(el).objectPosition)).toBe('50% 100%')
+    const m = await page.evaluate(() => {
+      const css = getComputedStyle(document.documentElement)
+      return { accent: css.getPropertyValue('--accent').trim(), bg: getComputedStyle(document.body).backgroundColor }
+    })
+    expect(m.accent).toBe('#97ba77')
+    expect(m.bg).toBe('rgb(246, 248, 244)')
   })
 
   test('the page itself cannot scroll, so it cannot be dragged past its top or bottom', async ({ page }) => {
@@ -473,8 +492,8 @@ test.describe('PIN lock, after review', () => {
     await open(page, '#projects')
     await page.getByRole('button', { name: 'New task' }).first().click()
     await page.locator('#task-title').fill('Half-written task')
-    // the dialog covers "Lock now"; lock the way that button does
-    await page.evaluate(() => (document.querySelector('.lock-acts .btn') as HTMLButtonElement).click())
+    // lock with the dialog open (the browser restoring the page from its back/forward cache locks it)
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
     await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
     // nothing of the app can be reached while locked, and its keyboard shortcuts are off
     await expect(page.getByRole('dialog')).toBeHidden()
@@ -513,10 +532,11 @@ test('installed as an app, the page is exactly screen-tall and the page itself s
       html: Math.round(html.getBoundingClientRect().height),
       root: [Math.round(root.top), Math.round(root.bottom)],
       pageScrolled: window.scrollY,
-      banner: Math.round(document.querySelector('.banner')!.getBoundingClientRect().top),
+      // the header starts below the status bar
+      head: Math.round(document.querySelector('.app-head')!.getBoundingClientRect().top) >= 47,
     }
   })
-  expect(m).toEqual({ standalone: true, html: 844, root: [0, 844], pageScrolled: 0, banner: 0 })
+  expect(m).toEqual({ standalone: true, html: 844, root: [0, 844], pageScrolled: 0, head: true })
   await ctx.close()
 })
 

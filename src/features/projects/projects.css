@@ -1,178 +1,536 @@
-/* projects */
-.pv-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
-}
-.pv-head h2,
-.vh {
-  font: 800 26px/1.15 var(--f-display);
-  letter-spacing: -0.015em;
-}
-.subtabs {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid var(--line);
-}
-.subtabs .tabs {
-  margin: 0;
-  border: 0;
-  min-width: 0;
-  max-width: 100%;
-}
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* Projects & Tasks, in the reference's style: a screen header with a green "+" button, chip tabs, then
+   task cards on the pale page. Only design tokens from base.css are used for colours. */
+
+/* ---------- top of the screen ---------- */
+.pv-sum {
+  margin-top: -8px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  /* --fg-2, not the paler --fg-3 (2.2:1 on the page): this line carries the counts, so it must stay readable */
   color: var(--fg-2);
-  font-size: 12.5px;
-  cursor: pointer;
-  padding: 6px 0;
 }
-.group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-  min-width: 0;
+.pv-sum .late {
+  color: var(--t-red-fg);
 }
-.group-h {
+/* the chip tabs run to the screen edges and scroll sideways inside themselves; the deep bottom padding
+   (cancelled by the negative margin) lets the chips' shadow and glow fade out before the strip clips them,
+   so no hard line shows under the strip */
+.pv-tabs.tabs {
+  margin: -6px -16px -28px;
+  padding: 6px 16px 28px;
+  scroll-padding-inline: 16px;
+}
+.pv-tabs .tab {
+  min-height: 44px;
+  border-radius: 16px;
+}
+.pv-tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 4px 0;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: -4px;
 }
-.group-h h3 {
-  font: 600 15px var(--f-body);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
+.pv-tools .btn {
+  min-height: 44px;
 }
-.group-h .count {
-  color: var(--fg-3);
-  font-size: 13px;
-}
-.group-h .chev {
-  transition: transform 0.15s;
-}
-.group-h .chev.shut {
-  transform: rotate(-90deg);
-}
-.complete {
-  display: flex;
+.pv-toggle {
+  margin-left: auto;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px 0;
-  font: 11px var(--f-mono);
-  letter-spacing: 0.14em;
+  min-height: 44px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+/* an iOS-style switch; still a plain checkbox underneath */
+.pv-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--line-2);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.pv-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.pv-switch:checked {
+  background: var(--accent-grad);
+  box-shadow: var(--glow);
+}
+.pv-switch:checked::after {
+  transform: translateX(18px);
+}
+.pv-switch:focus-visible {
+  outline: 2px solid var(--accent-600);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* an empty tab: a white card with a round icon and the hint */
+.pv-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 20px;
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.pv-empty .empty {
+  max-width: 34ch;
+}
+.pv-empty-ic {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent-grad);
+  color: var(--moss-ink);
+  box-shadow: var(--glow);
+}
+
+/* ---------- By project ---------- */
+.pv-groups {
+  display: grid;
+  gap: 30px;
+  min-width: 0;
+}
+.pg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+/* everything lines up with the first line of the name, so a long, wrapping name keeps its dot, count and
+   fold button beside its first line */
+.pg-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+}
+.pg-head .dotc {
+  width: 10px;
+  height: 10px;
+  margin: 17px 2px 0 4px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent);
+}
+.pg-name {
+  flex: 1;
+  min-width: 0;
+  font: 700 18px/1.25 var(--f-display);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.pg-name .linkish {
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 11px 0;
+  overflow-wrap: anywhere;
+}
+.pg-count {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fg-2);
+  margin-top: 8px;
+}
+.pg-fold {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+}
+.pg-fold .round-btn {
+  color: var(--fg-2);
+  transition: transform 0.2s;
+}
+/* hover only where there is a mouse, so the button does not stay tinted after a tap on a phone */
+@media (hover: hover) {
+  .pg-fold:hover .round-btn {
+    background: var(--accent-50);
+    color: var(--fg);
+  }
+}
+.pg-fold .round-btn.shut {
+  transform: rotate(-90deg);
+}
+.pg-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -8px;
+  padding-left: 26px;
+}
+.pg-progress .bar {
+  flex: 1;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pg-progress span {
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--fg-3);
+  white-space: nowrap;
 }
-.complete b {
-  font-weight: 500;
-  color: var(--fg);
-  letter-spacing: 0;
-  font-size: 13px;
+.pg-empty {
+  max-width: none;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--surface-glass);
+  text-align: center;
+  font-size: 13.5px;
 }
-.complete .bar {
-  width: 90px;
+/* the add row, shaped like the reference's search field */
+.pg .add {
+  margin-top: 0;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  min-height: 58px;
+  border-radius: 20px;
+  border: 1px solid var(--surface);
+  background: var(--surface-glass);
+  box-shadow: var(--shadow);
+  flex-wrap: nowrap;
 }
+.pg .add:focus-within {
+  box-shadow: var(--shadow), 0 0 0 2px var(--accent);
+}
+.pg .add input[type='text'],
+.pg .add input[type='text']:focus {
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+}
+.pg .add .btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 15px;
+  font-size: 13.5px;
+}
+
+/* ---------- All ---------- */
+.pv-all {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---------- Board ---------- */
+/* On a phone: lanes about 80% of the screen wide in a strip that scrolls sideways and snaps lane by lane. */
 .board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-auto-flow: column;
+  grid-auto-columns: min(84%, 340px);
+  gap: 12px;
   align-items: start;
+  overflow-x: auto;
+  overscroll-behavior-x: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+  /* deep bottom padding so the lanes' shadow fades out before the strip clips it (no hard line under the board) */
+  margin: -6px -16px -34px;
+  padding: 6px 16px 34px;
+}
+.board::-webkit-scrollbar {
+  display: none;
 }
 .lane {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: 10px;
+  scroll-snap-align: start;
   display: grid;
-  gap: 8px;
-  min-height: 120px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   align-content: start;
+  min-width: 0;
+  min-height: 160px;
+  padding: 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--surface);
+  background: var(--surface-glass);
+  box-shadow: var(--shadow);
+  transition: background-color 0.15s, box-shadow 0.15s;
 }
 .lane.over {
-  border-color: var(--moss);
+  background: var(--accent-50);
+  box-shadow: var(--shadow), 0 0 0 2px var(--accent-200);
 }
 .lane-h {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 2px 2px 4px;
 }
+.lane-h .pill {
+  padding: 4px 11px;
+  font-size: 12.5px;
+}
+.lane-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fg-2);
+}
+.lane-empty {
+  max-width: none;
+  padding: 22px 10px;
+  border: 1.5px dashed var(--line-2);
+  border-radius: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--fg-3);
+}
+/* a compact task card */
 .kard {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 10px;
   display: grid;
-  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+  padding: 12px 12px 12px 24px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
   cursor: grab;
 }
-.kard:hover {
-  border-color: var(--line-2);
+.kard:active {
+  cursor: grabbing;
 }
-.kard-meta {
+.kard.bar-l::before {
+  left: 12px;
+  top: 15px;
+  bottom: 15px;
+}
+.kard-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* title and "..." keep a 44px tap area that reaches into the card's padding */
+.kard-title {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  margin: -12px 0 -8px;
+  padding: 12px 0 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.kard.done .kard-title {
+  color: var(--fg-3);
+  text-decoration: line-through;
+}
+.kard .iconbtn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -12px -10px -10px 0;
+  border-radius: 14px;
+}
+.kard-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  align-items: center;
-  font-size: 12.5px;
-  color: var(--fg-2);
 }
-.tiles4 {
+/* a long project name is cut short with an ellipsis; the full name is in its tooltip */
+.kard-proj {
+  min-width: 0;
+  max-width: 100%;
+}
+.kard-proj span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kard-proj .dotc {
+  width: 7px;
+  height: 7px;
+}
+.kard-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.kard-foot .meta {
+  gap: 6px;
+  font-size: 12.5px;
+}
+/* the status menu: a small pill with a 44px tall tap area (the transparent border) */
+.kard-foot .pillsel {
+  border: 9px solid transparent;
+  background-clip: padding-box;
+  margin: -9px -9px -9px auto;
+  padding: 4px 12px;
+}
+
+/* On wider screens the board steps out of the page column so the three lanes fit side by side. */
+@media (min-width: 700px) {
+  .board {
+    --bw: min(980px, 100vw - 64px);
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+    width: var(--bw);
+    margin: 0 0 0 calc((100% - var(--bw)) / 2);
+    padding: 0;
+    gap: 16px;
+  }
+}
+
+/* ---------- Throughput ---------- */
+.pv-ins {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  min-width: 0;
+}
+.pv-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+@media (min-width: 560px) {
+  .pv-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .kpi {
-  padding: 12px;
-  border-radius: var(--r-sm);
-  background: var(--card);
   display: grid;
+  align-content: start;
   gap: 2px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.kpi-ic {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--accent-50);
+  color: var(--accent-700);
 }
 .kpi b {
-  font: 800 26px/1.1 var(--f-display);
-  font-variant-numeric: tabular-nums;
+  font: 800 28px/1.1 var(--f-display);
+  letter-spacing: -0.02em;
+  color: var(--fg);
 }
-.kpi span {
+.kpi-l {
+  font-size: 13px;
+  font-weight: 600;
   color: var(--fg-2);
-  font-size: 12.5px;
+  line-height: 1.35;
 }
-.ins {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 16px;
-  align-items: start;
+.kpi small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-3);
+}
+.kpi.on {
+  background: var(--accent-grad);
+  box-shadow: var(--glow);
+}
+.kpi.on b,
+.kpi.on .kpi-l,
+.kpi.on small {
+  color: var(--moss-ink);
+}
+.kpi.on .kpi-ic {
+  background: var(--surface-glass);
+}
+.kpi.warn b {
+  color: var(--t-red-fg);
+}
+.kpi.warn .kpi-ic {
+  background: var(--t-red-bg);
+  color: var(--t-red-fg);
+}
+.pv-chart {
+  padding: 18px;
 }
 .chart-h {
-  font-weight: 600;
-  margin-bottom: 2px;
+  font: 800 20px/1.2 var(--f-display);
+  letter-spacing: -0.02em;
 }
 .chart-s {
+  margin: 4px 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
   color: var(--fg-3);
-  font-size: 12.5px;
-  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 500;
 }
 .bars {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 10px;
 }
 .bars-y {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   height: 170px;
-  font: 10.5px var(--f-mono);
+  font-size: 11px;
+  font-weight: 600;
   color: var(--fg-3);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .bars-y span {
   transform: translateY(-50%);
@@ -185,16 +543,16 @@
   height: 170px;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 2px;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
   align-items: end;
-  border-bottom: 1px solid var(--line-2);
   background: repeating-linear-gradient(180deg, var(--line) 0 1px, transparent 1px 100%);
   background-size: 100% var(--step);
 }
 .bcol {
   position: relative;
   height: 100%;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -203,98 +561,159 @@
   padding: 0;
   cursor: default;
 }
-.bcol i {
-  display: block;
-  width: min(34px, 72%);
-  background: var(--moss);
-  border-radius: 4px 4px 0 0;
-  opacity: 0.72;
+/* each week sits on a pale capsule track */
+.bcol::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(26px, 78%);
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--accent-50);
 }
-.bcol.cur i,
+.bcol i {
+  position: relative;
+  display: block;
+  width: min(26px, 78%);
+  border-radius: 999px;
+  background: var(--accent-200);
+}
 .bcol:hover i,
 .bcol:focus-visible i {
-  opacity: 1;
+  background: var(--accent);
+}
+.bcol.cur i {
+  background: var(--accent-grad);
+  box-shadow: var(--glow);
 }
 .bcol b {
   position: absolute;
+  z-index: 1;
   left: 50%;
-  transform: translate(-50%, -4px);
-  font: 500 11.5px var(--f-mono);
+  transform: translate(-50%, -6px);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  font-weight: 700;
   color: var(--fg);
-  visibility: hidden;
   white-space: nowrap;
-  background: var(--panel);
-  padding: 0 3px;
-  border-radius: 3px;
+  visibility: hidden;
 }
 .bcol.cur b,
 .bcol:hover b,
 .bcol:focus-visible b {
   visibility: visible;
 }
+/* week labels drawn like the reference's day pills: month over date, this week filled green */
 .bars-x {
   grid-column: 2;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 2px;
-  font: 10.5px/1.25 var(--f-mono);
-  color: var(--fg-3);
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding-top: 12px;
   text-align: center;
-  padding-top: 6px;
+}
+.bars-x span {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 0;
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--fg-3);
+}
+.bars-x small {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.bars-x b {
+  font: 700 13px/1 var(--f-display);
+  font-variant-numeric: tabular-nums;
 }
 .bars-x .cur {
-  color: var(--fg);
-}
-.load {
-  display: grid;
-  gap: 11px;
-}
-.load-row {
-  display: grid;
-  gap: 4px;
-}
-.load-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-}
-.stack {
-  display: flex;
-  gap: 2px;
-  height: 10px;
-}
-.stack i {
-  display: block;
-  border-radius: 2px;
-  min-width: 3px;
-}
-.s-done {
-  background: #79ab5c;
-}
-.s-doing {
-  background: #639cd8;
-}
-.s-todo {
-  background: #6f756b;
+  background: var(--accent-grad);
+  color: var(--moss-ink);
+  box-shadow: var(--glow);
 }
 .keys {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  font-size: 12px;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--fg-2);
-  margin-bottom: 14px;
 }
 .keys span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 .keys i {
+  display: block;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: 50%;
+}
+.load {
+  display: grid;
+  gap: 14px;
+}
+.load-row {
+  display: grid;
+  gap: 7px;
+}
+.load-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.load-top .muted {
+  font-size: 12.5px;
+}
+/* the dot stays beside the first line of a long, wrapping project name */
+.load-top .proj {
+  align-items: flex-start;
+}
+.load-top .dotc {
+  margin-top: 6px;
+}
+.stack {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+}
+.stack i {
   display: block;
+  min-width: 6px;
+  border-radius: 999px;
+}
+.s-done {
+  background: var(--accent-grad);
+}
+.s-doing {
+  background: var(--accent-200);
+}
+.s-todo {
+  background: var(--line-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-switch,
+  .pv-switch::after,
+  .pg-fold .round-btn,
+  .lane {
+    transition: none;
+  }
 }

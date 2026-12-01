@@ -26,6 +26,11 @@
   border-bottom: 2px solid var(--moss-ink);
   transform: translateY(-1px) rotate(-45deg);
 }
+.ck:focus-visible {
+  outline: 2px solid var(--accent-600);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
 .ck:disabled {
   opacity: 0.28;
   cursor: default;
@@ -42,8 +47,8 @@
 .hit {
   display: inline-grid;
   place-items: center;
-  padding: 7px;
-  margin: -7px;
+  padding: 10px;
+  margin: -10px;
   cursor: pointer;
 }
 .rowlist {
@@ -202,6 +207,35 @@ select.pillsel.t-none {
   overflow-wrap: anywhere;
 }
 
+/* habit streak (TaskBits StreakBadge) */
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--amber);
+  font-size: 12.5px;
+}
+.streak.zero {
+  color: var(--fg-3);
+}
+
+/* radar chart (components/Radar.tsx) */
+.radar {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.radar text {
+  font: 11px var(--f-body);
+  fill: var(--fg-2);
+}
+.radar .v {
+  font: 500 11px var(--f-mono);
+  fill: var(--fg);
+}
+
 /* bars */
 .bar {
   height: 6px;
@@ -353,6 +387,11 @@ select.pillsel.t-none {
   justify-content: space-between;
   align-items: center;
 }
+.modal-x {
+  background: var(--card);
+  box-shadow: none;
+  color: var(--fg-2);
+}
 .modal-h h2 {
   font: 800 20px var(--f-display);
   letter-spacing: -0.015em;
@@ -492,6 +531,25 @@ select.pillsel.t-none {
 .tc-sel {
   display: flex;
   gap: 6px;
+}
+/* 44px tap areas on the card's small controls, without changing how they look */
+.task-card select.pillsel {
+  border-block: 10px solid transparent;
+  background-clip: padding-box;
+  margin-block: -10px;
+}
+.task-card .tc-title {
+  position: relative;
+}
+.task-card .tc-title::after {
+  content: "";
+  position: absolute;
+  inset: -11px 0;
+}
+.task-card .tc-top .iconbtn {
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px 0;
 }
 .task-list {
   display: grid;

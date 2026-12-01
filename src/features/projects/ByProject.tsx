@@ -1,9 +1,9 @@
-/** The "By project" tab: one collapsible group of tasks per project, then the tasks without one. */
+/** The "By project" tab: one collapsible section of task cards per project, then the tasks without one. */
 import { useState } from 'react'
 import { AddForm } from '../../components/AddForm'
 import { Icon } from '../../components/Icon'
 import { Empty } from '../../components/Panel'
-import { TaskTable } from '../../components/TaskTable'
+import { TaskCard } from '../../components/TaskCard'
 import { newTask, sortDue, sorted } from '../../lib/selectors'
 import { add, openModal, useStore } from '../../lib/store'
 import type { Project, Task } from '../../lib/types'
@@ -22,43 +22,44 @@ function Group({ project, tasks, hideDone }: GroupProps) {
   const done = countStatus(tasks, 'done')
   const name = project ? project.name : 'No project'
   return (
-    <section className="group">
-      <div className="group-h">
-        <button className="iconbtn" aria-expanded={open} aria-label={(open ? 'Collapse ' : 'Expand ') + name} onClick={() => setOpen(!open)}>
-          <span className={'chev' + (open ? '' : ' shut')}>
-            <Icon n="down" s={15} />
-          </span>
-        </button>
-        <h3 className={project ? `c-${project.color}` : undefined}>
-          <i className="dotc" />
+    <section className={`pg c-${project ? project.color : 'stone'}`}>
+      <div className="pg-head">
+        <i className="dotc" />
+        <h2 className="pg-name">
           {project ? (
-            <button className="linkish" style={{ fontWeight: 600 }} onClick={() => openModal({ type: 'project', id: project.id })}>
+            <button type="button" className="linkish" onClick={() => openModal({ type: 'project', id: project.id })}>
               {project.name}
             </button>
           ) : (
             'No project'
           )}
-        </h3>
-        <span className="count num">{tasks.length}</span>
+        </h2>
+        <span className="pg-count num">{tasks.length}</span>
+        <button type="button" className="pg-fold" aria-expanded={open} aria-label={(open ? 'Collapse ' : 'Expand ') + name} onClick={() => setOpen(!open)}>
+          <span className={'round-btn sm' + (open ? '' : ' shut')}>
+            <Icon n="down" s={16} />
+          </span>
+        </button>
+      </div>
+      <div className="pg-progress">
+        <div className="bar" aria-hidden="true">
+          <i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} />
+        </div>
+        <span className="num">
+          {done} of {tasks.length} done
+        </span>
       </div>
       {open ? (
         <>
           {shown.length ? (
-            <TaskTable tasks={shown} />
-          ) : (
-            <p className="empty" style={{ paddingLeft: 36 }}>
-              {tasks.length ? 'Everything here is done.' : 'No tasks yet. Add the first one below.'}
-            </p>
-          )}
-          <div className="complete">
-            <span>COMPLETE</span>
-            <b className="num">
-              {done}/{tasks.length}
-            </b>
-            <div className="bar moss">
-              <i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} />
+            <div className="task-list">
+              {shown.map((t) => (
+                <TaskCard key={t.id} t={t} showProject={false} />
+              ))}
             </div>
-          </div>
+          ) : (
+            <p className="empty pg-empty">{tasks.length ? 'Everything here is done.' : 'No tasks yet. Add the first one below.'}</p>
+          )}
           <AddForm
             id={`task-add-${project ? project.id : 'none'}`}
             placeholder={'New task' + (project ? ` in ${project.name}` : '')}
@@ -76,10 +77,17 @@ export function ByProject({ hideDone }: { hideDone: boolean }) {
   const tasks = [...s.tasks].sort(sortDue)
   const loose = tasks.filter((t) => isLoose(s.projects, t))
   if (!projects.length && !tasks.length) {
-    return <Empty>No projects yet. Create one with “New project”, then break it into tasks with a status, due date and priority.</Empty>
+    return (
+      <div className="pv-empty">
+        <span className="pv-empty-ic">
+          <Icon n="target" s={22} />
+        </span>
+        <Empty>No projects yet. Create one with “New project”, then break it into tasks with a status, due date and priority.</Empty>
+      </div>
+    )
   }
   return (
-    <div className="col" style={{ gap: 26 }}>
+    <div className="pv-groups">
       {projects.map((p) => (
         <Group key={p.id} project={p} tasks={tasks.filter((t) => t.projectId === p.id)} hideDone={hideDone} />
       ))}

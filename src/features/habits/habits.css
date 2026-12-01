@@ -1,205 +1,569 @@
-/* habits */
-.hv-top {
+/* Habits tab, after the reference's schedule screen: the selected day in bold, the week as day pills, the
+   day's habits as white event-style cards with a big round tick, then the routine, calendar and consistency
+   cards. Colours come only from the tokens in styles/base.css. */
+
+/* ---------- the day: date line, week buttons, day pills ---------- */
+.hb-day {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
+  gap: 12px;
+  /* clear of the status bar when the calendar scrolls back up to it */
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 12px);
 }
-.hv-bottom {
+.hb-dateline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 4px 2px 0;
+}
+.hb-dateline h2 {
+  font: 800 17px/1.3 var(--f-display);
+  letter-spacing: -0.015em;
+  min-width: 0;
+}
+.hb-note {
+  flex: none;
+  color: var(--fg-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+.hb-weeknav {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
 }
-.tiles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.tile {
+.hb-weeknav .round-btn,
+.hb-monthnav .round-btn {
   position: relative;
-  background: var(--moss);
-  color: var(--moss-ink);
-  border-radius: 10px;
-  aspect-ratio: 3/4;
-  display: grid;
-  place-items: center;
-  font: 800 clamp(48px, 6vw, 62px)/1 var(--f-display);
-  font-variant-numeric: tabular-nums;
-  overflow: hidden;
+  justify-self: center;
+  color: var(--fg-2);
 }
-.tile::after {
+/* the small round buttons are 32px to look at but take a 44px tap */
+.hb-weeknav .round-btn::after,
+.hb-monthnav .round-btn::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 2px;
-  background: rgba(16, 20, 14, 0.28);
+  inset: -6px;
+  border-radius: 50%;
 }
-.tile small {
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  font: 500 10px var(--f-mono);
-  letter-spacing: 0.14em;
+.hb-weeknav .round-btn:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: default;
+  background: var(--surface);
 }
-.quote {
-  position: relative;
-  border-radius: var(--r);
-  overflow: hidden;
-  min-height: 150px;
+.hb-range {
   display: grid;
-  align-items: end;
-  border: 1px solid var(--line);
-}
-.quote img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.quote::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(13, 16, 12, 0.1), rgba(13, 16, 12, 0.78));
-}
-.quote p {
-  position: relative;
-  z-index: 2;
-  padding: 14px;
-  font: 600 20px/1.15 var(--f-display);
-  color: #fff;
-  text-wrap: balance;
-}
-.weeknav {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  letter-spacing: 0;
-}
-.weeknav .num {
-  color: var(--fg-2);
-  font-size: 12px;
-  padding: 0 4px;
-  white-space: nowrap;
-}
-.hgrid {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 560px;
-}
-.hgrid th {
-  font: 400 11.5px var(--f-mono);
-  color: var(--fg-3);
-  padding: 4px 2px 8px;
+  justify-items: center;
   text-align: center;
-  white-space: nowrap;
+  line-height: 1.3;
+  min-width: 0;
 }
-.hgrid th.today {
-  color: var(--moss);
-}
-.hgrid th:first-child,
-.hgrid td:first-child {
-  text-align: left;
-  padding-left: 4px;
-}
-.hgrid td {
-  padding: 7px 2px;
-  text-align: center;
-  border-top: 1px solid var(--line);
-}
-.hgrid td.today {
-  background: rgba(141, 187, 111, 0.07);
-}
-.hgrid .hname {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 150px;
-}
-.hgrid tfoot td {
-  color: var(--fg-3);
-  font: 11.5px var(--f-mono);
-  font-variant-numeric: tabular-nums;
-}
-.heat {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-}
-.heat .wd {
-  font: 10.5px var(--f-mono);
-  color: var(--fg-3);
-  text-align: center;
-  padding-bottom: 2px;
-}
-.heat button {
-  aspect-ratio: 1;
-  border: 0;
-  border-radius: 5px;
-  background: var(--card);
-  color: var(--fg-2);
-  font: 11.5px var(--f-mono);
-  font-variant-numeric: tabular-nums;
-  padding: 0;
-}
-.heat button.l1 {
-  background: #2c3f27;
-}
-.heat button.l2 {
-  background: #446534;
+.hb-range b {
+  font-size: 14px;
+  font-weight: 700;
   color: var(--fg);
 }
-.heat button.l3 {
-  background: #659049;
-  color: #fff;
+.hb-range small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-3);
 }
-.heat button.l4 {
-  background: var(--moss);
-  color: var(--moss-ink);
-  font-weight: 500;
+
+/* Seven pills always fit, so the strip does not scroll here; it may reach a little into the side margins. */
+.hb-strip.date-strip {
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  overflow: visible;
+  padding: 0;
+  margin: 0 -6px;
 }
-.heat button.today {
-  outline: 2px solid var(--fg);
-  outline-offset: -2px;
+.hb-strip .date-pill {
+  min-width: 0;
+  padding: 10px 0 8px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
-.heat button.future {
-  opacity: 0.4;
+.hb-strip .date-pill b {
+  font-size: 17px;
 }
-.legend {
+.hb-strip .date-pill:focus-visible {
+  border-radius: 18px;
+}
+.hb-strip .date-pill[aria-pressed="false"]:not(:disabled):hover {
+  background: var(--surface);
+  color: var(--fg-2);
+}
+.hb-strip .date-pill.today[aria-pressed="false"] {
+  background: var(--accent-50);
+}
+.hb-strip .date-pill:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: default;
+}
+/* a tiny dot under the date: some habits done (pale green) or all of them (green) */
+.hb-lvl {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.hb-lvl.some {
+  background: var(--accent-200);
+}
+.hb-lvl.all {
+  background: var(--accent);
+}
+.date-pill[aria-pressed="true"] .hb-lvl.some,
+.date-pill[aria-pressed="true"] .hb-lvl.all {
+  background: currentColor;
+}
+.date-pill[aria-pressed="true"] .hb-lvl.some {
+  opacity: 0.5;
+}
+@media (min-width: 420px) {
+  .hb-strip.date-strip {
+    gap: 8px;
+    margin: 0;
+  }
+}
+
+/* ---------- the day's habits ---------- */
+.hb-list {
+  display: grid;
+  gap: 12px;
+}
+.hb-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.hb-top {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  color: var(--fg-3);
-  margin-top: 10px;
+  gap: 12px;
 }
-.legend i {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  display: block;
-}
-.stat-row {
+.hb-main {
+  flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 12px;
+  justify-items: start;
+  gap: 8px;
+}
+.hb-name.bar-l {
+  /* the reference's colour bar runs beside the title only */
+  padding-left: 13px;
+  font: 700 15.5px/1.35 var(--f-display);
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+/* touch screens keep :hover after a tap, which would leave the name green after the editor closes */
+@media (hover: none) {
+  .hb-name:hover {
+    color: var(--fg);
+  }
+}
+/* a 44px tall tap on the name without making the bar any longer */
+.hb-name::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+.hb-week {
+  display: inline-flex;
   align-items: center;
-  padding: 7px 0;
+  gap: 8px;
+  margin-left: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hb-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.hb-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-2);
+}
+.hb-dots i.on {
+  background: var(--c, var(--accent));
+}
+.hb-dots i.future {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+/* the big round tick for the selected day */
+.hb-ck {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  margin: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.12s;
+}
+.hb-ck::after {
+  content: "";
+  width: 17px;
+  height: 9px;
+  border-left: 3px solid var(--line-2);
+  border-bottom: 3px solid var(--line-2);
+  border-radius: 1px;
+  transform: translateY(-2px) rotate(-45deg);
+}
+.hb-ck:checked {
+  background: var(--accent-grad);
+  box-shadow: var(--glow);
+}
+.hb-ck:checked::after {
+  border-color: var(--moss-ink);
+}
+.hb-ck:active {
+  transform: scale(0.93);
+}
+.hb-ck:not(:checked):focus {
+  background: var(--card);
+}
+/* shell.css's input:focus sets outline: none, so the ring is drawn here */
+.hb-ck:focus-visible {
+  outline: 2px solid var(--accent-700);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+@media (hover: hover) {
+  .hb-ck:not(:checked):hover {
+    background: var(--accent-50);
+    box-shadow: inset 0 0 0 1.5px var(--accent-200);
+  }
+  .hb-ck:not(:checked):hover::after {
+    border-color: var(--accent);
+  }
+}
+.hb-meta {
+  padding-top: 11px;
   border-top: 1px solid var(--line);
 }
-.stat-row:first-of-type {
+.hb-meta .hot {
+  color: var(--accent-700);
+}
+
+.hb-empty .empty {
+  padding: 0;
+}
+/* the add row looks like the reference's search field */
+.hb-add .add {
+  margin: 0;
+  gap: 6px;
+  min-height: 56px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 20px;
+  background: var(--surface-glass);
+  border: 1px solid var(--surface);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  flex-wrap: nowrap;
+}
+.hb-add .add:focus-within {
+  border-color: var(--accent-200);
+  box-shadow: var(--shadow), 0 0 0 3px var(--accent-100);
+}
+.hb-add .add input[type="text"] {
+  background: transparent;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.hb-add .add .btn,
+.hb-card-sec .add .btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 15px;
+  font-size: 13.5px;
+}
+.hb-add .add .btn {
+  background: var(--accent-grad);
+  color: var(--moss-ink);
+  box-shadow: var(--glow);
+}
+
+/* ---------- routine, calendar and consistency cards ---------- */
+.hb-card-sec {
+  padding: 16px 16px 18px;
+}
+.hb-card-sec .label {
+  margin-bottom: 14px;
+}
+.hb-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.hb-title h2 {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.hb-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-50);
+  color: var(--accent-700);
+}
+
+/* routine */
+.hb-rbar {
+  margin: -4px 0 8px;
+}
+.hb-routine .rowlist {
+  gap: 0;
+}
+.hb-routine .rowlist li {
+  min-height: 52px;
+  padding: 4px 0 4px 2px;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+.hb-routine .rowlist li:first-child {
+  border-top: 0;
+}
+.hb-routine .rowlist li:hover {
+  background: none;
+}
+.hb-routine .hit {
+  padding: 10px;
+  margin: -10px;
+}
+.hb-routine .ck {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.hb-routine .ck:checked::after {
+  width: 10px;
+  height: 5px;
+}
+.hb-routine .ck:focus-visible {
+  outline: 2px solid var(--accent-700);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.hb-routine .rowlist .iconbtn {
+  width: 44px;
+  height: 44px;
+  margin: -6px -10px -6px 0;
+  border-radius: 50%;
+}
+.hb-routine .add,
+.hb-routine .empty + .add {
+  margin-top: 8px;
+}
+.hb-card-sec .add input[type="text"] {
+  min-height: 44px;
+}
+
+/* calendar */
+.hb-monthnav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+/* white round buttons vanish on the white card, so these take the soft card fill */
+.hb-monthnav .round-btn {
+  background: var(--card);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .hb-monthnav .round-btn:hover {
+    background: var(--accent-100);
+  }
+}
+.hb-monthnav .num {
+  min-width: 64px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fg-2);
+}
+.hb-heat {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* reaches 8px into the card's padding so each day is at least 44px wide at 360px */
+  margin: 0 -8px;
+}
+.hb-heat .wd {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--fg-3);
+  text-align: center;
+  padding-bottom: 4px;
+}
+/* Each day fills its whole cell for tapping; the shaded tile is drawn 2px inside it. */
+.hb-heat button {
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--card);
+  background-clip: padding-box;
+  color: var(--fg-2);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hb-heat button.l1,
+.hb-legend .l1 {
+  background-color: var(--accent-100);
+}
+.hb-heat button.l1,
+.hb-heat button.l2 {
+  color: var(--accent-800);
+}
+.hb-heat button.l2,
+.hb-legend .l2 {
+  background-color: var(--accent-200);
+}
+.hb-heat button.l3,
+.hb-legend .l3 {
+  background-color: var(--accent);
+}
+.hb-heat button.l3 {
+  color: var(--accent-800);
+  font-weight: 700;
+}
+.hb-heat button.l4,
+.hb-legend .l4 {
+  background-color: var(--accent-600);
+}
+.hb-heat button.l4 {
+  color: var(--moss-ink);
+  font-weight: 700;
+}
+/* rings with a white gap inside, so they read on every shade: today green, the picked day dark */
+.hb-heat button.today {
+  box-shadow: inset 0 0 0 2px var(--accent-700), inset 0 0 0 3.5px var(--surface);
+  font-weight: 800;
+}
+.hb-heat button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--fg), inset 0 0 0 3.5px var(--surface);
+}
+@media (hover: hover) {
+  .hb-heat button:not(.future):not(.today):not([aria-pressed="true"]):hover {
+    box-shadow: inset 0 0 0 2px var(--accent-200);
+  }
+}
+.hb-heat button.future {
+  background: none;
+  color: var(--fg-3);
+  cursor: default;
+}
+.hb-heat button:focus-visible {
+  border-radius: 14px;
+  outline-offset: -1px;
+}
+.hb-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-3);
+  margin-top: 12px;
+}
+.hb-legend i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: block;
+}
+.hb-legend .l0 {
+  background: var(--card);
+}
+.hb-legend span:first-child {
+  margin-right: 3px;
+}
+.hb-legend span:last-child {
+  margin-left: 3px;
+}
+
+/* consistency */
+.hb-rates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.hb-rates li {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.hb-rates li:first-child {
   border-top: 0;
   padding-top: 0;
 }
-.stat-row .bar {
-  grid-column: 1/-1;
+.hb-rates li:last-child {
+  padding-bottom: 0;
 }
-.stat-row .sub {
-  font-size: 12px;
-  color: var(--fg-3);
+.hb-rate-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.hb-rate-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.hb-rate-top b {
+  font-size: 14px;
+  font-weight: 800;
+}
+.hb-rates .bar {
+  height: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-strip .date-pill,
+  .hb-ck {
+    transition: none;
+  }
+  .hb-ck:active {
+    transform: none;
+  }
 }

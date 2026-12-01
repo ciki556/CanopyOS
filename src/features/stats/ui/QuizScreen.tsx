@@ -11,7 +11,7 @@ import { StatWeb } from './StatWeb'
 const TOTAL = QUESTIONS.length
 const KEYS = ['1', '2', '3', '4']
 
-/** The test itself: one question per screen, with the stat web filling in beside it. */
+/** The test itself: one big card per question, with the stat web filling in under it. */
 export function QuizScreen({ onPause, onFinished }: QuizScreenProps) {
   const s = useStore()
   const quiz = s.statQuiz
@@ -130,7 +130,7 @@ export function QuizScreen({ onPause, onFinished }: QuizScreenProps) {
         {puzzle ? <p className="st-note">No calculator, no searching. First instinct counts.</p> : null}
       </section>
 
-      <Panel label="Stat-Web" className="qz-side">
+      <Panel label="Stat web" className="qz-side">
         <StatWeb values={values} />
         <div className="st-level">
           <b className="n">{`${index}/${TOTAL}`}</b>

@@ -34,84 +34,94 @@ const tasks: Task[] = [
 beforeEach(() => resetForTests({ projects, tasks }))
 
 describe('ProjectsView', () => {
-  it('shows the header counts, both buttons, four tabs and the hide-done toggle', () => {
+  it('shows the screen header with the new-task button, the counts, four chip tabs, "New project" and the hide-done switch', () => {
     const out = html(ProjectsView, {})
-    expect(out).toContain('<h2>Projects &amp; Tasks</h2>')
-    expect(out).toContain('2 projects · 5 open tasks · 1 overdue')
+    expect(out).toContain('<h1>Projects</h1>')
+    expect(out).toContain('aria-label="Back to Home"')
+    expect(out).toMatch(/<button type="button" class="round-btn green" aria-label="New task" title="New task">/)
+    expect(out).toContain('<p class="pv-sum">2 projects · 5 open tasks<span class="late"> · 1 overdue</span></p>')
     expect(out).toContain('New project</button>')
-    expect(out).toContain('New task</button>')
+    expect(out).toContain('<div class="tabs pv-tabs" role="tablist"')
     expect([...out.matchAll(/role="tab" aria-selected="(true|false)"><svg[^>]*>.*?<\/svg>([^<]+)</g)].map((m) => [m[2], m[1]])).toEqual([
       ['By project', 'true'],
       ['Board', 'false'],
       ['All', 'false'],
       ['Throughput', 'false'],
     ])
-    expect(out).toContain('<input id="hide-done" type="checkbox" class="ck"/>Hide done</label>')
+    expect(out).toContain('<label class="pv-toggle">Hide done<input id="hide-done" type="checkbox" class="pv-switch"/></label>')
+    // the old table layout is gone
+    expect(out).not.toContain('<table')
   })
 
   it('leaves out "overdue" when nothing is late', () => {
     resetForTests({ projects, tasks: tasks.filter((t) => t.id !== 't4') })
-    expect(html(ProjectsView, {})).toContain('2 projects · 4 open tasks</p>')
+    expect(html(ProjectsView, {})).toContain('<p class="pv-sum">2 projects · 4 open tasks</p>')
   })
 })
 
 describe('ByProject', () => {
-  it('groups tasks under their project and puts project-less and orphaned tasks under "No project"', () => {
+  it('groups task cards under their project and puts project-less and orphaned tasks under "No project"', () => {
     const out = html(ByProject, { hideDone: false })
-    expect(count(out, '<section class="group">')).toBe(3)
+    expect(count(out, '<section class="pg ')).toBe(3)
+    expect(out).toContain('<section class="pg c-moss"><div class="pg-head"><i class="dotc"></i><h2 class="pg-name"><button type="button" class="linkish">Portfolio</button></h2><span class="pg-count num">3</span>')
+    expect(out).toContain('<section class="pg c-stone"><div class="pg-head"><i class="dotc"></i><h2 class="pg-name">No project</h2><span class="pg-count num">2</span>')
     expect(out).toContain('aria-expanded="true" aria-label="Collapse Portfolio"')
-    expect(out).toContain('<h3 class="c-moss"><i class="dotc"></i><button class="linkish" style="font-weight:600">Portfolio</button></h3><span class="count num">3</span>')
-    expect(out).toContain('<h3><i class="dotc"></i>No project</h3><span class="count num">2</span>')
-    expect(out).toContain('<span>COMPLETE</span><b class="num">1/3</b>')
+    expect(out).toContain('<i style="width:33.33333333333333%"></i></div><span class="num">1 of 3 done</span>')
     expect(out).toContain('id="task-add-p1" type="text" placeholder="New task in Portfolio"')
     expect(out).toContain('id="task-add-p2"')
     expect(out).toContain('id="task-add-none" type="text" placeholder="New task"')
-    // Sorted by due date inside a group; the full table has no Project column.
+    // every task is a card with a "Done: <title>" checkbox; sorted by due date inside a group; no project line inside a project
+    expect(count(out, '<article class="task-card')).toBe(6)
+    expect(count(out, 'aria-label="Done: ')).toBe(6)
     expect(out.indexOf('Design mockup')).toBeLessThan(out.indexOf('Write case study'))
-    expect(out).toContain('<th>Is blocking</th>')
-    expect(out).not.toContain('<th>Project</th>')
+    expect(out).not.toContain('<table')
+    expect(out).not.toMatch(/<span><svg[^>]*>.*?<\/svg>Portfolio<\/span>/)
   })
 
-  it('hides done tasks but still counts them in the footer', () => {
+  it('hides done tasks but still counts them in the progress line', () => {
     const out = html(ByProject, { hideDone: true })
     expect(out).not.toContain('Design mockup')
-    expect(out).toContain('<b class="num">1/3</b>')
+    expect(out).toContain('1 of 3 done')
     resetForTests({ projects, tasks: [tasks[0]] })
     const done = html(ByProject, { hideDone: true })
     expect(done).toContain('Everything here is done.')
     expect(done).toContain('No tasks yet. Add the first one below.')
-    expect(count(done, '<section class="group">')).toBe(2)
+    expect(count(done, '<section class="pg ')).toBe(2)
   })
 
   it('shows the empty state, or a lone "No project" group when there are tasks but no projects', () => {
     resetForTests()
     expect(html(ByProject, { hideDone: false })).toContain('No projects yet. Create one with “New project”, then break it into tasks')
     resetForTests({ tasks: [tasks[4]] })
-    expect(count(html(ByProject, { hideDone: false }), '<section class="group">')).toBe(1)
+    expect(count(html(ByProject, { hideDone: false }), '<section class="pg ')).toBe(1)
   })
 })
 
 describe('Board', () => {
-  it('has three lanes with counts, draggable cards, a status dropdown and the Blocked pill', () => {
+  it('has three lanes with counts, draggable compact cards, a status menu and the Blocked pill', () => {
     const out = html(Board, { hideDone: false })
-    expect(count(out, '<section class="lane">')).toBe(3)
-    expect([...out.matchAll(/<span class="pill t-\w+ dot">([^<]+)<\/span><span class="num muted">(\d+)<\/span>/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual([
+    expect(count(out, '<section class="lane"')).toBe(3)
+    expect([...out.matchAll(/<span class="pill t-\w+ dot">([^<]+)<\/span><span class="lane-n num">(\d+)<\/span>/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual([
       'Not started 4',
       'In progress 1',
       'Done 1',
     ])
-    expect(count(out, '<article class="kard" draggable="true">')).toBe(6)
+    expect(count(out, '<article class="kard bar-l c-')).toBe(6)
+    expect(count(out, 'draggable="true"')).toBe(6)
     expect(count(out, 'aria-label="Status of ')).toBe(6)
     expect(count(out, '<span class="pill t-red">Blocked</span>')).toBe(1)
     expect(out).toContain('<span class="pill t-red">High</span>')
-    expect(out).toContain('<span class="num due late">2d late</span>')
+    expect(out).toMatch(/<span class="meta due late" title="[^"]+"><svg[^>]*>.*?<\/svg>2d late<\/span>/)
+    expect(out).toContain('<span class="pill kard-proj c-moss" title="Portfolio"><i class="dotc"></i><span>Portfolio</span></span>')
+    // orphaned and project-less tasks get the neutral colour bar and no project chip
+    expect(count(out, '<article class="kard bar-l c-stone"')).toBe(2)
   })
 
   it('empties the Done lane when done tasks are hidden, and stops flagging a task once its blocker is done', () => {
     const out = html(Board, { hideDone: true })
     expect(out).toContain('Done tasks are hidden.')
     expect(out).not.toContain('Design mockup')
-    expect(out).toContain('<span class="num muted">1</span></div><p class="empty">Done tasks are hidden.</p>')
+    expect(out).toContain('<span class="lane-n num">1</span></div><p class="empty lane-empty">Done tasks are hidden.</p>')
     resetForTests({ projects, tasks: tasks.map((t) => (t.id === 't2' ? { ...t, status: 'done', doneAt: 5 } : t)) })
     const unblocked = html(Board, { hideDone: false })
     expect(unblocked).not.toContain('Blocked</span>')
@@ -120,12 +130,18 @@ describe('Board', () => {
 })
 
 describe('AllTasks', () => {
-  it('lists every task with its project, open ones first', () => {
+  it('lists every task as a card with its project, open ones first', () => {
     const out = html(AllTasks, { hideDone: false })
-    expect(out).toContain('<th>Project</th>')
-    expect(count(out, '<tr class="')).toBe(6)
+    expect(count(out, '<article class="task-card')).toBe(6)
+    expect(out).toContain('<h2>Open</h2><span class="link num">5</span>')
+    expect(out).toContain('<h2>Done</h2><span class="link num">1</span>')
+    expect(out).toMatch(/<span><svg[^>]*>.*?<\/svg>Marathon<\/span>/)
     expect(out.indexOf('Reply to landlord')).toBeLessThan(out.indexOf('Design mockup'))
-    expect(html(AllTasks, { hideDone: true })).not.toContain('Design mockup')
+    // open tasks soonest due first
+    expect(out.indexOf('Buy shoes')).toBeLessThan(out.indexOf('Write case study'))
+    const open = html(AllTasks, { hideDone: true })
+    expect(open).not.toContain('Design mockup')
+    expect(open).not.toContain('<h2>Done</h2>')
     resetForTests()
     expect(html(AllTasks, { hideDone: false })).toContain('No tasks to show. Add one with “New task”.')
   })
@@ -134,17 +150,20 @@ describe('AllTasks', () => {
 describe('Insights', () => {
   it('shows the four tiles, eight weekly bars and one stacked bar per project', () => {
     const out = html(Insights, {})
-    expect([...out.matchAll(/<div class="kpi"><b>([^<]*)<\/b><span>([^<]*)<\/span>/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual([
-      '1 Done this week',
-      '5 Open tasks',
-      '1 Overdue',
-      '0% Finished on time · avg delay 9.0d',
+    const tiles = [...out.matchAll(/<div class="(kpi[^"]*)"><span class="kpi-ic">.*?<\/span><b class="num">([^<]*)<\/b><span class="kpi-l">([^<]*)<\/span>(?:<small>([^<]*)<\/small>)?/g)]
+    expect(tiles.map((m) => [m[1], m[2], m[3], m[4] ?? ''])).toEqual([
+      ['kpi on', '1', 'Done this week', ''],
+      ['kpi', '5', 'Open tasks', ''],
+      ['kpi warn', '1', 'Overdue', ''],
+      ['kpi', '0%', 'Finished on time', 'avg delay 9.0d'],
     ])
+    expect(out).toContain('Weekly throughput')
     expect(count(out, 'class="bcol')).toBe(8)
     expect(count(out, 'class="bcol cur"')).toBe(1)
-    expect(out).toContain('<div class="bars-y"><span>4</span><span>2</span><span>0</span></div>')
+    expect(out).toContain('<div class="bars-y" aria-hidden="true"><span>4</span><span>2</span><span>0</span></div>')
     expect(out).toContain('<div class="bars-plot" style="--step:85px">')
     expect(out).toMatch(/aria-label="Week of \w{3} \d+: 1 tasks done"><b style="bottom:25%">1<\/b><i style="height:25%"><\/i>/)
+    expect(out).toMatch(/<span class="cur"><small>\w{3}<\/small><b>\d+<\/b><\/span><\/div>/)
     expect(count(out, '<div class="load-row">')).toBe(3)
     expect(out).toContain('aria-label="Portfolio: 1 done, 1 in progress, 1 not started"')
     expect(out).toContain('<i class="s-done" style="flex:1" title="Done: 1"></i>')
@@ -155,7 +174,9 @@ describe('Insights', () => {
   it('shows a dash and an empty state without data', () => {
     resetForTests()
     const out = html(Insights, {})
-    expect(out).toContain('<b>–</b><span>Finished on time</span>')
+    expect(out).toContain('<b class="num">–</b><span class="kpi-l">Finished on time</span></div>')
+    expect(out).toContain('<div class="kpi"><span class="kpi-ic">')
+    expect(out).not.toContain('kpi warn')
     expect(out).toContain('Once projects have tasks, each one gets a bar here.')
   })
 })

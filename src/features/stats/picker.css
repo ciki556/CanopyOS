@@ -1,45 +1,50 @@
-/* quest picker: a block per weak stat, its options as rows, and the tracking fields under the chosen one */
+/* Quest picker: a soft card per weak stat, its options as radio rows, and the tracking fields under the
+   chosen one. The chosen row fills pale green with a green ring. */
 .qp {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   min-width: 0;
 }
+.qp > .muted {
+  color: var(--fg-2);
+  font-weight: 500;
+}
 .qp-stat {
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--panel);
-  padding: 12px;
+  border-radius: 20px;
+  background: var(--card);
+  padding: 14px 12px 12px;
   min-width: 0;
 }
 .qp-h {
-  font: 600 15px/1.35 var(--f-body);
-  padding-bottom: 9px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--line);
+  margin: 0 4px 10px;
+  font: 700 15.5px/1.35 var(--f-display);
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .qp-opts {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
+  gap: 6px;
 }
 .qp-opt {
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent-800) 5%, transparent);
   min-width: 0;
 }
 .qp-opt.on {
-  background: var(--card);
-  border-color: var(--line-2);
+  background: var(--accent-50);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .qp-row {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  min-height: 44px;
-  padding: 11px 10px;
-  border-radius: var(--r-sm);
+  gap: 12px;
+  min-height: 48px;
+  padding: 13px 12px;
+  border-radius: 16px;
+  font-weight: 500;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -48,37 +53,45 @@
 }
 .qp-opt.on .qp-row {
   color: var(--fg);
+  font-weight: 600;
 }
-.qp-opt:not(.on) .qp-row:hover {
-  background: var(--card);
+@media (hover: hover) {
+  .qp-opt:not(.on) .qp-row:hover {
+    background: var(--accent-50);
+  }
 }
-/* the app's checkbox, as a radio */
+/* the app's checkbox, as a round radio */
 .qp-radio {
   appearance: none;
   -webkit-appearance: none;
   flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 1.5px 0 0;
-  border: 1.5px solid var(--fg-3);
+  width: 22px;
+  height: 22px;
+  margin: -1px 0 0;
+  border: 2px solid var(--line-2);
   border-radius: 50%;
-  background: transparent;
+  background: var(--surface);
   display: inline-grid;
   place-content: center;
   cursor: pointer;
 }
 .qp-radio:checked {
-  border-color: var(--moss);
+  border-color: transparent;
+  background: var(--accent-grad);
+  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--accent-600) 80%, transparent);
 }
 .qp-radio:checked::after {
   content: "";
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--moss);
+  background: var(--moss-ink);
 }
+/* The shared `input:focus { outline: none }` outranks the app's :focus-visible ring; put it back. */
 .qp-radio:focus-visible {
   border-radius: 50%;
+  outline: 2px solid var(--accent-700);
+  outline-offset: 2px;
 }
 
 /* under the chosen option, lined up with its text */
@@ -86,11 +99,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  padding: 2px 10px 12px 38px;
+  padding: 0 12px 14px 46px;
 }
 /* fields stay a readable width on a wide screen */
 .qp-detail > * {
   max-width: 560px;
+}
+.qp-detail input[type="text"],
+.qp-detail input[type="number"] {
+  background: var(--surface);
 }
 .qp-track {
   display: grid;
@@ -99,30 +116,30 @@
 }
 .qp-lab {
   font-size: 12.5px;
+  font-weight: 600;
   color: var(--fg-2);
 }
 .qp-hint {
   font-size: 12.5px;
+  font-weight: 500;
   color: var(--fg-3);
 }
-/* two radios drawn as the app's segmented control */
+/* two radios drawn as a pair of chips; the chosen one is filled green */
 .qp-seg {
   display: inline-flex;
   justify-self: start;
+  gap: 6px;
   max-width: 100%;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  background: var(--bg);
-  overflow: hidden;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .qp-seg label {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
   cursor: pointer;
-}
-.qp-seg label + label {
-  border-left: 1px solid var(--line-2);
 }
 .qp-seg input {
   position: absolute;
@@ -138,19 +155,20 @@
   place-items: center;
   min-height: 44px;
   padding: 0 14px;
+  border-radius: 12px;
   font-size: 13px;
-  color: var(--fg-3);
+  font-weight: 600;
+  color: var(--fg-2);
   text-align: center;
 }
 .qp-seg input:checked + span {
-  background: var(--card-2);
-  color: var(--fg);
-  font-weight: 500;
+  background: var(--accent-grad);
+  color: var(--moss-ink);
+  box-shadow: var(--glow);
 }
 .qp-seg input:focus-visible + span {
-  outline: 2px solid var(--moss);
-  outline-offset: -2px;
-  border-radius: var(--r-sm);
+  outline: 2px solid var(--accent-700);
+  outline-offset: 1px;
 }
 .qp-fields {
   display: grid;
@@ -161,18 +179,19 @@
 .qp-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 .qp input[type="text"],
 .qp input[type="number"] {
-  min-height: 44px;
+  min-height: 46px;
 }
 .qp input[aria-invalid="true"] {
   border-color: var(--t-red-fg);
 }
 .qp-err {
   font-size: 12.5px;
+  font-weight: 600;
   color: var(--t-red-fg);
 }
 
@@ -180,10 +199,14 @@
   flex-wrap: nowrap;
   align-items: flex-start;
   margin: 0;
+  background: var(--accent-50);
+  box-shadow: none;
+  color: var(--accent-800);
+  font-weight: 500;
 }
 .qp-rule .ic {
   margin-top: 3px;
-  color: var(--fg-3);
+  color: var(--accent-600);
 }
 .qp-rule span {
   flex: 1;
@@ -197,14 +220,16 @@
   gap: 10px;
 }
 .qp-foot .btn {
-  min-height: 44px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 16px;
   justify-content: center;
 }
 
 @media (max-width: 480px) {
   /* every pixel of width goes to the fields */
   .qp-detail {
-    padding-left: 10px;
+    padding-left: 12px;
   }
   .qp-seg {
     display: flex;

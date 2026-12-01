@@ -61,7 +61,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
       <div className={'modal' + (wide ? ' wide' : '')} ref={ref} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-h">
           <h2>{title}</h2>
-          <button className="iconbtn" aria-label="Close" onClick={onClose}>
+          <button type="button" className="round-btn sm modal-x" aria-label="Close" onClick={onClose}>
             <Icon n="x" s={16} />
           </button>
         </div>

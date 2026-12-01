@@ -44,7 +44,7 @@ function StatCell({ stat, runs }: { stat: StatDef; runs: readonly StatRun[] }) {
   )
 }
 
-function RunsTable({ runs, onOpenRun }: { runs: readonly StatRun[]; onOpenRun: (id: ID) => void }) {
+function RunsList({ runs, onOpenRun }: { runs: readonly StatRun[]; onOpenRun: (id: ID) => void }) {
   /** the run whose delete button has been clicked once */
   const [armed, setArmed] = useState<ID | null>(null)
   const region = useRef<HTMLDivElement>(null)
@@ -61,64 +61,56 @@ function RunsTable({ runs, onOpenRun }: { runs: readonly StatRun[]; onOpenRun: (
     setArmed(null)
     deleteRun(run.id)
     toast(`Deleted the run from ${dateLabel(run.date)}.`)
-    // the button is gone with its row; keep keyboard focus in the table
+    // the button is gone with its card; keep keyboard focus in the list
     region.current?.focus()
   }
 
   return (
-    <div className="scroll-x" ref={region} tabIndex={-1}>
-      <table className="tbl hs-runs">
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Level</th>
-            <th scope="col">Class</th>
-            <th scope="col">Strongest stat</th>
-            <th scope="col">
-              <span className="hs-sr">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {[...runs].reverse().map((run, i) => {
-            const date = dateLabel(run.date)
-            const top = ranked(run.values)[0]
-            const sure = armed === run.id
-            return (
-              <tr key={run.id}>
-                <td>
-                  <span className="hs-date">
-                    {date}
-                    {i === 0 ? <Pill tone="green">Latest</Pill> : null}
+    <div className="hs-runs-wrap" ref={region} tabIndex={-1}>
+      <ul className="hs-runs" aria-label="Saved runs, newest first">
+        {[...runs].reverse().map((run, i) => {
+          const date = dateLabel(run.date)
+          const top = ranked(run.values)[0]
+          const sure = armed === run.id
+          return (
+            <li key={run.id} className="hs-run">
+              <div className="hs-run-top">
+                <h3 className={'bar-l' + (i === 0 ? '' : ' c-stone')}>
+                  <span className="hs-date">{date}</span>
+                  {i === 0 ? <Pill tone="green">Latest</Pill> : null}
+                </h3>
+                <span className="hs-run-lv num">{`Lv. ${level(run.values)}`}</span>
+              </div>
+              <p className="hs-run-class">{className(run.values)}</p>
+              <div className="hs-run-foot">
+                <p className="meta">
+                  <span>
+                    <Icon n="trophy" s={14} />
+                    <span className="hs-sr">Strongest stat: </span>
+                    {top.name} {run.values[top.key]}
                   </span>
-                </td>
-                <td className="num">{`Lv. ${level(run.values)}`}</td>
-                <td>{className(run.values)}</td>
-                <td>
-                  {top.name} <span className="num muted">{run.values[top.key]}</span>
-                </td>
-                <td>
-                  <span className="hs-act">
-                    <button type="button" className="btn sm" aria-label={`Open the run from ${date}`} onClick={() => onOpenRun(run.id)}>
-                      Open
-                    </button>
-                    <button
-                      type="button"
-                      className={sure ? 'btn sm danger' : 'iconbtn'}
-                      aria-label={sure ? `Click again to delete the run from ${date}` : `Delete the run from ${date}`}
-                      title={sure ? undefined : 'Delete this run'}
-                      onClick={() => del(run)}
-                      onBlur={() => setArmed((a) => (a === run.id ? null : a))}
-                    >
-                      {sure ? 'Click again to delete' : <Icon n="trash" s={15} />}
-                    </button>
-                  </span>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+                </p>
+                <span className="hs-act">
+                  <button type="button" className="btn sm" aria-label={`Open the run from ${date}`} onClick={() => onOpenRun(run.id)}>
+                    Open
+                    <Icon n="right" s={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className={sure ? 'btn sm danger' : 'iconbtn hs-del'}
+                    aria-label={sure ? `Click again to delete the run from ${date}` : `Delete the run from ${date}`}
+                    title={sure ? undefined : 'Delete this run'}
+                    onClick={() => del(run)}
+                    onBlur={() => setArmed((a) => (a === run.id ? null : a))}
+                  >
+                    {sure ? 'Click again to delete' : <Icon n="trash" s={16} />}
+                  </button>
+                </span>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }
@@ -129,7 +121,10 @@ export function HistoryScreen({ onOpenRun, onRetake }: HistoryScreenProps) {
 
   if (!runs.length) {
     return (
-      <section className="panel">
+      <section className="panel st-empty">
+        <span className="st-empty-ic" aria-hidden="true">
+          <Icon n="line" s={26} />
+        </span>
         <Empty>No runs yet. Every finished test is kept here so you can watch each stat move.</Empty>
         <div className="st-actions">
           <button type="button" className="btn pri" disabled={!s.ready} onClick={onRetake}>
@@ -145,14 +140,18 @@ export function HistoryScreen({ onOpenRun, onRetake }: HistoryScreenProps) {
 
   return (
     <>
-      <Panel label="Level" aside={levelDelta?.text}>
+      <Panel label="Level" aside={levelDelta ? <span className={`hs-aside ${levelDelta.tone}`}>{levelDelta.text}</span> : undefined}>
+        <p className="hs-level-now">
+          <b className="num">{`Lv. ${levels[levels.length - 1].value}`}</b>
+          <span>{`${runs.length} ${runs.length === 1 ? 'run' : 'runs'}`}</span>
+        </p>
         <TrendChart points={levels} label="Level" />
         {runs.length === 1 ? (
           <p className="st-note">One run so far. Take the test again in a month or two and the lines start to move.</p>
         ) : null}
       </Panel>
 
-      <Panel label="Stats-over-time" aside="Each chart runs 0–100">
+      <Panel label="Stats over time" aside="Each chart runs 0–100">
         <div className="hs-stats">
           <ul className="hs-grid">
             {STATS.map((stat) => (
@@ -162,9 +161,13 @@ export function HistoryScreen({ onOpenRun, onRetake }: HistoryScreenProps) {
         </div>
       </Panel>
 
-      <Panel label="Runs" aside="Newest first">
-        <RunsTable runs={runs} onOpenRun={onOpenRun} />
-      </Panel>
+      <section className="hs-runs-sec" aria-labelledby="hs-runs-h">
+        <div className="sec-head">
+          <h2 id="hs-runs-h">Runs</h2>
+          <span className="link">Newest first</span>
+        </div>
+        <RunsList runs={runs} onOpenRun={onOpenRun} />
+      </section>
     </>
   )
 }

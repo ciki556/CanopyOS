@@ -25,7 +25,7 @@ export function GreetingHeader() {
       </span>
       <div className="greet">
         <small>
-          {greeting}, it's {WEEKDAYS[now.getDay()]} {now.getDate()} {MONTHS[now.getMonth()]}
+          {greeting} · {WEEKDAYS[now.getDay()].slice(0, 3)} {now.getDate()} {MONTHS[now.getMonth()].slice(0, 3)}
         </small>
         <b>Canopy OS</b>
       </div>

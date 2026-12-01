@@ -1,10 +1,45 @@
-/** Pure date and count helpers behind the weekly grid and the month calendar. */
-import { addDaysYmd, WD, ymd } from '../../lib/dates'
+/** Pure date and count helpers behind the week strip, the day's habit cards and the month calendar. */
+import { addDaysYmd, MON, MONTHS, parseYmd, startOfWeek, WD, WEEKDAYS, ymd } from '../../lib/dates'
 import { doneOn } from '../../lib/selectors'
 import type { Habit } from '../../lib/types'
 
 /** The seven days (Monday to Sunday) of the week that starts on `weekStart`. */
 export const weekDays = (weekStart: string): string[] => WD.map((_, i) => addDaysYmd(weekStart, i))
+
+/** Monday ("YYYY-MM-DD") of the week that contains `day`. */
+export const weekStartOf = (day: string): string => ymd(startOfWeek(parseYmd(day)))
+
+/** The same weekday `weeks` weeks away, but never later than `last` (today): days to come can't be ticked. */
+export function shiftWeek(day: string, weeks: number, last: string): string {
+  const d = addDaysYmd(day, 7 * weeks)
+  return d > last ? last : d
+}
+
+/** "Tuesday, 1 December 2026" */
+export function longDate(day: string): string {
+  const d = parseYmd(day)
+  return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
+}
+
+/** "Tuesday 1 December", for labels that read out a day. */
+export function dayName(day: string): string {
+  const d = parseYmd(day)
+  return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`
+}
+
+/**
+ * The week's first and last day: "23 – 29 Nov", or "30 Nov – 6 Dec" across two months. Outside the current
+ * year the year is added at the end ("3 – 9 Mar 2025"), or to both ends across New Year ("29 Dec 2025 – 4 Jan 2026").
+ */
+export function weekRange(weekStart: string, thisYear: number = new Date().getFullYear()): string {
+  const a = parseYmd(weekStart)
+  const b = parseYmd(addDaysYmd(weekStart, 6))
+  const ya = a.getFullYear()
+  const yb = b.getFullYear()
+  const end = `${b.getDate()} ${MON[b.getMonth()]}${ya === thisYear && yb === thisYear ? '' : ` ${yb}`}`
+  const start = a.getMonth() === b.getMonth() ? `${a.getDate()}` : `${a.getDate()} ${MON[a.getMonth()]}${ya === yb ? '' : ` ${ya}`}`
+  return `${start} – ${end}`
+}
 
 /** How many of the habits were done on `day`. */
 export const doneCount = (habits: readonly Habit[], day: string): number => habits.filter((h) => doneOn(h, day)).length
@@ -31,3 +66,6 @@ export function monthGrid(year: number, month: number): { lead: number; days: st
   const count = new Date(year, month + 1, 0).getDate()
   return { lead, days: Array.from({ length: count }, (_, i) => ymd(new Date(year, month, i + 1, 12))) }
 }
+
+/** "1 day" / "3 days" */
+export const days = (n: number): string => `${n} ${n === 1 ? 'day' : 'days'}`

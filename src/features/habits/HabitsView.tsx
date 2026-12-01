@@ -1,40 +1,40 @@
-/** The Habits tab: the weekly tick grid, the morning routine, a month calendar and consistency figures. */
+/**
+ * The Habits tab, laid out like the reference's schedule screen: the header, the selected day with its week
+ * as day pills, that day's habits as cards with a big tick each, then the morning routine, a month calendar
+ * and consistency figures.
+ */
 import { useState } from 'react'
-import { MONTHS, pad, startOfWeek, WEEKDAYS, ymd } from '../../lib/dates'
-import { HabitGrid } from './HabitGrid'
+import { ScreenHeader } from '../../components/Headers'
+import { today } from '../../lib/dates'
+import { DayHabits } from './DayHabits'
 import { HabitStats } from './HabitStats'
 import { MonthHeat } from './MonthHeat'
 import { Routine } from './Routine'
+import { WeekStrip } from './WeekStrip'
+
+/** Brings the day strip back into view after a day was picked in the calendar further down. */
+function showDay() {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  document.getElementById('hb-day')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+}
 
 export function HabitsView() {
-  /** Monday of the week shown in the grid; the calendar can move it too. */
-  const [ws, setWs] = useState(() => ymd(startOfWeek(new Date())))
-  const now = new Date()
-  const weekday = WEEKDAYS[now.getDay()]
+  /** The day whose habits are shown and ticked; never later than today. Starts on today. */
+  const [day, setDay] = useState(today)
   return (
     <>
-      <h2 className="vh">Habit Tracker</h2>
-      <div className="hv-top">
-        <div className="col">
-          <div className="tiles" role="img" aria-label={`Today is ${weekday}, ${MONTHS[now.getMonth()]} ${now.getDate()}`}>
-            <div className="tile">{pad(now.getDate())}</div>
-            <div className="tile">
-              {pad(now.getMonth() + 1)}
-              <small>{weekday.toUpperCase()}</small>
-            </div>
-          </div>
-          <div className="quote">
-            <img src="img/quote.jpg" alt="" loading="lazy" />
-            <p>Small steps, every day.</p>
-          </div>
-        </div>
-        <HabitGrid ws={ws} setWs={setWs} />
-      </div>
-      <div className="hv-bottom">
-        <Routine />
-        <MonthHeat onPick={setWs} />
-        <HabitStats />
-      </div>
+      <ScreenHeader title="Habits" />
+      <WeekStrip day={day} setDay={setDay} />
+      <DayHabits day={day} />
+      <Routine />
+      <MonthHeat
+        selected={day}
+        onPick={(d) => {
+          setDay(d)
+          showDay()
+        }}
+      />
+      <HabitStats />
     </>
   )
 }

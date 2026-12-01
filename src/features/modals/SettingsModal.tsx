@@ -55,7 +55,7 @@ export function SettingsModal() {
         </section>
       ) : null}
       <section className="set-sec">
-        <h3>Photos</h3>
+        <h3>Photo credit</h3>
         <p className="credits">
           From Wikimedia Commons, cropped:{' '}
           {CREDITS.map((c, i) => (

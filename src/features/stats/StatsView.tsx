@@ -9,6 +9,7 @@
  * "#stats-training" (and -test, -results, -history) opens the tab on that screen.
  */
 import { useEffect, useRef, useState } from 'react'
+import { ScreenHeader } from '../../components/Headers'
 import { Icon, type IconName } from '../../components/Icon'
 import { useMinimalChrome } from '../../lib/chrome'
 import { clearSubRoute, useSubRoute } from '../../lib/router'
@@ -48,7 +49,8 @@ export function StatsView() {
   /** the run Results is showing; null means the latest */
   const [runId, setRunId] = useState<ID | null>(null)
   const [settling, setSettling] = useState(false)
-  const heading = useRef<HTMLHeadingElement>(null)
+  /** wraps the screen header, whose title takes keyboard focus when the quiz is left */
+  const top = useRef<HTMLDivElement>(null)
   const focusHeading = useRef(false)
   useMinimalChrome(quizOpen)
 
@@ -75,7 +77,11 @@ export function StatsView() {
   useEffect(() => {
     if (quizOpen || !focusHeading.current) return
     focusHeading.current = false
-    heading.current?.focus()
+    const h = top.current?.querySelector('h1')
+    if (!h) return
+    // The shared header's title is not focusable by itself; -1 lets a script focus it without adding a Tab stop.
+    h.tabIndex = -1
+    h.focus()
   }, [quizOpen])
 
   useEffect(() => {
@@ -95,15 +101,18 @@ export function StatsView() {
 
   if (quizOpen && s.statQuiz.active) {
     return (
-      <QuizScreen
-        onPause={leaveQuiz}
-        onFinished={(id) => {
-          setSettling(true)
-          leaveQuiz()
-          setRunId(id)
-          show('results')
-        }}
-      />
+      <div className="st-view">
+        <ScreenHeader title="Stat Check" />
+        <QuizScreen
+          onPause={leaveQuiz}
+          onFinished={(id) => {
+            setSettling(true)
+            leaveQuiz()
+            setRunId(id)
+            show('results')
+          }}
+        />
+      </div>
     )
   }
 
@@ -112,29 +121,23 @@ export function StatsView() {
 
   return (
     <div className={'st-view' + (settling ? ' settling' : '')}>
-      <div className="pv-head">
-        <div>
-          <h2 className="vh" ref={heading} tabIndex={-1}>
-            Stat Check
-          </h2>
-          <p className="muted" style={{ marginTop: 4 }}>
-            {!s.ready
-              ? 'Loading…'
-              : latest
-                ? `${s.statRuns.length} ${s.statRuns.length === 1 ? 'run' : 'runs'} saved${inProgress(s.statQuiz) ? ' · a test is in progress' : ''}`
-                : 'Ten stats, a class, and what to train next.'}
-          </p>
-        </div>
+      <div className="st-top" ref={top}>
+        <ScreenHeader title="Stat Check" />
+        <p className="st-sum">
+          {!s.ready
+            ? 'Loading…'
+            : latest
+              ? `${s.statRuns.length} ${s.statRuns.length === 1 ? 'run' : 'runs'} saved${inProgress(s.statQuiz) ? ' · a test is in progress' : ''}`
+              : 'Ten stats, a class, and what to train next.'}
+        </p>
       </div>
-      <div className="subtabs">
-        <div className="tabs" role="tablist">
-          {TABS.map((t) => (
-            <button key={t.id} className="tab" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
-              <Icon n={t.icon} s={15} />
-              {t.label}
-            </button>
-          ))}
-        </div>
+      <div className="tabs st-tabs" role="tablist" aria-label="Stat Check">
+        {TABS.map((t) => (
+          <button key={t.id} type="button" className="tab" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+            <Icon n={t.icon} s={16} />
+            {t.label}
+          </button>
+        ))}
       </div>
 
       {tab === 'test' ? (
@@ -159,9 +162,12 @@ export function StatsView() {
             onShowLatest={() => setRunId(null)}
           />
         ) : (
-          <section className="panel">
+          <section className="panel st-empty">
+            <span className="st-empty-ic" aria-hidden="true">
+              <Icon n="stats" s={26} />
+            </span>
             <p className="empty">{s.ready ? 'No result yet. Take the test and your character sheet appears here.' : 'Loading your saved data…'}</p>
-            <button className="btn pri" style={{ marginTop: 8 }} onClick={() => setTab('test')}>
+            <button type="button" className="btn pri" onClick={() => setTab('test')}>
               Go to the test
             </button>
           </section>

@@ -60,6 +60,27 @@ function MinutesField({ mode, minutes }: { mode: TimerMode; minutes: number }) {
   )
 }
 
+/** The countdown inside a ring that fills as the session goes. */
+function Dial({ left, total, label, sub }: { left: number; total: number; label: string; sub: string }) {
+  const r = 100
+  const c = 2 * Math.PI * r
+  const part = total > 0 ? Math.min(1, Math.max(0, 1 - left / total)) : 0
+  return (
+    <div className="focus-dial">
+      <svg viewBox="0 0 220 220" aria-hidden="true">
+        <circle className="track" cx={110} cy={110} r={r} />
+        <circle className="prog" cx={110} cy={110} r={r} strokeDasharray={c} strokeDashoffset={c * (1 - part)} />
+      </svg>
+      <div className="focus-read">
+        <div className="time" role="timer" aria-label={label}>
+          {clockText(left)}
+        </div>
+        <small>{sub}</small>
+      </div>
+    </div>
+  )
+}
+
 /** The Pomodoro card: mode switch, countdown, controls, and this week's finished focus sessions. */
 export function FocusTimer() {
   const t = useTimer()
@@ -75,37 +96,46 @@ export function FocusTimer() {
     return { w, k, n: s.focus.days[k]?.n ?? 0 }
   })
   const max = Math.max(4, ...week.map((d) => d.n))
+  const total = t.mins[t.mode] * 60
+  const started = left < total
+  const weekN = week.reduce((a, d) => a + d.n, 0)
 
   return (
-    <section className="panel focus" aria-label="Focus timer">
-      <img src="img/focus.jpg" alt="" />
-      <div className="focus-in">
-        <div className="modes">
+    <section className="home-sec" aria-labelledby="home-focus-h">
+      <div className="sec-head">
+        <h2 id="home-focus-h">Focus timer</h2>
+      </div>
+      <div className="panel focus" aria-label="Focus timer" role="group">
+        <div className="focus-modes" role="group" aria-label="Timer mode">
           {MODE_KEYS.map((m) => (
-            <button key={m} className="mode" aria-pressed={t.mode === m} onClick={() => setMode(m)}>
+            <button key={m} type="button" className="chip-tab" aria-pressed={t.mode === m} onClick={() => setMode(m)}>
               {MODES[m]}
             </button>
           ))}
         </div>
-        <div className="time" role="timer" aria-label={`${MODES[t.mode]} time left`}>
-          {clockText(left)}
-        </div>
+        <Dial
+          left={left}
+          total={total}
+          label={`${MODES[t.mode]} time left`}
+          sub={t.running ? (t.mode === 'focus' ? 'Stay with it' : 'Rest a little') : started ? 'Paused' : `${t.mins[t.mode]} minutes`}
+        />
         <div className="focus-ctl">
-          <button className="btn" onClick={t.running ? pauseTimer : startTimer}>
-            <Icon n={t.running ? 'pause' : 'play'} s={15} />
-            {t.running ? 'Pause' : left < t.mins[t.mode] * 60 ? 'Resume' : 'Start'}
+          <button type="button" className="round-btn" onClick={resetTimer} aria-label="Reset timer" title="Reset">
+            <Icon n="reset" s={19} />
           </button>
-          <button className="iconbtn" onClick={resetTimer} aria-label="Reset timer" title="Reset">
-            <Icon n="reset" s={18} />
+          <button type="button" className="btn pri focus-go" onClick={t.running ? pauseTimer : startTimer}>
+            <Icon n={t.running ? 'pause' : 'play'} s={18} />
+            {t.running ? 'Pause' : started ? 'Resume' : 'Start'}
           </button>
           <button
-            className="iconbtn"
+            type="button"
+            className="round-btn"
             onClick={() => setShowLengths(!showLengths)}
             aria-label="Timer lengths"
             aria-expanded={showLengths}
             title="Timer lengths"
           >
-            <Icon n="gear" s={18} />
+            <Icon n="gear" s={19} />
           </button>
         </div>
         {showLengths ? (
@@ -115,13 +145,27 @@ export function FocusTimer() {
             ))}
           </div>
         ) : null}
-        <div className="focus-meta">
-          Today: <b className="num">{done.n}</b> {done.n === 1 ? 'session' : 'sessions'} · <span className="num">{done.min}</span> min focused
+        <hr className="sep" />
+        <div className="focus-stats">
+          <div>
+            <b className="num">{done.n}</b>
+            <small>{done.n === 1 ? 'session today' : 'sessions today'}</small>
+          </div>
+          <div>
+            <b className="num">{done.min}</b>
+            <small>min focused</small>
+          </div>
+          <div>
+            <b className="num">{weekN}</b>
+            <small>this week</small>
+          </div>
         </div>
         <div className="weekdots" role="img" aria-label={`Focus sessions this week: ${week.map((d) => `${d.w} ${d.n}`).join(', ')}`}>
           {week.map((d) => (
             <div key={d.k} className={d.k === day ? 'cur' : ''} title={`${d.w}: ${d.n} sessions`}>
-              <i style={{ height: Math.round((d.n / max) * 30), opacity: d.n ? 1 : 0.35 }} />
+              <span className="wd-col">
+                <i style={{ height: `${Math.round((d.n / max) * 100)}%` }} />
+              </span>
               {d.w[0]}
             </div>
           ))}
