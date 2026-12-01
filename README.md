@@ -29,7 +29,7 @@ in every day.
 ## The PIN lock
 
 The app has one PIN, and it asks for it every time the app is opened from scratch (and after *Lock now*,
-in the side panel). Switching to another app and back does not lock it. There is no setup and no way to
+in Settings, the round gear button at the top of every screen). Switching to another app and back does not lock it. There is no setup and no way to
 change or reset the PIN from inside the app, so someone who finds the public link cannot get in.
 
 - The PIN is not written in this repository. `src/lib/lock/gate.ts` holds only a one-way fingerprint of
@@ -61,7 +61,7 @@ checked with `npm audit` and GitHub code scanning (CodeQL).
 Installing matters for more than looks: iPhones delete the saved data of websites you have not
 opened for a week, but not of apps added to the home screen.
 
-**Back up now and then.** In the side panel (below the page content on a phone) use *Export backup*
+**Back up now and then.** In Settings (the round gear button at the top of every screen) use *Export backup*
 to save a file, and *Import backup* to restore it or move to another device.
 
 **About the daily reminder.** A website can only show a notification while it is open or was used
@@ -124,7 +124,7 @@ original Stat Check and are locked by tests that compare them with outputs recor
 
 ```
 src/
-  App.tsx              the shell: banner, header, side rail, the current tab, bottom bar
+  App.tsx              the shell: notices, the current tab, dialogs, the bottom bar (Home is the raised button in the middle)
   components/          shared pieces (icons, panels, forms, task table, dialogs, radar chart)
   lib/                 dates, data types, the store, storage adapters, the PIN lock (lock/), timer, router
   features/
