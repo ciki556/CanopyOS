@@ -1,49 +1,381 @@
-/* goals */
-.quarters {
+/* Goals tab, after the reference's home screen: the year between two small round arrows, the quarter we are
+   in as the big hero card (filled "Now" pill, big progress number), the year's other quarters as white cards
+   with a coloured bar left of the title, then the wheel-of-life card. Colours come only from base.css tokens. */
+
+/* ---------- the year ---------- */
+.gl-year {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  align-items: start;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
 }
+.gl-year .round-btn {
+  position: relative;
+  justify-self: center;
+  color: var(--fg-2);
+}
+/* 32px to look at, 44px to tap */
+.gl-year .round-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+.gl-year-t {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  line-height: 1.25;
+  min-width: 0;
+}
+.gl-year-t .year {
+  font: 800 22px/1.15 var(--f-display);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.gl-year-t small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-3);
+}
+
+/* ---------- quarter cards ---------- */
 .quarter {
   display: grid;
-  gap: 10px;
-}
-.quarter.now {
-  border-color: var(--moss);
+  gap: 12px;
+  align-content: start;
+  padding: 18px;
 }
 .quarter-h {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-}
-.quarter-h b {
-  font: 800 20px var(--f-display);
-}
-.wheel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
   align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+.q-name {
+  font: 500 13px/1.3 var(--f-body);
+  min-width: 0;
+}
+.q-name b {
+  font: 800 17px/1.2 var(--f-display);
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  margin-right: 4px;
+}
+.q-name .muted {
+  font-weight: 600;
+}
+.q-pct {
+  flex: none;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--fg-2);
+}
+
+/* the quarter we are in: the big card at the top */
+.quarter.now {
+  gap: 14px;
+  padding: 20px 18px 18px;
+  background:
+    radial-gradient(90% 70% at 100% 0%, var(--accent-50) 0%, rgba(255, 255, 255, 0) 70%),
+    var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.q-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+.q-id {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+.now-pill {
+  padding: 4px 12px;
+  background: var(--accent-grad);
+  color: var(--moss-ink);
+  box-shadow: var(--glow);
+  font-weight: 700;
+}
+.quarter.now .q-name b {
+  display: block;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin: 0 0 4px;
+}
+.quarter.now .q-name .muted {
+  font-size: 13.5px;
+  color: var(--fg-2);
+}
+.q-big {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+.q-big b {
+  font: 800 34px/1 var(--f-display);
+  letter-spacing: -0.03em;
+  color: var(--accent-700);
+}
+.q-big small {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+.q-bar {
+  height: 10px;
+}
+.quarter.now .sep {
+  margin: 0;
+}
+
+/* the goals: round checkboxes, a row per goal with 44px taps */
+.q-goals {
+  gap: 0;
+}
+.q-goals li {
+  gap: 12px;
+  min-height: 48px;
+  padding: 2px 0 2px 2px;
+}
+.q-goals li + li {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.q-goals li:hover {
+  background: none;
+}
+.q-goals .hit {
+  padding: 10px;
+  margin: -10px;
+}
+.q-goals .ck {
+  border-radius: 50%;
+}
+.q-goals .ck:focus-visible {
+  outline: 2px solid var(--accent-600);
+  outline-offset: 2px;
+}
+.q-goals .grow {
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 6px 0;
+}
+.q-goals .done .grow {
+  font-weight: 500;
+}
+.q-goals .iconbtn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  border-radius: 50%;
+}
+.quarter .empty {
+  color: var(--fg-3);
+  font-size: 13.5px;
+  padding: 0;
+}
+
+/* the add row: one soft field with the Add button inside it */
+.quarter .add {
+  margin-top: 0;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 3px 3px 3px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--fg-3);
+}
+.quarter .add:focus-within {
+  background: var(--surface);
+  box-shadow: 0 0 0 1.5px var(--accent-200);
+}
+.quarter .add input[type="text"],
+.quarter .add input[type="text"]:focus {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+}
+.quarter .add .btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 13px;
+  font-size: 13.5px;
+}
+
+/* the year's other quarters: one column on phones, two when there is room */
+.gl-rest {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.quarters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 521px) {
+  .quarters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* three quarters left (this year): the third one spans the row instead of leaving half of it empty */
+  .quarters > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- wheel of life ---------- */
+.wheel-card {
+  padding: 18px;
+}
+.gl-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.gl-title h2 {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.gl-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-50);
+  color: var(--accent-700);
+}
+.wheel-card .radar {
+  max-width: 360px;
+}
+.wheel-card .radar text {
+  font-weight: 600;
+}
+.wheel-hint {
+  margin: 4px 0 14px;
+  text-align: center;
+  color: var(--fg-3);
+  font-size: 12.5px;
+  font-weight: 600;
 }
 .sliders {
   display: grid;
-  gap: 9px;
+  gap: 6px 24px;
 }
+@media (min-width: 521px) {
+  .sliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* name and score on one line, the slider under them */
 .slider {
   display: grid;
-  grid-template-columns: 92px 1fr 26px;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name score"
+    "track track";
   align-items: center;
-  font-size: 13px;
+  gap: 0 10px;
 }
-input[type="range"] {
-  width: 100%;
-  accent-color: var(--orchid);
-}
-/* the year between the previous / next buttons */
-.weeknav .num.year {
+.slider label {
+  grid-area: name;
+  font-weight: 600;
   font-size: 14px;
-  color: var(--fg);
+}
+.slider .num {
+  grid-area: score;
+  min-width: 34px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--accent-100);
+  color: var(--accent-700);
+}
+.slider.unset .num {
+  background: var(--card);
+  color: var(--fg-3);
+}
+
+/* the range itself: a soft track filled with the accent up to a round green thumb */
+.slider input[type="range"] {
+  grid-area: track;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  --fill: 0%;
+}
+.slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background:
+    var(--accent-grad) 0 0 / var(--fill) 100% no-repeat,
+    var(--card-2);
+}
+.slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  background: var(--accent-grad);
+  box-shadow: var(--glow);
+}
+.slider input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--card-2);
+}
+.slider input[type="range"]::-moz-range-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent-grad);
+}
+.slider input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  background: var(--accent);
+  box-shadow: var(--glow);
+}
+.slider.unset input[type="range"]::-webkit-slider-thumb {
+  background: var(--surface);
+  border-color: var(--line-2);
+  box-shadow: var(--shadow);
+}
+.slider.unset input[type="range"]::-moz-range-thumb {
+  background: var(--surface);
+  border-color: var(--line-2);
+  box-shadow: var(--shadow);
+}
+/* shell.css turns the outline off on focused inputs, so the keyboard focus rings the thumb instead */
+.slider input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2.5px var(--accent-600), var(--glow);
+}
+.slider input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2.5px var(--accent-600), var(--glow);
 }

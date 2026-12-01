@@ -38,13 +38,7 @@ export const tagTone = (tag: string): Tone => {
   return TAG_TONES[h % TAG_TONES.length]
 }
 
-/** Photo credits (Wikimedia Commons). Required by the CC BY / BY-SA licences. */
+/** Photo credits (Wikimedia Commons). Required by the CC BY licence. The round photo (public/img/avatar.jpg) is cropped from it. */
 export const CREDITS: readonly { title: string; author: string; licence: string; file: string }[] = [
   { title: 'Morning fog over Danum Valley', author: 'Christopher Michel', licence: 'CC BY 2.0', file: 'Morning_fog_over_Danum_Valley_(27329938517).jpg' },
-  { title: 'Antarctic beech trees, Lamington National Park', author: 'Alan Wigginton', licence: 'CC BY-SA 4.0', file: 'Antarctic_beech_trees_on_Border_Track_in_Lamington_National_Park,_Queensland.jpg' },
-  { title: 'Waterfall in Kells Bay', author: 'Hauke Musicaloris', licence: 'CC BY 2.0', file: 'Waterfall_in_Kells_Bay.jpg' },
-  { title: 'Monteverde bosque', author: 'Haakon S. Krohn', licence: 'CC BY-SA 3.0', file: 'Monteverde_bosque.jpg' },
-  { title: 'Early dawn on Cheow Lan Lake', author: 'Vyacheslav Argenberg', licence: 'CC BY 4.0', file: 'Early_dawn_on_Cheow_Lan_Lake,_Khao_Sok,_Surat_Thani,_Thailand.jpg' },
-  { title: 'Cyathea walkeriae', author: 'Javith Dulnita', licence: 'CC0', file: 'Cyathea_walkeriae_7.jpg' },
-  { title: 'Shiratani Unsui Gorge', author: 'Σ64', licence: 'CC BY 3.0', file: 'Shiratani_Unsui_Gorge_17.jpg' },
 ]

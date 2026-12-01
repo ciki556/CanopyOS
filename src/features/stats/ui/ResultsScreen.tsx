@@ -18,7 +18,7 @@ const dayOf = (ms: number): string => fmtDay(ymd(new Date(ms)))
 /** "+7", "±0" or "−3" */
 const changeText = (d: number): string => (d > 0 ? `+${d}` : d === 0 ? '±0' : `−${Math.abs(d)}`)
 
-/** One run as a character sheet: stat web, level and class, the ten stats, quests and money paths. */
+/** One run as a character sheet: level and class, the stat web, the ten stats, quests and money paths. */
 export function ResultsScreen({ run, previous, isLatest, onRetake, onTrain, onShowLatest }: ResultsScreenProps) {
   const v = run.values
   const strongest = ranked(v)
@@ -63,136 +63,170 @@ export function ResultsScreen({ run, previous, isLatest, onRetake, onTrain, onSh
         </div>
       ) : null}
 
-      <Panel label="Character-Sheet">
-        <div className="res-sum">
-          <StatWeb values={v} marked={weakKeys} />
+      <section className="panel res-hero" aria-label="Character sheet">
+        <div className="res-top">
           <div className="res-id">
+            <p className="res-eyebrow">Character sheet</p>
             <p className="res-lv">{`Lv. ${level(v)}`}</p>
             <p className="res-class">{className(v)}</p>
-            <p className="res-when num">Checked {when}</p>
-            <div className="res-actions">
-              <button type="button" className="btn pri" ref={shareButton} onClick={() => setSharing(true)}>
-                <Icon n="share" s={15} />
-                Share card
-              </button>
-              <button type="button" className="btn res-copy" onClick={copyStats}>
-                <Icon n={copied ? 'check' : 'copy'} s={15} />
-                {copied ? 'Copied' : 'Copy my stats'}
-              </button>
-              <button type="button" className="btn ghost" onClick={onRetake}>
-                <Icon n="reset" s={15} />
-                Retake
-              </button>
-            </div>
-            <span className="res-sr" role="status">
-              {copied ? 'Copied' : ''}
-            </span>
-            {copyFailed ? (
-              <pre className="res-out" tabIndex={0} aria-label="Your stats as text">
-                {summary}
-              </pre>
-            ) : null}
+            <p className="meta res-when">
+              <span>
+                <Icon n="cal" s={14} />
+                Checked {when}
+              </span>
+              <span>
+                <Icon n="trophy" s={14} />
+                <span className="res-sr">Strongest stat: </span>
+                {strongest[0].name} {v[strongest[0].key]}
+              </span>
+            </p>
           </div>
+          <span className="res-badge" aria-hidden="true">
+            <Icon n="stats" s={26} />
+          </span>
         </div>
+        <div className="res-actions">
+          <button type="button" className="btn pri" ref={shareButton} onClick={() => setSharing(true)}>
+            <Icon n="share" s={15} />
+            Share card
+          </button>
+          <button type="button" className="btn res-copy" onClick={copyStats}>
+            <Icon n={copied ? 'check' : 'copy'} s={15} />
+            {copied ? 'Copied' : 'Copy my stats'}
+          </button>
+          <button type="button" className="btn ghost" onClick={onRetake}>
+            <Icon n="reset" s={15} />
+            Retake
+          </button>
+        </div>
+        <span className="res-sr" role="status">
+          {copied ? 'Copied' : ''}
+        </span>
+        {copyFailed ? (
+          <pre className="res-out" tabIndex={0} aria-label="Your stats as text">
+            {summary}
+          </pre>
+        ) : null}
+      </section>
+
+      <Panel
+        label="Stat web"
+        aside={
+          <>
+            <span className="res-dot" aria-hidden="true" />
+            to train
+          </>
+        }
+      >
+        <StatWeb values={v} marked={weakKeys} />
       </Panel>
 
-      <div className="res-two">
-        <Panel label="Stats">
-          <h3 className="res-h">
-            Strongest: {strongest[0].name} and {strongest[1].name}
-          </h3>
-          <p className="res-note">
-            Green bars are your stats; amber marks the three to train.
-            {previous ? ' The last column is the change since your previous run.' : ''}
-          </p>
-          <ul className={'res-stats' + (previous ? ' has-delta' : '')}>
-            {STATS.map((s, i) => {
-              const value = v[s.key]
-              const g = grade(value)
-              const low = weakKeys.includes(s.key)
-              const before = previous?.values[s.key]
-              const d = typeof before === 'number' ? value - before : null
-              return (
-                <li key={s.key} className={'stat-row' + (low ? ' low' : '')}>
-                  <span className="res-name">
-                    {s.name}
-                    {low ? <span className="res-sr"> (to train)</span> : null}
+      <Panel label="Stats">
+        <h3 className="res-h">
+          Strongest: {strongest[0].name} and {strongest[1].name}
+        </h3>
+        <p className="res-note">
+          Green bars are your stats; amber marks the three to train.
+          {previous ? ' The last column is the change since your previous run.' : ''}
+        </p>
+        <ul className={'res-stats' + (previous ? ' has-delta' : '')}>
+          {STATS.map((s, i) => {
+            const value = v[s.key]
+            const g = grade(value)
+            const low = weakKeys.includes(s.key)
+            const before = previous?.values[s.key]
+            const d = typeof before === 'number' ? value - before : null
+            return (
+              <li key={s.key} className={'stat-row' + (low ? ' low' : '')}>
+                <span className="res-name">
+                  {s.name}
+                  {low ? <span className="res-sr"> (to train)</span> : null}
+                </span>
+                <span className="res-track" aria-hidden="true">
+                  <i style={{ width: `${Math.max(2, value)}%`, animationDelay: `${i * 35}ms` }} />
+                </span>
+                <span className="res-val num">{value}</span>
+                <span className={`grade g-${g}`}>
+                  <span className="res-sr">grade </span>
+                  {g}
+                </span>
+                {previous ? (
+                  <span className={'delta' + (d == null || d === 0 ? '' : d > 0 ? ' up' : ' down')}>
+                    {d == null ? '' : changeText(d)}
+                    {d == null ? null : <span className="res-sr"> since the previous run</span>}
                   </span>
-                  <span className="res-track" aria-hidden="true">
-                    <i style={{ width: `${Math.max(2, value)}%`, animationDelay: `${i * 35}ms` }} />
-                  </span>
-                  <span className="res-val num">{value}</span>
-                  <span className={`grade g-${g}`}>
-                    <span className="res-sr">grade </span>
-                    {g}
-                  </span>
-                  {previous ? (
-                    <span className={'delta' + (d == null || d === 0 ? '' : d > 0 ? ' up' : ' down')}>
-                      {d == null ? '' : changeText(d)}
-                      {d == null ? null : <span className="res-sr"> since the previous run</span>}
-                    </span>
-                  ) : null}
-                </li>
-              )
-            })}
-          </ul>
-        </Panel>
+                ) : null}
+              </li>
+            )
+          })}
+        </ul>
+      </Panel>
 
-        <Panel label="Quests">
-          <h3 className="res-h">Quests for your weak spots</h3>
-          <p className="res-note">Pick one per stat and run it for 30 days, then retake.</p>
-          <div className="res-quests">
-            {weak.map((s) => (
-              <div className="res-quest" key={s.key}>
-                <h4>
-                  <span className="dotc c-amber" aria-hidden="true" />
-                  {s.name} · {v[s.key]}
-                </h4>
-                <ul>
-                  {QUESTS[s.key].map((q) => (
-                    <li key={q.text}>{q.text}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          {onTrain ? (
-            <button type="button" className="btn pri res-train" onClick={onTrain}>
-              <Icon n="flame" s={15} />
-              Start training
-            </button>
-          ) : null}
-        </Panel>
-      </div>
+      <section className="res-sec" aria-labelledby="res-quests-h">
+        <div className="sec-head">
+          <h2 id="res-quests-h">Quests for your weak spots</h2>
+          <span className="link">{`${weak.length} to train`}</span>
+        </div>
+        <p className="res-note">Pick one per stat and run it for 30 days, then retake.</p>
+        <div className="res-quests">
+          {weak.map((s) => (
+            <div className="res-quest" key={s.key}>
+              <h4 className="bar-l c-amber">
+                <span>{s.name}</span>
+                <span className="pill t-amber num">{v[s.key]}</span>
+              </h4>
+              <ul>
+                {QUESTS[s.key].map((q) => (
+                  <li key={q.text}>{q.text}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {onTrain ? (
+          <button type="button" className="btn pri res-train" onClick={onTrain}>
+            <Icon n="flame" s={15} />
+            Start training
+          </button>
+        ) : null}
+      </section>
 
-      <Panel label="Money-Paths">
-        <h3 className="res-h">Money paths that fit your stats</h3>
+      <section className="res-sec" aria-labelledby="res-paths-h">
+        <div className="sec-head">
+          <h2 id="res-paths-h">Money paths that fit your stats</h2>
+        </div>
         <p className="res-note">Fit is a weighted match between your stats and what each path demands. It’s a starting point, not a verdict.</p>
         <ul className="res-paths">
           {topPaths(v).map(({ path, fit, blocker }) => (
             <li className="path" key={path.name}>
               <div className="res-path-h">
-                <h4>{path.name}</h4>
+                <h4 className="bar-l">{path.name}</h4>
                 <span className="res-fit">
                   {fit}%<span className="res-sr"> fit</span>
                 </span>
               </div>
-              <div className="bar moss" aria-hidden="true">
+              <div className="bar" aria-hidden="true">
                 <i style={{ width: `${fit}%` }} />
               </div>
               <p>{path.description}</p>
-              <p>
-                <b>First step:</b> {path.firstStep}
+              <p className="res-step">
+                <Icon n="flag" s={15} />
+                <span>
+                  <b>First step:</b> {path.firstStep}
+                </span>
               </p>
               {blocker ? (
                 <p className="res-hold">
-                  Holding it back: {statByKey(blocker).name} ({v[blocker]})
+                  <Icon n="info" s={15} />
+                  <span>
+                    Holding it back: {statByKey(blocker).name} ({v[blocker]})
+                  </span>
                 </p>
               ) : null}
             </li>
           ))}
         </ul>
-      </Panel>
+      </section>
 
       {sharing ? (
         <ShareCard

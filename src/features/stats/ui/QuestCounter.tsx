@@ -18,6 +18,7 @@ export function CountStepper({ quest, day, scope }: { quest: Quest; day: string;
     <div className="qstep" role="group" aria-label={`Logged today: ${quest.title}`}>
       <button
         id={`count-${scope}-minus-${quest.id}`}
+        className="qstep-minus"
         type="button"
         aria-label={`Remove one: ${quest.title}`}
         disabled={amount <= 0}
@@ -26,7 +27,7 @@ export function CountStepper({ quest, day, scope }: { quest: Quest; day: string;
         <Icon n="minus" s={18} />
       </button>
       <output className="num">{amount}</output>
-      <button id={`count-${scope}-plus-${quest.id}`} type="button" aria-label={`Add one: ${quest.title}`} onClick={() => addCount(quest, today(), 1)}>
+      <button id={`count-${scope}-plus-${quest.id}`} className="qstep-plus" type="button" aria-label={`Add one: ${quest.title}`} onClick={() => addCount(quest, today(), 1)}>
         <Icon n="plus" s={18} />
       </button>
     </div>
@@ -107,6 +108,7 @@ export function QuestCounter({ quest }: QuestCounterProps) {
           return (
             <li key={d} className={cls + (d === day ? ' today' : '')} title={`${fmtDay(d)}: ${future ? 'still to come' : amount}`}>
               <span className="wd">{wd}</span>
+              <span className="rule" aria-hidden="true" />
               <span className="num">{future ? <span aria-hidden="true">–</span> : amount}</span>
             </li>
           )

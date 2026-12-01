@@ -60,27 +60,39 @@ function CycleHeader({ showFinish }: { showFinish: boolean }) {
   if (day == null || !s.training.cycleStart) return null
   const done = day > CYCLE_DAYS
   const baseline = s.statRuns.find((r) => r.id === s.training.baselineRunId)
+  const pct = Math.min(100, Math.round((day / CYCLE_DAYS) * 100))
+  const left = CYCLE_DAYS - day
   return (
     <section className="panel tr-cycle" aria-label="Training cycle">
       <div className="tr-cycle-top">
-        <p className="tr-day">{done ? `Day ${day}` : `Day ${day} of ${CYCLE_DAYS}`}</p>
-        <p className="muted">
-          {done ? 'The 30 days are done. ' : ''}
-          Started {fmtDay(s.training.cycleStart)}
-          {baseline ? ` from Lv. ${level(baseline.values)}` : ''}
-        </p>
+        <div className="tr-cycle-text">
+          <p className="tr-eyebrow">Training cycle</p>
+          <p className="tr-day">{done ? `Day ${day}` : `Day ${day} of ${CYCLE_DAYS}`}</p>
+          <p className="tr-sub">
+            {done ? 'The 30 days are done. ' : ''}
+            Started {fmtDay(s.training.cycleStart)}
+            {baseline ? ` from Lv. ${level(baseline.values)}` : ''}
+          </p>
+        </div>
+        <span className="tr-badge" aria-hidden="true">
+          <Icon n="flame" s={24} />
+        </span>
       </div>
       <div
-        className="bar moss"
+        className="bar tr-bar"
         role="progressbar"
         aria-label="Days of the cycle done"
         aria-valuemin={0}
         aria-valuemax={CYCLE_DAYS}
         aria-valuenow={Math.min(day, CYCLE_DAYS)}
       >
-        <i style={{ width: `${Math.min(100, (day / CYCLE_DAYS) * 100)}%` }} />
+        <i style={{ width: `${pct}%` }} />
       </div>
-      <p className="st-note">Missing one day is fine. Missing two in a row breaks the chain.</p>
+      <p className="tr-bar-text" aria-hidden="true">
+        <span className="num">{`${pct}%`}</span>
+        <span>{left > 0 ? `${left} ${left === 1 ? 'day' : 'days'} left` : left === 0 ? 'Last day' : 'Cycle complete'}</span>
+      </p>
+      <p className="st-note tr-rule">Missing one day is fine. Missing two in a row breaks the chain.</p>
       {done && showFinish ? (
         <div className="st-actions">
           <ConfirmButton
@@ -103,10 +115,13 @@ function QuestPanel({ q }: { q: Quest }) {
   return (
     <section className="panel tr-quest" aria-label={q.title}>
       <div className="tr-quest-head">
-        <h3>{q.title}</h3>
-        <p className="tr-meta">
+        <h3 className="bar-l">{q.title}</h3>
+        <p className="meta tr-meta">
           <Pill tone="green">{stat.name}</Pill>
-          <span className="muted">since {fmtDay(q.startedAt)}</span>
+          <span>
+            <Icon n="cal" s={14} />
+            since {fmtDay(q.startedAt)}
+          </span>
         </p>
       </div>
       {q.kind === 'count' ? (
@@ -161,7 +176,9 @@ function AddQuest() {
   return (
     <details className="panel tr-add">
       <summary>
-        <Icon n="plus" s={14} />
+        <span className="tr-add-ic" aria-hidden="true">
+          <Icon n="plus" s={18} />
+        </span>
         Add another quest
       </summary>
       <form className="form" onSubmit={submit} noValidate>
@@ -222,20 +239,24 @@ function AddQuest() {
 function PastQuests({ quests }: { quests: Quest[] }) {
   if (!quests.length) return null
   return (
-    <Panel label="Past-Quests" aside={String(quests.length)}>
+    <Panel label="Past quests" aside={String(quests.length)}>
       <ul className="tr-past">
         {quests.map((q) => {
           const total = Object.values(q.log ?? {}).reduce((a, b) => a + b, 0)
           return (
             <li key={q.id}>
               <div className="tr-past-main">
-                <span className="tr-past-title">{q.title}</span>
-                <span className="tr-meta">
+                <span className="tr-past-title bar-l c-stone">{q.title}</span>
+                <span className="meta tr-meta">
                   <Pill tone="gray">{statByKey(q.stat).name}</Pill>
-                  <span className="muted">
+                  <span>
+                    <Icon n="cal" s={14} />
                     {fmtDay(q.startedAt)} – {q.endedAt ? fmtDay(q.endedAt) : 'now'}
                   </span>
-                  <span className="muted">{q.kind === 'count' ? `${total} ${q.unit || 'logged'}` : `Best chain ${chainInfo(q).best} days`}</span>
+                  <span>
+                    <Icon n={q.kind === 'count' ? 'chart' : 'flame'} s={14} />
+                    {q.kind === 'count' ? `${total} ${q.unit || 'logged'}` : `Best chain ${chainInfo(q).best} days`}
+                  </span>
                 </span>
               </div>
               <ConfirmButton label="Delete" confirmLabel="Click again to delete" onConfirm={() => deleteQuest(q.id)} />
@@ -265,7 +286,7 @@ export function TrainingScreen({ onRetake, onSeeResults }: TrainingScreenProps) 
   const trained: StatKey[] = result ? trainedStats(s.quests, s.training, result.after) : []
 
   const beforeAfter = result ? (
-    <Panel label="Before / After">
+    <Panel label="Before and after">
       <BeforeAfter before={result.before} after={result.after} trained={trained} />
       <div className="st-actions">
         <button type="button" className="btn" onClick={onSeeResults}>
@@ -289,11 +310,14 @@ export function TrainingScreen({ onRetake, onSeeResults }: TrainingScreenProps) 
       <>
         {beforeAfter}
         {latest ? (
-          <Panel label="Pick-Your-Quests" aside={`from Lv. ${level(latest.values)}`}>
+          <Panel label="Pick your quests" aside={`from Lv. ${level(latest.values)}`}>
             <QuestPicker run={latest} onDone={() => toast('Training started. Check in every day.')} />
           </Panel>
         ) : (
-          <section className="panel">
+          <section className="panel st-empty">
+            <span className="st-empty-ic" aria-hidden="true">
+              <Icon n="flame" s={26} />
+            </span>
             <p className="empty">Training starts from your three weakest stats. Take the test first.</p>
             <div className="st-actions">
               <button type="button" className="btn pri" onClick={onRetake}>

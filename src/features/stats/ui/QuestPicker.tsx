@@ -196,7 +196,7 @@ function StatBlock({ stat, value, draft, problems, onChange }: BlockProps) {
 
   return (
     <div className="qp-stat" role="group" aria-labelledby={`${id}-h`}>
-      <h3 className="qp-h" id={`${id}-h`}>
+      <h3 className="qp-h bar-l c-amber" id={`${id}-h`}>
         {stat.name} · {value}
       </h3>
       <div className="qp-opts">

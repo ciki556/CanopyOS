@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Icon } from '../../components/Icon'
 import { Modal, ModalFooter, Swatches } from '../../components/Modal'
 import { COLORS } from '../../lib/constants'
 import { findById } from '../../lib/selectors'
@@ -33,8 +34,8 @@ export function NamedModal({ col, id }: { col: 'habits' | 'projects'; id?: ID })
 
   return (
     <Modal title={(existing ? 'Edit ' : 'New ') + what} onClose={closeModal}>
-      <form className="form" onSubmit={save}>
-        <label>
+      <form className="form dlg" onSubmit={save}>
+        <label className="dlg-main">
           {col === 'habits' ? 'Habit' : 'Project name'}
           <input
             id={`${what}-name`}
@@ -51,8 +52,9 @@ export function NamedModal({ col, id }: { col: 'habits' | 'projects'; id?: ID })
           <Swatches value={color} onPick={setColor} />
         </div>
         {existing && col === 'projects' ? (
-          <p className="muted" style={{ fontSize: '12.5px' }}>
-            Deleting a project keeps its tasks and moves them to “No project”.
+          <p className="dlg-note">
+            <Icon n="info" s={15} />
+            <span>Deleting a project keeps its tasks and moves them to “No project”.</span>
           </p>
         ) : null}
         <ModalFooter cta={existing ? 'Save' : `Add ${what}`} onCancel={closeModal} onDelete={existing ? del : null} />

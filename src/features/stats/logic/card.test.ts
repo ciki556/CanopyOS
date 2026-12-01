@@ -5,8 +5,8 @@
 import { describe, expect, it } from 'vitest'
 import { STATS } from '../data/stats'
 import {
-  axisAngle, CARD_COLORS, CARD_H, CARD_W, cardDate, columnWidth, coverRect, fitSize, gradeColors, LABEL_HALF, labelSpot, LAYOUT,
-  ringPoints, rowOrigin, SAFE, spacedWidth, statColumns, WEB_FLOOR, webPoints, webShare,
+  axisAngle, CARD_COLORS, CARD_H, CARD_W, cardDate, columnWidth, coverRect, fitSize, gradeColors, INSET, LABEL_HALF, labelSpot, LAYOUT,
+  ringPoints, rowOrigin, SAFE, statColumns, WEB_FLOOR, webPoints, webShare,
 } from './card'
 import type { Grade } from './scoring'
 
@@ -167,10 +167,20 @@ describe('gradeColors', () => {
       const [red, g, blue] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
       return g - Math.max(red, blue)
     }
-    expect(gradeColors('S').bg).toBe(CARD_COLORS.moss)
-    expect(green(gradeColors('S').bg)).toBeGreaterThan(30)
-    expect(green(gradeColors('A').bg)).toBeGreaterThan(20)
-    for (const g of ['B', 'C', 'D'] as const) expect(green(gradeColors(g).bg)).toBeLessThan(10)
+    // S is the filled green chip with a white letter, as in the app
+    expect(gradeColors('S').bg).toBe(CARD_COLORS.moss700)
+    expect(gradeColors('S').fg).toBe('#ffffff')
+    expect(green(gradeColors('S').bg)).toBeGreaterThan(20)
+    // A is the pale green tag
+    expect(gradeColors('A').bg).toBe(CARD_COLORS.tint2)
+    expect(green(gradeColors('A').bg)).toBeGreaterThan(8)
+    for (const g of ['B', 'C', 'D'] as const) expect(green(gradeColors(g).bg)).toBeLessThan(5)
+  })
+
+  it('draws every chip darker than the white sheet it sits on, S darkest', () => {
+    const sheet = luminance(CARD_COLORS.sheet)
+    for (const g of GRADES) expect(luminance(gradeColors(g).bg)).toBeLessThan(sheet)
+    for (const g of ['A', 'B', 'C', 'D'] as const) expect(luminance(gradeColors('S').bg)).toBeLessThan(luminance(gradeColors(g).bg))
   })
 
   it('gives every grade its own chip', () => {
@@ -192,12 +202,22 @@ describe('statColumns', () => {
 })
 
 describe('coverRect', () => {
-  it('crops a taller picture to the box’s shape without stretching it', () => {
-    const src = coverRect(720, 420, CARD_W, LAYOUT.stripH)
-    expect(src.sw / src.sh).toBeCloseTo(CARD_W / LAYOUT.stripH)
+  it('crops a picture to the box’s shape without stretching it', () => {
+    // a wide strip from a taller picture: the top and bottom go
+    const src = coverRect(720, 420, CARD_W, 340)
+    expect(src.sw / src.sh).toBeCloseTo(CARD_W / 340)
     expect(src.sw).toBeCloseTo(720)
     expect(src.sx).toBeCloseTo(0)
     expect(src.sy).toBeCloseTo((420 - src.sh) / 2)
+  })
+
+  it('crops a landscape picture to the square of the round header photo', () => {
+    const d = LAYOUT.markSize
+    const src = coverRect(720, 420, d, d)
+    expect(src.sw).toBeCloseTo(src.sh)
+    expect(src).toEqual({ sx: 150, sy: 0, sw: 420, sh: 420 })
+    // a square picture is drawn whole
+    expect(coverRect(192, 192, d, d)).toEqual({ sx: 0, sy: 0, sw: 192, sh: 192 })
   })
 
   it('crops a wider picture at the sides', () => {
@@ -206,14 +226,17 @@ describe('coverRect', () => {
   })
 
   it('stays inside the picture whatever the focus', () => {
-    for (const focus of [0, 0.42, 1]) {
-      const src = coverRect(720, 420, CARD_W, LAYOUT.stripH, focus)
-      expect(src.sx).toBeGreaterThanOrEqual(0)
-      expect(src.sy).toBeGreaterThanOrEqual(0)
-      expect(src.sx + src.sw).toBeLessThanOrEqual(720 + 1e-9)
-      expect(src.sy + src.sh).toBeLessThanOrEqual(420 + 1e-9)
+    for (const [w, h] of [[CARD_W, 340], [LAYOUT.markSize, LAYOUT.markSize]]) {
+      for (const focus of [0, 0.42, 1]) {
+        const src = coverRect(720, 420, w, h, focus)
+        expect(src.sx).toBeGreaterThanOrEqual(0)
+        expect(src.sy).toBeGreaterThanOrEqual(0)
+        expect(src.sx + src.sw).toBeLessThanOrEqual(720 + 1e-9)
+        expect(src.sy + src.sh).toBeLessThanOrEqual(420 + 1e-9)
+      }
     }
-    expect(coverRect(720, 420, CARD_W, LAYOUT.stripH, 0).sy).toBe(0)
+    expect(coverRect(720, 420, CARD_W, 340, 0).sy).toBe(0)
+    expect(coverRect(720, 420, LAYOUT.markSize, LAYOUT.markSize, 0).sx).toBe(0)
   })
 })
 
@@ -232,14 +255,6 @@ describe('fitSize', () => {
   })
 })
 
-describe('spacedWidth', () => {
-  it('adds the spacing between glyphs, not after the last one', () => {
-    expect(spacedWidth([10, 10, 10], 4)).toBe(38)
-    expect(spacedWidth([10], 4)).toBe(10)
-    expect(spacedWidth([], 4)).toBe(0)
-  })
-})
-
 describe('cardDate', () => {
   it('writes the day with its year', () => {
     expect(cardDate(new Date(2026, 10, 29, 12).getTime())).toBe('Nov 29, 2026')
@@ -251,46 +266,68 @@ describe('card layout', () => {
   const rows = Math.ceil(N / 2)
   const rowsBottom = LAYOUT.rowsTop + rows * LAYOUT.rowH
   const spots = STATS.map((_, i) => labelSpot(i, N, cx, cy, r))
+  const sheet = LAYOUT.sheet
 
   it('is a 4:5 portrait card', () => {
     expect([CARD_W, CARD_H]).toEqual([1080, 1350])
   })
 
-  it('keeps the web and its labels inside the safe margins', () => {
+  it('puts the header on the page and everything else on the white sheet', () => {
+    expect(LAYOUT.markTop).toBeGreaterThanOrEqual(SAFE)
+    expect(sheet.top).toBeGreaterThan(LAYOUT.markTop + LAYOUT.markSize + 24)
+    expect(sheet.x).toBeGreaterThan(0)
+    expect(sheet.x).toBeLessThan(INSET)
+    expect(sheet.bottom).toBeLessThan(CARD_H)
+    // the sheet's content keeps its own margin inside the sheet
+    expect(INSET - sheet.x).toBeGreaterThanOrEqual(40)
+  })
+
+  it('keeps the web and its labels inside the sheet’s margins', () => {
     for (const s of spots) {
-      expect(s.x).toBeGreaterThanOrEqual(SAFE)
-      expect(s.x).toBeLessThanOrEqual(CARD_W - SAFE)
+      expect(s.x).toBeGreaterThanOrEqual(INSET)
+      expect(s.x).toBeLessThanOrEqual(CARD_W - INSET)
       // the widest label ("Discipline") needs about 130px to grow into
-      if (s.align === 'left') expect(CARD_W - SAFE - s.x).toBeGreaterThan(160)
-      if (s.align === 'right') expect(s.x - SAFE).toBeGreaterThan(160)
+      if (s.align === 'left') expect(CARD_W - INSET - s.x).toBeGreaterThan(160)
+      if (s.align === 'right') expect(s.x - INSET).toBeGreaterThan(160)
     }
   })
 
   it('stacks the blocks top to bottom without overlap', () => {
     const labelTop = Math.min(...spots.map((s) => s.y)) - LABEL_HALF
     const labelBottom = Math.max(...spots.map((s) => s.y)) + LABEL_HALF
-    expect(LAYOUT.markTop).toBeGreaterThanOrEqual(SAFE)
-    // "Lv. N" starts below the mark (capitals are about 0.72 of the font size tall)
-    expect(LAYOUT.levelBase - LAYOUT.levelSize * 0.72).toBeGreaterThan(LAYOUT.markTop + LAYOUT.markSize)
+    // "Lv. N" starts inside the sheet, below its rounded corner (capitals are about 0.72 of the font size tall)
+    expect(LAYOUT.levelBase - LAYOUT.levelSize * 0.72).toBeGreaterThanOrEqual(sheet.top + 40)
     expect(LAYOUT.classBase - LAYOUT.classSize).toBeGreaterThanOrEqual(LAYOUT.levelBase)
-    expect(labelTop).toBeGreaterThan(LAYOUT.classBase + 24)
+    // the badge sits beside the level, inside the margins, and clear of the rule under them
+    expect(LAYOUT.badge.cx + LAYOUT.badge.r).toBeLessThanOrEqual(CARD_W - INSET)
+    expect(LAYOUT.badge.cy - LAYOUT.badge.r).toBeGreaterThan(sheet.top)
+    expect(LAYOUT.badge.cy + LAYOUT.badge.r).toBeLessThan(LAYOUT.ruleY)
+    expect(LAYOUT.ruleY).toBeGreaterThan(LAYOUT.classBase + 12)
+    expect(labelTop).toBeGreaterThan(LAYOUT.ruleY + 12)
     expect(LAYOUT.legendMid - 14).toBeGreaterThanOrEqual(labelBottom)
     expect(LAYOUT.rowsTop).toBeGreaterThan(LAYOUT.legendMid + 14)
-    expect(LAYOUT.footMid - 16).toBeGreaterThan(rowsBottom)
-    expect(LAYOUT.footMid + 16).toBeLessThanOrEqual(CARD_H - SAFE)
+    expect(rowsBottom + 32).toBeLessThanOrEqual(sheet.bottom)
   })
 
-  it('lays the stat rows out as two equal columns between the margins', () => {
+  it('lays the stat rows out as two equal columns between the sheet’s margins', () => {
     const w = columnWidth()
-    expect(w * 2 + LAYOUT.colGap).toBe(CARD_W - 2 * SAFE)
-    expect(rowOrigin(0, 0)).toEqual([SAFE, LAYOUT.rowsTop])
-    expect(rowOrigin(1, 0)[0] + w).toBe(CARD_W - SAFE)
-    expect(rowOrigin(1, rows - 1)).toEqual([SAFE + w + LAYOUT.colGap, rowsBottom - LAYOUT.rowH])
+    expect(w * 2 + LAYOUT.colGap).toBe(CARD_W - 2 * INSET)
+    expect(rowOrigin(0, 0)).toEqual([INSET, LAYOUT.rowsTop])
+    expect(rowOrigin(1, 0)[0] + w).toBe(CARD_W - INSET)
+    expect(rowOrigin(1, rows - 1)).toEqual([INSET + w + LAYOUT.colGap, rowsBottom - LAYOUT.rowH])
   })
 
   it('uses the app’s colours', () => {
-    expect(CARD_COLORS.ground).toBe('#171917')
-    expect(CARD_COLORS.moss).toBe('#8dbb6f')
-    expect(CARD_COLORS.amber).toBe('#d8a747')
+    expect(CARD_COLORS.ground).toBe('#f6f8f4')
+    expect(CARD_COLORS.sheet).toBe('#ffffff')
+    expect(CARD_COLORS.moss).toBe('#97ba77')
+    expect(CARD_COLORS.amber).toBe('#e3a63e')
+    for (const hex of Object.values(CARD_COLORS)) expect(hex).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
+  it('keeps the text readable on the white sheet', () => {
+    for (const ink of [CARD_COLORS.fg, CARD_COLORS.fg2, CARD_COLORS.amberInk]) expect(contrast(ink, CARD_COLORS.sheet)).toBeGreaterThanOrEqual(4.5)
+    // the class is large bold text
+    expect(contrast(CARD_COLORS.moss600, CARD_COLORS.sheet)).toBeGreaterThanOrEqual(3)
   })
 })

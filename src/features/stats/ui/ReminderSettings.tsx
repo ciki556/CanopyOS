@@ -38,7 +38,7 @@ export function ReminderSettings(props: ReminderSettingsProps) {
   // Inside Claude an artifact can neither show notifications nor save a calendar file.
   if (isArtifact()) {
     return (
-      <Panel label="Daily-Reminder">
+      <Panel label="Daily reminder">
         <p className="rem-limit">
           Reminders are not available inside Claude. Open Canopy OS as the web app (ideally added to your home screen) to get a daily
           notification or a calendar reminder.
@@ -98,7 +98,7 @@ function ReminderControls({ pendingCount }: ReminderSettingsProps) {
   const state = STATE[perm]
 
   return (
-    <Panel label="Daily-Reminder" aside={prefs.enabled ? 'on' : 'off'}>
+    <Panel label="Daily reminder" aside={<span className={'pill ' + (prefs.enabled ? 't-green' : 't-gray')}>{prefs.enabled ? 'On' : 'Off'}</span>}>
       <div className="rem">
         <div className="rem-row">
           <div className="rem-main">

@@ -26,49 +26,53 @@ export function TaskModal({ id, projectId }: { id?: ID; projectId?: ID }) {
 
   return (
     <Modal title={existing ? 'Edit task' : 'New task'} onClose={closeModal}>
-      <form className="form" onSubmit={save}>
-        <label>
+      <form className="form dlg" onSubmit={save}>
+        <label className="dlg-main">
           Task name
           <input id="task-title" type="text" value={f.title} onChange={(e) => set('title', e.target.value)} maxLength={140} required />
         </label>
-        <div className="two">
-          <label>
-            Project
-            <select id="task-project" className="field" value={f.projectId} onChange={(e) => set('projectId', e.target.value)}>
-              <option value="">No project</option>
-              {sorted(s.projects).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+        <div className="dlg-group">
+          <label className="dlg-row">
+            <span className="dlg-k">Project</span>
+            <span className="sel">
+              <select id="task-project" className="field" value={f.projectId} onChange={(e) => set('projectId', e.target.value)}>
+                <option value="">No project</option>
+                {sorted(s.projects).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </span>
           </label>
-          <label>
-            Due date
+          <label className="dlg-row">
+            <span className="dlg-k">Due date</span>
             <input id="task-due" type="date" value={f.due} onChange={(e) => set('due', e.target.value)} />
           </label>
-        </div>
-        <div className="two">
-          <label>
-            Status
-            <select id="task-status" className="field" value={f.status} onChange={(e) => set('status', e.target.value as TaskStatus)}>
-              {STATUS_KEYS.map((k) => (
-                <option key={k} value={k}>
-                  {STATUS[k].label}
-                </option>
-              ))}
-            </select>
+          <label className="dlg-row">
+            <span className="dlg-k">Status</span>
+            <span className="sel" data-tone={STATUS[f.status].tone}>
+              <select id="task-status" className="field" value={f.status} onChange={(e) => set('status', e.target.value as TaskStatus)}>
+                {STATUS_KEYS.map((k) => (
+                  <option key={k} value={k}>
+                    {STATUS[k].label}
+                  </option>
+                ))}
+              </select>
+            </span>
           </label>
-          <label>
-            Priority
-            <select id="task-priority" className="field" value={f.priority} onChange={(e) => set('priority', e.target.value as Priority | '')}>
-              <option value="">None</option>
-              {PRIORITY_KEYS.map((k) => (
-                <option key={k} value={k}>
-                  {PRIORITY[k].label}
-                </option>
-              ))}
-            </select>
+          <label className="dlg-row">
+            <span className="dlg-k">Priority</span>
+            <span className="sel" data-tone={f.priority ? PRIORITY[f.priority].tone : 'none'}>
+              <select id="task-priority" className="field" value={f.priority} onChange={(e) => set('priority', e.target.value as Priority | '')}>
+                <option value="">None</option>
+                {PRIORITY_KEYS.map((k) => (
+                  <option key={k} value={k}>
+                    {PRIORITY[k].label}
+                  </option>
+                ))}
+              </select>
+            </span>
           </label>
         </div>
         <label>

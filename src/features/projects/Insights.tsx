@@ -1,5 +1,6 @@
 /** The "Throughput" tab: four headline numbers, tasks finished per week, and how each project's tasks split by status. */
 import type { CSSProperties } from 'react'
+import { Icon, type IconName } from '../../components/Icon'
 import { Empty } from '../../components/Panel'
 import { ProjTag } from '../../components/TaskBits'
 import { STATUS } from '../../lib/constants'
@@ -13,28 +14,46 @@ const PLOT_HEIGHT = 170
 /** Order of the segments in a stacked bar, left to right. */
 const STACK_ORDER: TaskStatus[] = ['done', 'doing', 'todo']
 
+interface KpiProps {
+  icon: IconName
+  value: string | number
+  label: string
+  /** a second, smaller line under the label */
+  note?: string
+  /** the highlighted (filled green) tile */
+  on?: boolean
+  /** shows the number in red */
+  warn?: boolean
+}
+
+function Kpi({ icon, value, label, note, on, warn }: KpiProps) {
+  return (
+    <div className={'kpi' + (on ? ' on' : '') + (warn ? ' warn' : '')}>
+      <span className="kpi-ic">
+        <Icon n={icon} s={16} />
+      </span>
+      <b className="num">{value}</b>
+      <span className="kpi-l">{label}</span>
+      {note ? <small>{note}</small> : null}
+    </div>
+  )
+}
+
 function Kpis({ tasks, thisWeek }: { tasks: readonly Task[]; thisWeek: number }) {
   const open = tasks.filter((t) => t.status !== 'done')
   const late = open.filter((t) => isOverdue(t)).length
   const { timed, onTime, avgDelay } = punctuality(tasks)
   return (
-    <div className="tiles4">
-      <div className="kpi">
-        <b>{thisWeek}</b>
-        <span>Done this week</span>
-      </div>
-      <div className="kpi">
-        <b>{open.length}</b>
-        <span>Open tasks</span>
-      </div>
-      <div className="kpi">
-        <b>{late}</b>
-        <span>Overdue</span>
-      </div>
-      <div className="kpi">
-        <b>{timed ? `${Math.round((onTime / timed) * 100)}%` : '–'}</b>
-        <span>Finished on time{timed ? ` · avg delay ${avgDelay.toFixed(1)}d` : ''}</span>
-      </div>
+    <div className="pv-kpis">
+      <Kpi on icon="check" value={thisWeek} label="Done this week" />
+      <Kpi icon="list" value={open.length} label="Open tasks" />
+      <Kpi icon="clock" value={late} label="Overdue" warn={late > 0} />
+      <Kpi
+        icon="target"
+        value={timed ? `${Math.round((onTime / timed) * 100)}%` : '–'}
+        label="Finished on time"
+        note={timed ? `avg delay ${avgDelay.toFixed(1)}d` : undefined}
+      />
     </div>
   )
 }
@@ -46,11 +65,11 @@ function WeeklyBars({ weeks }: { weeks: WeekCount[] }) {
   const ticks = [max, max / 2, 0]
   const pct = (n: number) => `${(n / max) * 100}%`
   return (
-    <section className="panel">
-      <p className="chart-h">Weekly throughput</p>
+    <section className="panel pv-chart">
+      <h2 className="chart-h">Weekly throughput</h2>
       <p className="chart-s">Tasks completed per week, last 8 weeks</p>
       <div className="bars">
-        <div className="bars-y">
+        <div className="bars-y" aria-hidden="true">
           {ticks.map((t) => (
             <span key={t}>{t}</span>
           ))}
@@ -68,12 +87,11 @@ function WeeklyBars({ weeks }: { weeks: WeekCount[] }) {
             </button>
           ))}
         </div>
-        <div className="bars-x">
+        <div className="bars-x" aria-hidden="true">
           {weeks.map((w, i) => (
             <span key={w.start.getTime()} className={i === last ? 'cur' : undefined}>
-              {MON[w.start.getMonth()]}
-              <br />
-              {w.start.getDate()}
+              <small>{MON[w.start.getMonth()]}</small>
+              <b>{w.start.getDate()}</b>
             </span>
           ))}
         </div>
@@ -109,8 +127,8 @@ function LoadBar({ row, widest }: { row: LoadRow; widest: number }) {
 function LoadPerProject({ rows }: { rows: LoadRow[] }) {
   const widest = Math.max(1, ...rows.map((r) => r.tasks.length))
   return (
-    <section className="panel">
-      <p className="chart-h">Load per project</p>
+    <section className="panel pv-chart">
+      <h2 className="chart-h">Load per project</h2>
       <p className="chart-s">How much is done, moving and waiting</p>
       <div className="keys">
         <span>
@@ -143,12 +161,10 @@ export function Insights() {
   const s = useStore()
   const weeks = weeklyDone(s.tasks)
   return (
-    <div className="col">
+    <div className="pv-ins">
       <Kpis tasks={s.tasks} thisWeek={weeks[weeks.length - 1].n} />
-      <div className="ins">
-        <WeeklyBars weeks={weeks} />
-        <LoadPerProject rows={loadRows(s.projects, s.tasks)} />
-      </div>
+      <WeeklyBars weeks={weeks} />
+      <LoadPerProject rows={loadRows(s.projects, s.tasks)} />
     </div>
   )
 }

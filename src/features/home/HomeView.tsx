@@ -1,60 +1,73 @@
 /**
- * The Home tab: the four space cards on top, then the focus timer and wheel of life in a narrow
- * column beside today's habits, today's training quests, quick to-dos, reminders and the week's tasks.
+ * The Home tab, laid out like the reference's home screen: the greeting header, a search field, a row of
+ * chips choosing what shows below (today's projects and schedule, habits, tasks, reminders or the focus
+ * timer), then that view.
  */
-import { Panel } from '../../components/Panel'
-import { useStore } from '../../lib/store'
-import { useToday } from '../../lib/useToday'
-import { activeQuests, cycleResult, retakeDue } from '../stats/logic/training'
-import { TodayQuests } from '../stats/ui/TodayQuests'
+import { useState } from 'react'
+import { GreetingHeader } from '../../components/Headers'
+import { Icon } from '../../components/Icon'
+import { getTimer } from '../../lib/timer'
+import { HOME_CHIPS, type HomeChip } from './chips'
 import { FocusTimer } from './FocusTimer'
-import { HabitsToday, QuickList, Reminders, WeekTasks, WheelCard } from './HomePanels'
-import { Spaces } from './Spaces'
+import { HabitsToday, QuestsToday, QuickList, Reminders, WeekTasks } from './HomePanels'
+import { HomeSearch } from './HomeSearch'
+import { ExampleNotice, ProjectsRow, ScheduleCard, TimeCard } from './HomeToday'
 
-/** Today's training check-in, shown only while quests are running. */
-function QuestsToday() {
-  const s = useStore()
-  const day = useToday()
-  if (!activeQuests(s.quests).length) return null
-  const retake = retakeDue(s.training, day) && !cycleResult(s.training, s.statRuns)
-  return (
-    <Panel
-      label="Today's-Quests"
-      aside={
-        <a className="btn sm ghost" href="#stats-training">
-          Training
-        </a>
-      }
-    >
-      <TodayQuests variant="compact" />
-      {retake ? (
-        <p className="st-note">
-          30 days done. <a href="#stats-training">Retake Stat Check</a> to see what moved.
-        </p>
-      ) : null}
-    </Panel>
-  )
-}
+/** The chip picked last, so coming back to Home from another tab shows the same view (this visit only). */
+let lastChip: HomeChip | null = null
 
-export function HomeView() {
-  return (
-    <>
-      <Spaces />
-      <div className="home-grid">
-        <div className="col">
-          <FocusTimer />
-          <WheelCard />
-        </div>
-        <div className="col">
+function ChipBody({ chip }: { chip: HomeChip }) {
+  switch (chip) {
+    case 'today':
+      return (
+        <>
+          <ProjectsRow />
+          <ScheduleCard />
+          <TimeCard />
+          <ExampleNotice />
+        </>
+      )
+    case 'habits':
+      return (
+        <>
           <HabitsToday />
           <QuestsToday />
-          <div className="pair">
-            <QuickList />
-            <Reminders />
-          </div>
+        </>
+      )
+    case 'tasks':
+      return (
+        <>
+          <QuickList />
           <WeekTasks />
-        </div>
+        </>
+      )
+    case 'reminders':
+      return <Reminders />
+    case 'focus':
+      return <FocusTimer />
+  }
+}
+
+/** `initial` picks the first view (tests); otherwise the last one picked, or the timer while it runs. */
+export function HomeView({ initial }: { initial?: HomeChip } = {}) {
+  const [chip, setChipState] = useState<HomeChip>(() => initial ?? lastChip ?? (getTimer().running ? 'focus' : 'today'))
+  const setChip = (c: HomeChip): void => {
+    lastChip = c
+    setChipState(c)
+  }
+  return (
+    <div className="home">
+      <GreetingHeader />
+      <HomeSearch onShow={setChip} />
+      <div className="chip-row home-chips" role="group" aria-label="Show on Home">
+        {HOME_CHIPS.map((c) => (
+          <button key={c.id} type="button" className="chip-tab" aria-pressed={chip === c.id} onClick={() => setChip(c.id)}>
+            <Icon n={c.icon} s={17} />
+            {c.label}
+          </button>
+        ))}
       </div>
-    </>
+      <ChipBody chip={chip} />
+    </div>
   )
 }

@@ -1,6 +1,10 @@
 /**
  * The shareable character card: one Stat Check result drawn as a 1080x1350 PNG.
  *
+ * It is drawn in the app's light look: a pale sage page with soft glows, the app's header (round photo,
+ * a small grey line over a bold name), and one white sheet with the level, the class in green beside a
+ * round green badge, the stat web in green and the ten stats with their grade chips.
+ *
  * The first half of this file is geometry and colour: small pure functions, covered by card.test.ts.
  * The second half paints with them on a canvas, so it only runs in a browser.
  */
@@ -13,45 +17,59 @@ import { className, grade, level, weakest, type Grade } from './scoring'
 
 export const CARD_W = 1080
 export const CARD_H = 1350
-/** Only the photo and the ground come closer to an edge than this. */
+/** The header on the page keeps this far from the edges; the white sheet comes a little closer. */
 export const SAFE = 64
+/** Left and right edge of everything drawn on the white sheet. */
+export const INSET = 88
 
-/** The app's tokens (src/styles/base.css), which a canvas cannot read from CSS. */
+/**
+ * The app's tokens (src/styles/base.css), which a canvas cannot read from CSS: the pale sage page and its
+ * glows, the white sheet, text greys, and the sage green accent with its darker shades.
+ */
 export const CARD_COLORS = {
-  ground: '#171917',
-  strip: '#222821',
-  line: '#30352f',
-  line2: '#444b42',
-  fg: '#e6e8e2',
-  fg2: '#b3b8ad',
-  fg3: '#8a9084',
-  moss: '#8dbb6f',
-  mossInk: '#10140e',
-  amber: '#d8a747',
+  ground: '#f6f8f4',
+  glowSage: '#dbeacc',
+  glowLime: '#f0f4d7',
+  glowMint: '#dbf0e2',
+  sheet: '#ffffff',
+  tint: '#f2f7ed',
+  tint2: '#e5efdc',
+  line: '#e5eae1',
+  line2: '#d6dcd1',
+  fg: '#1c2117',
+  fg2: '#646c5d',
+  fg3: '#a3aa9d',
+  moss: '#97ba77',
+  moss600: '#799f56',
+  moss700: '#537138',
+  amber: '#e3a63e',
+  amberInk: '#85570c',
 } as const
 
 /** Where each block of the card sits, top to bottom. Heights and sizes are in card pixels. */
 export const LAYOUT = {
-  /** the photo strip, which fades into the ground at its lower edge */
-  stripH: 340,
-  /** the moss mark and the "STAT CHECK" label beside it */
+  /** the round photo of the header, on the page above the sheet */
   markTop: SAFE,
-  markSize: 48,
+  markSize: 104,
+  /** the white sheet that holds everything else */
+  sheet: { x: 40, top: 204, bottom: CARD_H - 40, r: 56 },
   /** baseline and size of "Lv. N" */
-  levelBase: 272,
-  levelSize: 160,
+  levelBase: 358,
+  levelSize: 136,
   /** baseline and size of the class */
-  classBase: 330,
-  classSize: 44,
-  web: { cx: CARD_W / 2, cy: 652, r: 192 },
-  /** vertical middle of the "to train" legend */
-  legendMid: 952,
+  classBase: 416,
+  classSize: 42,
+  /** the round green badge beside the level */
+  badge: { cx: CARD_W - INSET - 52, cy: 338, r: 52 },
+  /** the line under the level and class */
+  ruleY: 452,
+  web: { cx: CARD_W / 2, cy: 728, r: 168 },
+  /** vertical middle of the "Stats ... to train" line over the rows */
+  legendMid: 1006,
   /** the two columns of stat rows */
-  rowsTop: 978,
-  rowH: 52,
+  rowsTop: 1030,
+  rowH: 46,
   colGap: 48,
-  /** vertical middle of the footer text, under the rule that closes the rows */
-  footMid: 1265,
 } as const
 
 /** The smallest share of the radius a stat is drawn at, so a very low stat still shows on the web. */
@@ -120,13 +138,13 @@ export interface ChipColors {
   fg: string
 }
 
-/** Grade chip colours. S and A stand out in green; B, C and D step back into the greys. */
+/** Grade chip colours, as in the app: S filled green, A pale green, B, C and D stepping back into the greys. */
 const GRADE_COLORS: Record<Grade, ChipColors> = {
-  S: { bg: '#8dbb6f', fg: '#10140e' },
-  A: { bg: '#264a2f', fg: '#9fd9a8' },
-  B: { bg: '#373b36', fg: '#cbcfc6' },
-  C: { bg: '#2c312b', fg: '#b3b8ad' },
-  D: { bg: '#242824', fg: '#8a9084' },
+  S: { bg: '#537138', fg: '#ffffff' },
+  A: { bg: '#e5efdc', fg: '#537138' },
+  B: { bg: '#eef0ea', fg: '#59604f' },
+  C: { bg: '#ecefe8', fg: '#646c5d' },
+  D: { bg: '#f3f6f1', fg: '#646c5d' },
 }
 
 export const gradeColors = (g: Grade): ChipColors => GRADE_COLORS[g]
@@ -138,10 +156,10 @@ export function statColumns<T>(items: readonly T[]): [T[], T[]] {
 }
 
 /** Width of one column of stat rows. */
-export const columnWidth = (): number => (CARD_W - 2 * SAFE - LAYOUT.colGap) / 2
+export const columnWidth = (): number => (CARD_W - 2 * INSET - LAYOUT.colGap) / 2
 
 /** Top-left corner of the stat row at `row` in `col` (0 or 1). */
-export const rowOrigin = (col: number, row: number): Point => [SAFE + col * (columnWidth() + LAYOUT.colGap), LAYOUT.rowsTop + row * LAYOUT.rowH]
+export const rowOrigin = (col: number, row: number): Point => [INSET + col * (columnWidth() + LAYOUT.colGap), LAYOUT.rowsTop + row * LAYOUT.rowH]
 
 export interface SourceRect {
   sx: number
@@ -165,10 +183,6 @@ export function coverRect(imgW: number, imgH: number, boxW: number, boxH: number
 export const fitSize = (width: number, size: number, maxWidth: number): number =>
   width <= maxWidth || width <= 0 ? size : Math.floor((size * maxWidth) / width)
 
-/** Width of letter-spaced text, given the width of each glyph. */
-export const spacedWidth = (glyphs: readonly number[], spacing: number): number =>
-  glyphs.reduce((sum, w) => sum + w, 0) + spacing * Math.max(0, glyphs.length - 1)
-
 /** "Nov 29, 2026" */
 export function cardDate(ms: number): string {
   const d = new Date(ms)
@@ -177,12 +191,11 @@ export function cardDate(ms: number): string {
 
 /* ---------- drawing (browser only) ---------- */
 
-const PHOTO = 'img/stats.jpg'
-const DISPLAY = '"Bricolage Grotesque", "Inter", system-ui, sans-serif'
-const BODY = '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-const MONO = '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace'
+/** The app's header photo (components/Headers.tsx). */
+const PHOTO = 'img/avatar.jpg'
+const DISPLAY = '"Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 /** The weights the card draws with. They are the ones the page already loads. */
-const FONTS = ['800 160px "Bricolage Grotesque"', '600 44px "Bricolage Grotesque"', '500 30px "Inter"', '500 26px "JetBrains Mono"']
+const FONTS = ['800 136px "Plus Jakarta Sans"', '700 42px "Plus Jakarta Sans"', '600 26px "Plus Jakarta Sans"']
 /** The app's "stats" icon (components/Icon), drawn on a 24x24 grid. */
 const MARK_ICON = 'M12 3 20 7.5v9L12 21l-8-4.5v-9Z'
 const MARK_ICON_FILL = 'm12 8 3.5 2.2-.6 4.3-5.4.9-1.4-4.6Z'
@@ -239,16 +252,6 @@ function dot(ctx: Ctx, x: number, y: number, r: number): void {
   ctx.closePath()
 }
 
-/** Letter-spaced text, placed glyph by glyph because canvas letter-spacing is not available everywhere. */
-function spacedText(ctx: Ctx, text: string, x: number, y: number, spacing: number): void {
-  ctx.textAlign = 'left'
-  let at = x
-  for (const glyph of text) {
-    ctx.fillText(glyph, at, y)
-    at += ctx.measureText(glyph).width + spacing
-  }
-}
-
 /** Sets the font to `weight size family`, shrinking the size until `text` fits in `maxWidth`. */
 function fitFont(ctx: Ctx, text: string, weight: number, size: number, family: string, maxWidth: number): void {
   ctx.font = `${weight} ${size}px ${family}`
@@ -256,65 +259,138 @@ function fitFont(ctx: Ctx, text: string, weight: number, size: number, family: s
   if (fitted !== size) ctx.font = `${weight} ${fitted}px ${family}`
 }
 
-function drawStrip(ctx: Ctx, photo: HTMLImageElement | null): void {
-  const C = CARD_COLORS
-  const h = LAYOUT.stripH
-  if (photo) {
-    const src = coverRect(photo.naturalWidth, photo.naturalHeight, CARD_W, h, 0.42)
-    ctx.drawImage(photo, src.sx, src.sy, src.sw, src.sh, 0, 0, CARD_W, h)
-  } else {
-    ctx.fillStyle = C.strip
-    ctx.fillRect(0, 0, CARD_W, h)
-  }
-  // Darker at the very top for the label, then fading out into the ground.
-  const fade = ctx.createLinearGradient(0, 0, 0, h)
-  fade.addColorStop(0, 'rgba(23, 25, 23, 0.55)')
-  fade.addColorStop(0.3, 'rgba(23, 25, 23, 0.38)')
-  fade.addColorStop(0.72, 'rgba(23, 25, 23, 0.86)')
-  fade.addColorStop(1, 'rgba(23, 25, 23, 1)')
-  ctx.fillStyle = fade
-  ctx.fillRect(0, 0, CARD_W, h + 1)
+/** Fills the shape most recently traced with a soft shadow under it, like the app's cards. */
+function fillWithShadow(ctx: Ctx, fill: string, shadow: string, blur: number, offsetY: number): void {
+  ctx.save()
+  ctx.shadowColor = shadow
+  ctx.shadowBlur = blur
+  ctx.shadowOffsetY = offsetY
+  ctx.fillStyle = fill
+  ctx.fill()
+  ctx.restore()
 }
 
-function drawHeader(ctx: Ctx, run: StatRun): void {
-  const C = CARD_COLORS
-  const L = LAYOUT
-  const width = CARD_W - 2 * SAFE
-
-  // the moss mark, as in the app's header
-  roundedRect(ctx, SAFE, L.markTop, L.markSize, L.markSize, 11)
-  ctx.fillStyle = C.moss
-  ctx.fill()
+/** The app's stats icon, `size` pixels across, centred on (cx, cy). */
+function markIcon(ctx: Ctx, cx: number, cy: number, size: number, color: string): void {
   ctx.save()
-  const iconScale = 1.3
-  const inset = (L.markSize - 24 * iconScale) / 2
-  ctx.translate(SAFE + inset, L.markTop + inset)
-  ctx.scale(iconScale, iconScale)
+  const scale = size / 24
+  ctx.translate(cx - size / 2, cy - size / 2)
+  ctx.scale(scale, scale)
   ctx.lineWidth = 1.8
   ctx.lineJoin = 'round'
-  ctx.strokeStyle = C.mossInk
-  ctx.fillStyle = 'rgba(16, 20, 14, 0.25)'
+  ctx.strokeStyle = color
+  ctx.fillStyle = color
+  ctx.globalAlpha = 0.25
   ctx.fill(new Path2D(MARK_ICON_FILL))
+  ctx.globalAlpha = 1
   ctx.stroke(new Path2D(MARK_ICON))
   ctx.stroke(new Path2D(MARK_ICON_FILL))
   ctx.restore()
+}
 
-  ctx.font = `500 26px ${MONO}`
+/** A soft round glow of `color`, fading out at `radius`. */
+function glow(ctx: Ctx, x: number, y: number, radius: number, color: string): void {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, radius)
+  g.addColorStop(0, color)
+  // the same colour, fully transparent (so the fade does not pass through grey)
+  g.addColorStop(1, `${color}00`)
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, CARD_W, CARD_H)
+}
+
+/** The pale sage page with the app's three glows: sage at the top right, lime in the middle, mint at the bottom left. */
+function drawPage(ctx: Ctx): void {
+  const C = CARD_COLORS
+  ctx.fillStyle = C.ground
+  ctx.fillRect(0, 0, CARD_W, CARD_H)
+  glow(ctx, CARD_W * 0.92, 0, CARD_W * 0.78, C.glowSage)
+  glow(ctx, CARD_W * 0.06, CARD_H * 0.46, CARD_W * 0.6, C.glowLime)
+  glow(ctx, CARD_W * 0.2, CARD_H, CARD_W * 0.78, C.glowMint)
+}
+
+/** As the app's header: the round photo, then "Stat Check · date" over "Canopy OS". */
+function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): void {
+  const C = CARD_COLORS
+  const L = LAYOUT
+  const d = L.markSize
+  const cx = SAFE + d / 2
+  const cy = L.markTop + d / 2
+
+  // the photo in a white ring
+  dot(ctx, cx, cy, d / 2 + 6)
+  fillWithShadow(ctx, C.sheet, 'rgba(55, 76, 36, 0.22)', 30, 10)
+  ctx.save()
+  dot(ctx, cx, cy, d / 2)
+  ctx.clip()
+  if (photo) {
+    const src = coverRect(photo.naturalWidth, photo.naturalHeight, d, d)
+    ctx.drawImage(photo, src.sx, src.sy, src.sw, src.sh, SAFE, L.markTop, d, d)
+  } else {
+    ctx.fillStyle = C.tint2
+    ctx.fillRect(SAFE, L.markTop, d, d)
+    markIcon(ctx, cx, cy, 52, C.moss700)
+  }
+  ctx.restore()
+
+  const textX = SAFE + d + 28
+  const textW = CARD_W - SAFE - textX
+  ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
+  const line = `Stat Check · ${cardDate(run.date)}`
+  fitFont(ctx, line, 600, 26, DISPLAY, textW)
+  ctx.fillStyle = C.fg2
+  ctx.fillText(line, textX, cy - 22)
+  fitFont(ctx, 'Canopy OS', 800, 44, DISPLAY, textW)
   ctx.fillStyle = C.fg
-  spacedText(ctx, 'STAT CHECK', SAFE + L.markSize + 18, L.markTop + L.markSize / 2 + 1, 26 * 0.3)
+  ctx.fillText('Canopy OS', textX, cy + 20)
+}
+
+/** The white sheet with its soft shadow. */
+function drawSheet(ctx: Ctx): void {
+  const S = LAYOUT.sheet
+  // two shadows, as the app's --shadow: a wide soft one and a tight one at the edge
+  roundedRect(ctx, S.x, S.top, CARD_W - 2 * S.x, S.bottom - S.top, S.r)
+  fillWithShadow(ctx, CARD_COLORS.sheet, 'rgba(55, 76, 36, 0.2)', 90, 30)
+  roundedRect(ctx, S.x, S.top, CARD_W - 2 * S.x, S.bottom - S.top, S.r)
+  fillWithShadow(ctx, CARD_COLORS.sheet, 'rgba(55, 76, 36, 0.06)', 6, 2)
+}
+
+/** "Lv. N" in bold, the class in green, the round green badge, and the line under them. */
+function drawLevel(ctx: Ctx, run: StatRun): void {
+  const C = CARD_COLORS
+  const L = LAYOUT
+  const width = L.badge.cx - L.badge.r - 32 - INSET
 
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
   const lv = `Lv. ${level(run.values)}`
   fitFont(ctx, lv, 800, L.levelSize, DISPLAY, width)
   ctx.fillStyle = C.fg
-  ctx.fillText(lv, SAFE - 4, L.levelBase)
+  ctx.fillText(lv, INSET - 4, L.levelBase)
 
   const cls = className(run.values)
-  fitFont(ctx, cls, 600, L.classSize, DISPLAY, width)
-  ctx.fillStyle = C.moss
-  ctx.fillText(cls, SAFE, L.classBase)
+  fitFont(ctx, cls, 700, L.classSize, DISPLAY, width)
+  ctx.fillStyle = C.moss600
+  ctx.fillText(cls, INSET, L.classBase)
+
+  // the round green badge, glowing like the app's filled buttons
+  const { cx, cy, r } = L.badge
+  const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r)
+  grad.addColorStop(0, '#a9c88c')
+  grad.addColorStop(0.45, C.moss)
+  grad.addColorStop(1, '#7fa55c')
+  dot(ctx, cx, cy, r)
+  ctx.save()
+  ctx.shadowColor = 'rgba(121, 159, 86, 0.6)'
+  ctx.shadowBlur = 36
+  ctx.shadowOffsetY = 16
+  ctx.fillStyle = grad
+  ctx.fill()
+  ctx.restore()
+  markIcon(ctx, cx, cy, 52, C.sheet)
+
+  ctx.fillStyle = C.line
+  ctx.fillRect(INSET, L.ruleY, CARD_W - 2 * INSET, 2)
 }
 
 function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
@@ -322,6 +398,10 @@ function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
   const { cx, cy, r } = LAYOUT.web
   const n = STATS.length
 
+  // a pale green ground inside the outer ring, then the guide rings and spokes
+  polygon(ctx, ringPoints(n, cx, cy, r))
+  ctx.fillStyle = C.tint
+  ctx.fill()
   ctx.lineJoin = 'round'
   ctx.lineWidth = 2
   for (const share of [0.2, 0.4, 0.6, 0.8, 1]) {
@@ -339,17 +419,17 @@ function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
 
   const points = webPoints(STATS.map((s) => run.values[s.key]), cx, cy, r)
   polygon(ctx, points)
-  ctx.fillStyle = 'rgba(141, 187, 111, 0.3)'
+  ctx.fillStyle = 'rgba(151, 186, 119, 0.34)'
   ctx.fill()
-  ctx.strokeStyle = C.moss
+  ctx.strokeStyle = C.moss600
   ctx.lineWidth = 5
   ctx.stroke()
 
   points.forEach(([x, y], i) => {
     dot(ctx, x, y, 10)
-    ctx.fillStyle = weak.has(STATS[i].key) ? C.amber : C.moss
+    ctx.fillStyle = weak.has(STATS[i].key) ? C.amber : C.moss600
     ctx.fill()
-    ctx.strokeStyle = C.ground
+    ctx.strokeStyle = C.sheet
     ctx.lineWidth = 4
     ctx.stroke()
   })
@@ -358,11 +438,11 @@ function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
   STATS.forEach((s, i) => {
     const spot = labelSpot(i, n, cx, cy, r)
     ctx.textAlign = spot.align
-    ctx.font = `500 26px ${BODY}`
+    ctx.font = `600 25px ${DISPLAY}`
     ctx.fillStyle = C.fg2
     ctx.fillText(s.short, spot.x, spot.y - LABEL_LINE)
-    ctx.font = `500 26px ${MONO}`
-    ctx.fillStyle = weak.has(s.key) ? C.amber : C.fg
+    ctx.font = `800 27px ${DISPLAY}`
+    ctx.fillStyle = weak.has(s.key) ? C.amberInk : C.fg
     ctx.fillText(String(run.values[s.key]), spot.x, spot.y + LABEL_LINE)
   })
 }
@@ -371,17 +451,21 @@ function drawRows(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
   const C = CARD_COLORS
   const L = LAYOUT
   const colW = columnWidth()
-  const chipW = 50
-  const chipH = 36
+  const chipW = 54
+  const chipH = 34
 
-  // what the amber dots mean
+  // "Stats" on the left, what the amber dots mean on the right
   ctx.textBaseline = 'middle'
+  ctx.textAlign = 'left'
+  ctx.font = `700 30px ${DISPLAY}`
+  ctx.fillStyle = C.fg
+  ctx.fillText('Stats', INSET, L.legendMid)
   ctx.textAlign = 'right'
-  ctx.font = `500 22px ${BODY}`
-  ctx.fillStyle = C.fg3
+  ctx.font = `600 23px ${DISPLAY}`
+  ctx.fillStyle = C.fg2
   const legend = 'to train'
-  ctx.fillText(legend, CARD_W - SAFE, L.legendMid + 1)
-  dot(ctx, CARD_W - SAFE - ctx.measureText(legend).width - 16, L.legendMid, 7)
+  ctx.fillText(legend, CARD_W - INSET, L.legendMid + 1)
+  dot(ctx, CARD_W - INSET - ctx.measureText(legend).width - 16, L.legendMid, 7)
   ctx.fillStyle = C.amber
   ctx.fill()
 
@@ -390,59 +474,45 @@ function drawRows(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
       const [x, top] = rowOrigin(col, row)
       const mid = top + L.rowH / 2 + 1
       const value = run.values[s.key]
+      const low = weak.has(s.key)
 
       ctx.fillStyle = C.line
       ctx.fillRect(x, top, colW, 2)
 
       dot(ctx, x + 8, mid, 7)
-      ctx.fillStyle = weak.has(s.key) ? C.amber : C.moss
+      ctx.fillStyle = low ? C.amber : C.moss
       ctx.fill()
 
       const g = grade(value)
       const chip = gradeColors(g)
-      roundedRect(ctx, x + colW - chipW, mid - chipH / 2, chipW, chipH, 9)
+      roundedRect(ctx, x + colW - chipW, mid - chipH / 2, chipW, chipH, chipH / 2)
       ctx.fillStyle = chip.bg
       ctx.fill()
       ctx.textAlign = 'center'
-      ctx.font = `500 24px ${MONO}`
+      ctx.font = `700 21px ${DISPLAY}`
       ctx.fillStyle = chip.fg
       ctx.fillText(g, x + colW - chipW / 2, mid + 1)
 
       ctx.textAlign = 'right'
-      ctx.font = `500 30px ${MONO}`
-      ctx.fillStyle = C.fg
-      const valueRight = x + colW - chipW - 18
+      ctx.font = `800 28px ${DISPLAY}`
+      ctx.fillStyle = low ? C.amberInk : C.fg
+      const valueRight = x + colW - chipW - 16
       ctx.fillText(String(value), valueRight, mid + 1)
 
       ctx.textAlign = 'left'
-      fitFont(ctx, s.name, 500, 30, BODY, valueRight - 70 - (x + 30))
+      fitFont(ctx, s.name, 600, 28, DISPLAY, valueRight - 60 - (x + 28))
       ctx.fillStyle = C.fg
-      ctx.fillText(s.name, x + 30, mid + 1)
+      ctx.fillText(s.name, x + 28, mid + 1)
     })
   })
-
-  // the rule that closes both columns, and the footer under it
-  const bottom = L.rowsTop + L.rowH * Math.ceil(STATS.length / 2)
-  ctx.fillStyle = C.line
-  ctx.fillRect(SAFE, bottom, CARD_W - 2 * SAFE, 2)
-
-  ctx.textBaseline = 'middle'
-  ctx.textAlign = 'left'
-  ctx.font = `600 28px ${DISPLAY}`
-  ctx.fillStyle = C.fg2
-  ctx.fillText('Canopy OS', SAFE, L.footMid)
-  ctx.textAlign = 'right'
-  ctx.font = `500 22px ${MONO}`
-  ctx.fillStyle = C.fg3
-  ctx.fillText(cardDate(run.date), CARD_W - SAFE, L.footMid + 1)
 }
 
 function drawCard(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): void {
   const weak: ReadonlySet<StatKey> = new Set(weakest(run.values).map((s) => s.key))
-  ctx.fillStyle = CARD_COLORS.ground
-  ctx.fillRect(0, 0, CARD_W, CARD_H)
-  drawStrip(ctx, photo)
-  drawHeader(ctx, run)
+  drawPage(ctx)
+  drawHeader(ctx, run, photo)
+  drawSheet(ctx)
+  drawLevel(ctx, run)
   drawWeb(ctx, run, weak)
   drawRows(ctx, run, weak)
 }

@@ -9,6 +9,7 @@
 @import '../features/habits/habits.css';
 @import '../features/projects/projects.css';
 @import '../features/goals/goals.css';
+@import '../features/modals/modals.css';
 @import '../features/stats/stats.css';
 @import '../features/stats/quiz.css';
 @import '../features/stats/results.css';

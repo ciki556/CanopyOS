@@ -31,7 +31,7 @@
   /* text */
   --fg: #1c2117;
   --fg-2: #646c5d;
-  --fg-3: #a3aa9d;
+  --fg-3: #858d7f;
 
   /* names kept from the first design, now pointing at the new palette */
   --moss: var(--accent);

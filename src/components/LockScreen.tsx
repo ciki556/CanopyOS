@@ -102,17 +102,26 @@ function Unlock() {
   )
 }
 
+/** "Good evening": the same greeting as Home's header. */
+function greeting(): string {
+  const hour = new Date().getHours()
+  return hour < 5 ? 'Late night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+}
+
 export function LockScreen() {
   return (
     <main className="lock">
-      <div className="lock-card">
+      <div className="lock-in">
         <div className="lock-brand">
-          <span className="lock-mark">
-            <Icon n="leaf" s={26} />
+          <span className="avatar lock-avatar">
+            <img src="img/avatar.jpg" alt="" />
           </span>
-          <span>Canopy OS</span>
+          <small>{greeting()}</small>
+          <b>Canopy OS</b>
         </div>
-        <Unlock />
+        <div className="lock-card">
+          <Unlock />
+        </div>
       </div>
     </main>
   )

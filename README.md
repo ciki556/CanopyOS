@@ -11,8 +11,8 @@ choose. There is no account and no server.
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Today's habits, focus (Pomodoro) timer, quick to-dos, reminders, this week's tasks, wheel of life, today's training quests |
-| **Habits** | Weekly tick grid with streaks, a morning routine that resets daily, a month heat map, 30-day consistency |
+| **Home** | Search, your projects at a glance, a day-by-day schedule (tasks, reminders, habits), the time left in the day, week, month and year, quick to-dos, reminders, a focus (Pomodoro) timer, today's training quests |
+| **Habits** | Day pills for the week, one card per habit with its streak, a morning routine that resets daily, a month calendar, 30-day consistency |
 | **Projects** | Tasks grouped by project (status, due date, priority, tags, blocked by), a drag-and-drop board, a flat list, weekly throughput |
 | **Goals** | Goals per quarter and the wheel-of-life scores |
 | **Stats** | Stat Check: 32 questions, ten stats graded D to S, a class, best-fit money paths, quests for the three weakest stats, history, a shareable character card, and training mode |
@@ -134,7 +134,7 @@ src/
       logic/           scoring, quiz session, training (chains, counters, 30-day cycle), reminders, card
       ui/              the screens
   styles/              design tokens and shared styles
-public/img/            photos
+public/img/            the round photo
 e2e/                   browser tests
 ```
 
@@ -145,11 +145,5 @@ app that is the browser's `localStorage`, encrypted (see `src/lib/lock/`). The s
 
 ## Photo credits
 
-Photos are from Wikimedia Commons, cropped:
-*Morning fog over Danum Valley* by Christopher Michel (CC BY 2.0);
-*Antarctic beech trees, Lamington National Park* by Alan Wigginton (CC BY-SA 4.0);
-*Waterfall in Kells Bay* by Hauke Musicaloris (CC BY 2.0);
-*Monteverde bosque* by Haakon S. Krohn (CC BY-SA 3.0);
-*Early dawn on Cheow Lan Lake* by Vyacheslav Argenberg (CC BY 4.0);
-*Cyathea walkeriae* by Javith Dulnita (CC0);
-*Shiratani Unsui Gorge* by Σ64 (CC BY 3.0).
+The round photo (`public/img/avatar.jpg`) is cropped from *Morning fog over Danum Valley* by
+Christopher Michel (CC BY 2.0), Wikimedia Commons.

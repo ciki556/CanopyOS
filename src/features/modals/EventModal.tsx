@@ -18,8 +18,8 @@ export function EventModal() {
 
   return (
     <Modal title="New reminder" onClose={closeModal}>
-      <form className="form" onSubmit={save}>
-        <label>
+      <form className="form dlg" onSubmit={save}>
+        <label className="dlg-main">
           What
           <input
             id="event-title"
@@ -31,10 +31,12 @@ export function EventModal() {
             placeholder="Dentist at 15:00"
           />
         </label>
-        <label>
-          When
-          <input id="event-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-        </label>
+        <div className="dlg-group">
+          <label className="dlg-row">
+            <span className="dlg-k">When</span>
+            <input id="event-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+          </label>
+        </div>
         <ModalFooter cta="Add reminder" onCancel={closeModal} />
       </form>
     </Modal>

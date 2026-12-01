@@ -82,7 +82,7 @@ export function ReminderWatcher() {
     <div className="notice rem-notice" role="status">
       <span>{noticeText(pending)}</span>
       <span className="rem-notice-acts">
-        <a className="btn" href="#stats-training">
+        <a className="btn pri" href="#stats-training">
           Check in
         </a>
         <button type="button" className="btn ghost" onClick={dismiss}>

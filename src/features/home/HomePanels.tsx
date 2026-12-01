@@ -1,17 +1,17 @@
-/** The list panels on Home: today's habits, quick to-dos, reminders, the week's tasks and the wheel of life. */
+/** The lists behind Home's chips: today's habits and quests, quick to-dos, the week's tasks and reminders. */
 import { useState } from 'react'
 import { AddForm } from '../../components/AddForm'
 import { Icon } from '../../components/Icon'
-import { Empty, Panel } from '../../components/Panel'
-import { Radar } from '../../components/Radar'
+import { Empty } from '../../components/Panel'
 import { StreakBadge } from '../../components/TaskBits'
-import { TaskTable } from '../../components/TaskTable'
-import { AREAS } from '../../lib/constants'
-import { addDays, daysBetween, fmtDay, startOfWeek, ymd } from '../../lib/dates'
-import { useToday } from '../../lib/useToday'
+import { TaskCard } from '../../components/TaskCard'
+import { addDays, fmtDay, startOfWeek, ymd } from '../../lib/dates'
 import { doneOn, newTask, setStatus, sortDue, sorted } from '../../lib/selectors'
 import { add, openModal, patch, remove, useStore } from '../../lib/store'
-import type { AreaKey } from '../../lib/types'
+import { useToday } from '../../lib/useToday'
+import { activeQuests, cycleResult, retakeDue } from '../stats/logic/training'
+import { TodayQuests } from '../stats/ui/TodayQuests'
+import { whenText } from './search'
 
 /** Every habit with a checkbox for today and its current streak. */
 export function HabitsToday() {
@@ -19,40 +19,79 @@ export function HabitsToday() {
   const day = useToday()
   const habits = sorted(s.habits)
   const done = habits.filter((h) => doneOn(h, day)).length
+  const pct = habits.length ? Math.round((done / habits.length) * 100) : 0
   return (
-    <Panel
-      label="Today's-Habits"
-      aside={
-        habits.length ? (
-          <span className="num">
-            {done}/{habits.length}
-          </span>
-        ) : null
-      }
-    >
-      {habits.length ? (
-        <ul className="rowlist">
-          {habits.map((h) => (
-            <li key={h.id} className={doneOn(h, day) ? 'done' : ''}>
-              <label className="hit">
-                <input
-                  type="checkbox"
-                  className="ck"
-                  checked={doneOn(h, day)}
-                  onChange={(e) => patch('habits', h.id, { log: { [day]: e.target.checked ? 1 : 0 } })}
-                  aria-label={h.name}
-                />
-              </label>
-              <span className={`dotc c-${h.color || 'moss'}`} />
-              <span className="grow">{h.name}</span>
-              <StreakBadge h={h} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Empty>No habits yet. Add the first one with “New habit” and tick it off here every day.</Empty>
-      )}
-    </Panel>
+    <section className="home-sec" aria-labelledby="home-habits-h">
+      <div className="sec-head">
+        <h2 id="home-habits-h">Today's habits</h2>
+        <a href="#habits">View all</a>
+      </div>
+      <div className="panel">
+        {habits.length ? (
+          <>
+            <div className="hp-sum">
+              <span>
+                <b className="num">{done}</b> of <span className="num">{habits.length}</span> done today
+              </span>
+              <span className="num">{pct}%</span>
+            </div>
+            <div className="bar hp-bar" role="img" aria-label={`${done} of ${habits.length} habits done today`}>
+              <i style={{ width: `${pct}%` }} />
+            </div>
+            <ul className="rowlist home-list">
+              {habits.map((h) => (
+                <li key={h.id} className={doneOn(h, day) ? 'done' : ''}>
+                  <label className="hit">
+                    <input
+                      type="checkbox"
+                      className="ck lg"
+                      checked={doneOn(h, day)}
+                      onChange={(e) => patch('habits', h.id, { log: { [day]: e.target.checked ? 1 : 0 } })}
+                      aria-label={h.name}
+                    />
+                  </label>
+                  <span className={`dotc c-${h.color || 'moss'}`} />
+                  <span className="grow">{h.name}</span>
+                  <StreakBadge h={h} />
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <div className="home-empty">
+            <Empty>No habits yet. Add the first one and tick it off here every day.</Empty>
+            <button type="button" className="btn sm" onClick={() => openModal({ type: 'habit' })}>
+              <Icon n="plus" s={14} />
+              New habit
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Today's training check-in, shown only while quests are running. */
+export function QuestsToday() {
+  const s = useStore()
+  const day = useToday()
+  if (!activeQuests(s.quests).length) return null
+  const retake = retakeDue(s.training, day) && !cycleResult(s.training, s.statRuns)
+  return (
+    <section className="home-sec" aria-labelledby="home-quests-h">
+      <div className="sec-head">
+        <h2 id="home-quests-h">Today's quests</h2>
+        <a href="#stats-training">Training</a>
+      </div>
+      <div className="panel home-quests">
+        <TodayQuests variant="compact" />
+        {retake ? (
+          <p className="st-note">
+            30 days done. <a href="#stats-training">Retake Stat Check</a> to see what moved.
+          </p>
+        ) : null}
+      </div>
+    </section>
   )
 }
 
@@ -61,32 +100,39 @@ export function QuickList() {
   const s = useStore()
   const day = useToday()
   const items = sorted(s.tasks).filter((t) => !t.projectId && (t.status !== 'done' || (t.doneAt != null && ymd(new Date(t.doneAt)) === day)))
+  const open = items.filter((t) => t.status !== 'done').length
   return (
-    <Panel label="Mini-To-Do's">
-      {items.length ? (
-        <ul className="rowlist">
-          {items.map((t) => (
-            <li key={t.id} className={t.status === 'done' ? 'done' : ''}>
-              <label className="hit">
-                <input
-                  type="checkbox"
-                  className="ck"
-                  checked={t.status === 'done'}
-                  onChange={(e) => setStatus(t, e.target.checked ? 'done' : 'todo')}
-                  aria-label={`Done: ${t.title}`}
-                />
-              </label>
-              <button className="linkish grow" style={{ fontWeight: 400 }} onClick={() => openModal({ type: 'task', id: t.id })}>
-                {t.title}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Empty>Small things that don't belong to a project land here.</Empty>
-      )}
-      <AddForm id="quick-add" placeholder="Add a quick to-do" onAdd={(title) => add('tasks', newTask({ title }))} />
-    </Panel>
+    <section className="home-sec" aria-labelledby="home-quick-h">
+      <div className="sec-head">
+        <h2 id="home-quick-h">Quick to-dos</h2>
+        {items.length ? <span className="sec-aside num">{open} open</span> : null}
+      </div>
+      <div className="panel">
+        {items.length ? (
+          <ul className="rowlist home-list">
+            {items.map((t) => (
+              <li key={t.id} className={t.status === 'done' ? 'done' : ''}>
+                <label className="hit">
+                  <input
+                    type="checkbox"
+                    className="ck lg"
+                    checked={t.status === 'done'}
+                    onChange={(e) => setStatus(t, e.target.checked ? 'done' : 'todo')}
+                    aria-label={`Done: ${t.title}`}
+                  />
+                </label>
+                <button type="button" className="linkish grow hl-title" onClick={() => openModal({ type: 'task', id: t.id })}>
+                  {t.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>Small things that don't belong to a project land here.</Empty>
+        )}
+        <AddForm id="quick-add" placeholder="Add a quick to-do" onAdd={(title) => add('tasks', newTask({ title }))} />
+      </div>
+    </section>
   )
 }
 
@@ -95,43 +141,52 @@ export function Reminders() {
   const s = useStore()
   const day = useToday()
   const events = s.events.filter((e) => e.date >= day).sort((a, b) => a.date.localeCompare(b.date))
-  const when = (date: string) => {
-    const n = daysBetween(day, date)
-    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 7 ? `In ${n} days` : fmtDay(date)
-  }
   return (
-    <Panel label="Reminders / Events">
-      {events.length ? (
-        <ul className="rowlist">
-          {events.map((e) => (
-            <li key={e.id}>
-              <span className="dotc c-amber" style={{ borderRadius: '50%', width: 6, height: 6 }} />
-              <span className="grow">{e.title}</span>
-              <span className="num muted" style={{ fontSize: 12, whiteSpace: 'nowrap' }} title={fmtDay(e.date)}>
-                {when(e.date)}
-              </span>
-              <button className="iconbtn" aria-label={`Remove ${e.title}`} onClick={() => remove('events', e.id)}>
-                <Icon n="x" s={13} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Empty>Birthdays, appointments and deadlines show up here until the day passes.</Empty>
-      )}
-      <AddForm
-        id="event-add"
-        placeholder="Add a reminder"
-        withDate
-        onAdd={(title, date) => {
-          if (date) add('events', { title, date, createdAt: Date.now() })
-        }}
-      />
-    </Panel>
+    <section className="home-sec" aria-labelledby="home-rem-h">
+      <div className="sec-head">
+        <h2 id="home-rem-h">Reminders</h2>
+        {events.length ? <span className="sec-aside num">{events.length} coming up</span> : null}
+      </div>
+      <div className="panel rem-card">
+        {events.length ? (
+          <ul className="rowlist home-list home-rem">
+            {events.map((e) => {
+              const when = whenText(day, e.date)
+              return (
+                <li key={e.id}>
+                  <span className={`rem-ic${e.date === day ? ' now' : ''}`} aria-hidden="true">
+                    <Icon n="bell" s={16} />
+                  </span>
+                  <span className="grow">
+                    <span className="rem-title">{e.title}</span>
+                    <span className="rem-when num" title={fmtDay(e.date)}>
+                      {when}
+                    </span>
+                  </span>
+                  <button type="button" className="iconbtn rem-x" aria-label={`Remove ${e.title}`} title="Remove" onClick={() => remove('events', e.id)}>
+                    <Icon n="x" s={15} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <Empty>Birthdays, appointments and deadlines show up here until the day passes.</Empty>
+        )}
+        <AddForm
+          id="event-add"
+          placeholder="Add a reminder"
+          withDate
+          onAdd={(title, date) => {
+            if (date) add('events', { title, date, createdAt: Date.now() })
+          }}
+        />
+      </div>
+    </section>
   )
 }
 
-/** Open tasks as a slim table: what is due by Sunday, or everything still open. */
+/** Open tasks as cards: what is due by Sunday, or everything still open. */
 export function WeekTasks() {
   const s = useStore()
   const [mode, setMode] = useState<'week' | 'open'>('week')
@@ -139,53 +194,33 @@ export function WeekTasks() {
   const open = s.tasks.filter((t) => t.status !== 'done')
   const list = (mode === 'week' ? open.filter((t) => t.due && t.due <= weekEnd) : open).sort(sortDue)
   return (
-    <Panel
-      label="Task-Manager"
-      aside={
-        <span className="seg">
-          <button aria-pressed={mode === 'week'} onClick={() => setMode('week')}>
+    <section className="home-sec" aria-labelledby="home-tasks-h">
+      <div className="sec-head">
+        <h2 id="home-tasks-h">Tasks</h2>
+        <span className="seg home-seg">
+          <button type="button" aria-pressed={mode === 'week'} onClick={() => setMode('week')}>
             This week
           </button>
-          <button aria-pressed={mode === 'open'} onClick={() => setMode('open')}>
+          <button type="button" aria-pressed={mode === 'open'} onClick={() => setMode('open')}>
             All open
           </button>
         </span>
-      }
-    >
+      </div>
       {list.length ? (
-        <TaskTable tasks={list} project slim />
+        <div className="task-list">
+          {list.map((t) => (
+            <TaskCard key={t.id} t={t} />
+          ))}
+        </div>
       ) : (
-        <Empty>
-          {mode === 'week'
-            ? 'Nothing due this week. Tasks with a due date up to Sunday appear here.'
-            : 'No open tasks. Add one with “New task”.'}
-        </Empty>
+        <div className="panel">
+          <Empty>
+            {mode === 'week'
+              ? 'Nothing due this week. Tasks with a due date up to Sunday appear here.'
+              : 'No open tasks. Add one with the + button at the top.'}
+          </Empty>
+        </div>
       )}
-    </Panel>
-  )
-}
-
-/** The wheel of life as a radar chart; the scores are set on the Goals tab. */
-export function WheelCard() {
-  const s = useStore()
-  // Only areas that have been scored get a point on the chart; the rest show a dash.
-  const scores: Partial<Record<AreaKey, number>> = {}
-  for (const a of AREAS) {
-    const v = s.wheel.scores[a.key]
-    if (typeof v === 'number' && v > 0) scores[a.key] = v
-  }
-  const scored = Object.keys(scores).length > 0
-  return (
-    <Panel
-      label="Wheel-of-Life"
-      aside={
-        <a className="btn sm ghost" href="#goals">
-          {scored ? 'Update' : 'Score it'}
-        </a>
-      }
-    >
-      <Radar axes={AREAS} values={scores} max={10} title="Wheel of life" />
-      {scored ? null : <Empty>Rate eight areas of your life from 1 to 10 to see where to put your energy.</Empty>}
-    </Panel>
+    </section>
   )
 }

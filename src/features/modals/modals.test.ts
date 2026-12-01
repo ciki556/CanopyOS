@@ -30,16 +30,18 @@ describe('ModalHost', () => {
     resetForTests({ projects: [project('p2', { name: 'Fitness', createdAt: 2 }), project('p1', { name: 'Portfolio' })] })
     const html = render({ type: 'task', projectId: 'p2' })
     expect(html).toContain('<div class="modal" role="dialog" aria-modal="true" aria-label="New task">')
-    expect(html).toContain('<label>Task name<input id="task-title" type="text" maxLength="140" required="" value=""/></label>')
+    expect(html).toContain('<form class="form dlg">')
+    expect(html).toContain('<label class="dlg-main">Task name<input id="task-title" type="text" maxLength="140" required="" value=""/></label>')
     expect(html).toContain(
-      '<select id="task-project" class="field"><option value="">No project</option><option value="p1">Portfolio</option><option value="p2" selected="">Fitness</option></select>',
+      '<label class="dlg-row"><span class="dlg-k">Project</span><span class="sel"><select id="task-project" class="field"><option value="">No project</option><option value="p1">Portfolio</option><option value="p2" selected="">Fitness</option></select></span></label>',
     )
-    expect(html).toContain('<label>Due date<input id="task-due" type="date" value=""/></label>')
+    expect(html).toContain('<label class="dlg-row"><span class="dlg-k">Due date</span><input id="task-due" type="date" value=""/></label>')
+    // status and priority are pills tinted by the chosen value
     expect(html).toContain(
-      '<select id="task-status" class="field"><option value="todo" selected="">Not started</option><option value="doing">In progress</option><option value="done">Done</option></select>',
+      '<span class="sel" data-tone="gray"><select id="task-status" class="field"><option value="todo" selected="">Not started</option><option value="doing">In progress</option><option value="done">Done</option></select></span>',
     )
     expect(html).toContain(
-      '<select id="task-priority" class="field"><option value="" selected="">None</option><option value="high">High</option><option value="med">Medium</option><option value="low">Low</option></select>',
+      '<span class="sel" data-tone="none"><select id="task-priority" class="field"><option value="" selected="">None</option><option value="high">High</option><option value="med">Medium</option><option value="low">Low</option></select></span>',
     )
     expect(html).toContain('<label>Tags, separated by commas<input id="task-tags" type="text" placeholder="Design, Research" value=""/></label>')
     expect(html).toContain('<label>Notes<textarea id="task-notes" maxLength="2000"></textarea></label>')
@@ -61,7 +63,9 @@ describe('ModalHost', () => {
     expect(html).toContain('aria-label="Edit task"')
     expect(html).toContain('id="task-title" type="text" maxLength="140" required="" value="Write copy"')
     expect(html).toContain('id="task-due" type="date" value="2026-12-01"')
+    expect(html).toContain('<span class="sel" data-tone="blue"><select id="task-status" class="field">')
     expect(html).toContain('<option value="doing" selected="">In progress</option>')
+    expect(html).toContain('<span class="sel" data-tone="red"><select id="task-priority" class="field">')
     expect(html).toContain('<option value="high" selected="">High</option>')
     expect(html).toContain('id="task-tags" type="text" placeholder="Design, Research" value="Design, Web"')
     expect(html).toContain('<textarea id="task-notes" maxLength="2000">Keep it short</textarea>')
@@ -78,7 +82,7 @@ describe('ModalHost', () => {
     resetForTests({ habits: [{ id: 'h1', name: 'Read', color: 'violet', createdAt: 1, log: {} }], projects: [project('p1', { name: 'Portfolio' })] })
     const newHabit = render({ type: 'habit' })
     expect(newHabit).toContain('aria-label="New habit"')
-    expect(newHabit).toContain('<label>Habit<input id="habit-name" type="text" maxLength="80" required="" placeholder="Drink 2 L of water" value=""/></label>')
+    expect(newHabit).toContain('<label class="dlg-main">Habit<input id="habit-name" type="text" maxLength="80" required="" placeholder="Drink 2 L of water" value=""/></label>')
     // one habit exists, so the next colour in the palette is offered
     expect(newHabit).toContain('<button type="button" class="swatch c-amber" aria-pressed="true" aria-label="amber"></button>')
     expect(newHabit).toContain('<button type="submit" class="btn pri">Add habit</button>')
@@ -93,13 +97,14 @@ describe('ModalHost', () => {
 
     const newProject = render({ type: 'project' })
     expect(newProject).toContain('aria-label="New project"')
-    expect(newProject).toContain('<label>Project name<input id="project-name" type="text" maxLength="80" required="" placeholder="Portfolio website" value=""/></label>')
+    expect(newProject).toContain('<label class="dlg-main">Project name<input id="project-name" type="text" maxLength="80" required="" placeholder="Portfolio website" value=""/></label>')
     expect(newProject).toContain('<button type="submit" class="btn pri">Add project</button>')
     expect(newProject).not.toContain('Deleting a project')
 
     const editProject = render({ type: 'project', id: 'p1' })
     expect(editProject).toContain('aria-label="Edit project"')
-    expect(editProject).toContain('<p class="muted" style="font-size:12.5px">Deleting a project keeps its tasks and moves them to “No project”.</p>')
+    expect(editProject).toContain('<span>Deleting a project keeps its tasks and moves them to “No project”.</span></p>')
+    expect(editProject).toContain('<p class="dlg-note">')
     expect(editProject).toContain('Delete</button>')
   })
 
@@ -107,16 +112,18 @@ describe('ModalHost', () => {
     const year = new Date().getFullYear()
     const goal = render({ type: 'goal' })
     expect(goal).toContain('aria-label="New goal"')
-    expect(goal).toContain('<label>Goal<input id="goal-title" type="text" maxLength="140" required="" placeholder="Run 5 km without stopping" value=""/></label>')
+    expect(goal).toContain('<label class="dlg-main">Goal<input id="goal-title" type="text" maxLength="140" required="" placeholder="Run 5 km without stopping" value=""/></label>')
     const names = ['Jan – Mar', 'Apr – Jun', 'Jul – Sep', 'Oct – Dec']
     const options = names.map((n, i) => `<option value="${i + 1}"${i + 1 === quarterNow() ? ' selected=""' : ''}>Q${i + 1} ${year} (${n})</option>`)
-    expect(goal).toContain(`<label>Quarter<select id="goal-q" class="field">${options.join('')}</select></label>`)
+    expect(goal).toContain(
+      `<label class="dlg-row"><span class="dlg-k">Quarter</span><span class="sel"><select id="goal-q" class="field">${options.join('')}</select></span></label>`,
+    )
     expect(goal).toContain('<button type="submit" class="btn pri">Add goal</button>')
 
     const event = render({ type: 'event' })
     expect(event).toContain('aria-label="New reminder"')
-    expect(event).toContain('<label>What<input id="event-title" type="text" maxLength="140" required="" placeholder="Dentist at 15:00" value=""/></label>')
-    expect(event).toContain(`<label>When<input id="event-date" type="date" required="" value="${today()}"/></label>`)
+    expect(event).toContain('<label class="dlg-main">What<input id="event-title" type="text" maxLength="140" required="" placeholder="Dentist at 15:00" value=""/></label>')
+    expect(event).toContain(`<label class="dlg-row"><span class="dlg-k">When</span><input id="event-date" type="date" required="" value="${today()}"/></label>`)
     expect(event).toContain('<button type="submit" class="btn pri">Add reminder</button>')
   })
 })

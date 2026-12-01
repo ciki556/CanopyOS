@@ -6,7 +6,7 @@
  * Hovering, tapping or focusing the chart (then the arrow keys) reads out one run at a time.
  * The scale maths lives in logic/trend.ts.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { dateLabel, dotsFit, gridLines, linePath, nearestIndex, place, plotBox, type Insets, type TrendPoint } from '../logic/trend'
 
 export interface TrendChartProps {
@@ -53,6 +53,8 @@ function summary(label: string, points: readonly TrendPoint[]): string {
 
 export function TrendChart({ points, max = 100, label = 'Value', compact = false, height = compact ? 64 : 190 }: TrendChartProps) {
   const wrap = useRef<HTMLDivElement>(null)
+  /** names the soft fill under the line (one per chart on the page) */
+  const fillId = `trend-fill-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const [measured, setMeasured] = useState(0)
   const [active, setActive] = useState<Active | null>(null)
   const open = active != null
@@ -88,6 +90,9 @@ export function TrendChart({ points, max = 100, label = 'Value', compact = false
   const everyDot = dotsFit(placed, DOT_SPAN)
   const grid = gridLines(box, max)
   const path = linePath(placed)
+  // The line closed down to the bottom of the plot: a soft green area under it.
+  const baseline = box.top + box.height
+  const area = path && first && last ? `${path} L${last.x.toFixed(1)},${baseline.toFixed(1)} L${first.x.toFixed(1)},${baseline.toFixed(1)} Z` : ''
   // Grid lines reach a dot's width past the first and last point so the end dots do not hang off them.
   const gridFrom = compact ? 0 : box.left - (DOT_R + 2)
   const gridTo = compact ? width : box.left + box.width + DOT_R + 2
@@ -136,9 +141,17 @@ export function TrendChart({ points, max = 100, label = 'Value', compact = false
         onBlur={() => setActive(null)}
         onKeyDown={onKeyDown}
       >
+        {/* Colours come from the stylesheet (history.css), so the tokens apply. */}
+        <defs>
+          <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1">
+            <stop className="trend-fill-top" offset="0" />
+            <stop className="trend-fill-bottom" offset="1" />
+          </linearGradient>
+        </defs>
         {grid.map((g) => (
           <line key={g.value} className="trend-grid" x1={gridFrom} x2={gridTo} y1={g.y} y2={g.y} />
         ))}
+        {area ? <path className="trend-area" d={area} fill={`url(#${fillId})`} /> : null}
         {compact
           ? null
           : grid.map((g) => (
