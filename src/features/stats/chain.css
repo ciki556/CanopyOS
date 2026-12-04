@@ -358,7 +358,7 @@ label.tq-title {
   border: 2px solid var(--accent-600);
 }
 .chain-cell.today .chain-box.m-done {
-  border-color: var(--accent-800);
+  border-color: var(--ink-on-accent);
 }
 @media (hover: hover) {
   button.chain-cell:hover .chain-box:not(.m-done) {

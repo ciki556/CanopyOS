@@ -353,7 +353,7 @@ select.pillsel.t-none {
   inset: 0;
   overscroll-behavior: none;
   z-index: 50;
-  background: color-mix(in srgb, var(--fg) 34%, transparent);
+  background: color-mix(in srgb, var(--scrim-color) var(--scrim-mix), transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   display: grid;
@@ -366,7 +366,7 @@ select.pillsel.t-none {
    dimmed the same way, so it still meets the page without a seam. Not while locked: the app, and so any open
    dialog, is hidden then. */
 body:has(.shell:not([hidden]) .veil) {
-  background-color: color-mix(in srgb, var(--fg) 34%, var(--top));
+  background-color: color-mix(in srgb, var(--scrim-color) var(--scrim-mix), var(--top));
 }
 .modal {
   width: min(520px, 100%);
@@ -475,7 +475,7 @@ body:has(.shell:not([hidden]) .veil) {
   transform: translateX(-50%);
   z-index: 60;
   background: var(--fg);
-  color: #fff;
+  color: var(--surface);
   padding: 11px 16px;
   border-radius: 14px;
   font-weight: 600;

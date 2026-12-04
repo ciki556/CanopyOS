@@ -51,7 +51,7 @@
   padding: 26px 22px 22px;
   border-radius: 28px;
   background: var(--surface-glass);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--glass-edge);
   box-shadow: var(--shadow-lg);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
