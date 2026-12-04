@@ -23,7 +23,8 @@
 
   /* page, surfaces and lines */
   --bg: #f6f8f4;
-  /* the very top of every screen, behind the phone's status bar (also the browser's theme colour) */
+  /* the very top of every screen, which on an iPhone also fills the strip behind the clock (also the
+     browser's theme colour; index.html and the manifest in vite.config.ts carry sage's as the start value) */
   --top: #e6efdc;
   /* the soft glow behind everything: top right, middle left, bottom left */
   --glow-1: #dbeacc;
@@ -120,9 +121,14 @@ body {
   overflow: clip;
   overscroll-behavior: none;
   margin: 0;
-  /* the soft glow behind everything (--page-art) */
-  background-color: var(--bg);
-  background-image: var(--page-art);
+  /* The soft glow behind everything (--page-art) over the page colour. The page colour is drawn as the
+     last picture layer, not as background-color, on purpose: an installed iPhone app (iOS 26 and later)
+     fills the strip behind the clock, and the soft fade just under it, with one flat colour, and that colour
+     is always the page's background-color (WebKit never uses the pictures for it). So background-color is
+     the scheme's top colour, the same colour the page itself shows across the very top, and the strip and
+     the page meet without a seam. */
+  background-color: var(--top);
+  background-image: var(--page-art), linear-gradient(var(--bg), var(--bg));
   background-size: var(--page-art-size);
   background-repeat: no-repeat;
   background-attachment: fixed;
@@ -200,8 +206,8 @@ body::before {
   left: 0;
   right: 0;
   height: calc(env(safe-area-inset-top, 0px) * 1.35);
-  background-color: var(--bg);
-  background-image: var(--page-art);
+  background-color: var(--top);
+  background-image: var(--page-art), linear-gradient(var(--bg), var(--bg));
   background-size: var(--page-art-size);
   background-repeat: no-repeat;
   background-position: 0 0;

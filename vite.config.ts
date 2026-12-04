@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => ({
         name: 'Harmony OS',
         short_name: 'Harmony',
         description: 'Habits, projects, goals, a focus timer and Stat Check in one personal dashboard.',
-        theme_color: '#f6f8f4',
+        theme_color: '#e6efdc',
         background_color: '#f6f8f4',
         display: 'standalone',
         orientation: 'portrait-primary',
@@ -79,5 +79,6 @@ export default defineConfig(({ mode }) => ({
     }),
   ],
   build: { target: 'es2022', outDir: mode === 'artifact' ? 'dist-artifact' : 'dist' },
-  test: { include: ['src/**/*.test.ts'], environment: 'node' },
+  // css.include: lets tests read the style sheets as text (?raw imports); otherwise Vitest hands them over empty.
+  test: { include: ['src/**/*.test.ts'], environment: 'node', css: { include: [/\.css\?raw$/] } },
 }))

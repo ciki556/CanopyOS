@@ -1,1 +1,98 @@
-/* Colour schemes other than the default (sage, in base.css). Filled in from the scheme designs. */
+/* Colour schemes other than the default (sage, whose colours are the ones in base.css), switched on with
+   <html data-theme="...">: see src/lib/theme.ts. Each sets the whole palette: the accent ramp, the filled
+   buttons, the page and its glow, cards and lines, text and the gray tag. The other tag colours, the project
+   colours and the amber marker stay the same in every scheme. --top is the colour of the very top of the
+   screen, which on an iPhone also fills the strip behind the clock, so it is kept light (dark clock text). */
+
+/* Lagoon: Clear sea-blue water over warm sand: fresh, bright and calm. */
+html[data-theme="lagoon"] {
+  --accent-50: #eff9fd;
+  --accent-100: #d9f2fa;
+  --accent-200: #ace0f1;
+  --accent: #2e95b1;
+  --accent-600: #167e98;
+  --accent-700: #0a6175;
+  --accent-800: #014555;
+  --grad-from: #56adc8;
+  --grad-to: #0b7b95;
+  --on-accent: #ffffff;
+  --glow-rgb: 22, 126, 152;
+  --bg: #f2f9fb;
+  --top: #d4f2f6;
+  --glow-1: #c2f0f5;
+  --glow-2: #ffedd9;
+  --glow-3: #c7f2ed;
+  --surface: #ffffff;
+  --card: #eef6f9;
+  --card-2: #e6f0f3;
+  --line: #dee9ed;
+  --line-2: #ccdbe0;
+  --shadow-rgb: 1, 69, 85;
+  --fg: #122125;
+  --fg-2: #556c74;
+  --fg-3: #728890;
+  --t-gray-bg: #ecf4f6;
+  --t-gray-fg: #445960;
+}
+
+/* Dusk: An evening sky: soft lilac and peach light around a deep plum. */
+html[data-theme="dusk"] {
+  --accent-50: #fbf3fb;
+  --accent-100: #f8e4f8;
+  --accent-200: #ecc6ed;
+  --accent: #aa5fac;
+  --accent-600: #914b93;
+  --accent-700: #723974;
+  --accent-800: #512853;
+  --grad-from: #c17dc3;
+  --grad-to: #8e4890;
+  --on-accent: #ffffff;
+  --glow-rgb: 145, 75, 147;
+  --bg: #fbf6fb;
+  --top: #eee4ff;
+  --glow-1: #eae1ff;
+  --glow-2: #ffe9e2;
+  --glow-3: #ffddef;
+  --surface: #ffffff;
+  --card: #f8f2f8;
+  --card-2: #f2ebf2;
+  --line: #ece4ec;
+  --line-2: #dfd4df;
+  --shadow-rgb: 81, 40, 83;
+  --fg: #241b24;
+  --fg-2: #716271;
+  --fg-3: #8d7e8d;
+  --t-gray-bg: #f5f0f5;
+  --t-gray-fg: #5e505e;
+}
+
+/* Mist: A quiet slate blue on a pale silver page, like early morning mist. */
+html[data-theme="mist"] {
+  --accent-50: #f1f8fc;
+  --accent-100: #e0eff8;
+  --accent-200: #c3dceb;
+  --accent: #6c92a8;
+  --accent-600: #557c92;
+  --accent-700: #3a5b6e;
+  --accent-800: #27404d;
+  --grad-from: #80a4b9;
+  --grad-to: #53798e;
+  --on-accent: #ffffff;
+  --glow-rgb: 85, 124, 146;
+  --bg: #f5f8fb;
+  --top: #e3eff8;
+  --glow-1: #d7e9f6;
+  --glow-2: #f1f1ff;
+  --glow-3: #deeff3;
+  --surface: #ffffff;
+  --card: #f1f6f9;
+  --card-2: #e8eff4;
+  --line: #e1eaef;
+  --line-2: #d0dbe2;
+  --shadow-rgb: 39, 64, 77;
+  --fg: #142026;
+  --fg-2: #596a74;
+  --fg-3: #7a8a94;
+  --t-gray-bg: #eef3f7;
+  --t-gray-fg: #485861;
+}

@@ -423,10 +423,17 @@ test.describe('layout', () => {
     await expect(page.getByRole('img', { name: /^Clock showing/ })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Back to Home' })).toHaveCount(0)
 
-    for (const tab of ['Habits', 'Projects', 'Goals', 'Stats']) {
+    // The round button on the right is Settings, except on Projects, where it adds a task.
+    for (const [tab, heading, action] of [
+      ['Habits', 'Habits', 'Settings'],
+      ['Projects', 'Projects', 'New task'],
+      ['Goals', 'Goals', 'Settings'],
+      ['Stats', 'Stat Check', 'Settings'],
+    ] as const) {
       await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: tab }).click()
+      await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
       await expect(page.getByRole('link', { name: 'Back to Home' })).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible()
+      await expect(page.getByRole('button', { name: action, exact: true })).toBeVisible()
       await expect(page.locator('.app-head')).toHaveCount(0)
       await expect(page.getByRole('searchbox')).toHaveCount(0)
       await expect(page.getByRole('img', { name: /^Clock showing/ })).toHaveCount(0)
@@ -439,10 +446,63 @@ test.describe('layout', () => {
     await open(page)
     const m = await page.evaluate(() => {
       const css = getComputedStyle(document.documentElement)
-      return { accent: css.getPropertyValue('--accent').trim(), bg: getComputedStyle(document.body).backgroundColor }
+      const body = getComputedStyle(document.body)
+      return { accent: css.getPropertyValue('--accent').trim(), color: body.backgroundColor, image: body.backgroundImage }
     })
     expect(m.accent).toBe('#97ba77')
-    expect(m.bg).toBe('rgb(246, 248, 244)')
+    // background-color is the light green of the top of the screen (an iPhone fills the strip behind the
+    // clock with it); the page's own pale colour is the last picture layer.
+    expect(m.color).toBe('rgb(230, 239, 220)')
+    expect(m.image.startsWith('linear-gradient(rgb(230, 239, 220) 0px')).toBe(true)
+    expect(m.image.endsWith('linear-gradient(rgb(246, 248, 244), rgb(246, 248, 244))')).toBe(true)
+  })
+
+  test('a colour scheme picked in Settings recolours everything, the browser bar too, and is kept on this device', async ({ page }) => {
+    const look = () =>
+      page.evaluate(() => ({
+        scheme: document.documentElement.getAttribute('data-theme'),
+        accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+        top: getComputedStyle(document.body).backgroundColor,
+        bar: document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content,
+      }))
+    await open(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const sage = page.getByRole('button', { name: /^Sage/ })
+    const dusk = page.getByRole('button', { name: /^Dusk/ })
+    await expect(sage).toHaveAttribute('aria-pressed', 'true')
+    await dusk.click()
+    await expect(dusk).toHaveAttribute('aria-pressed', 'true')
+    await expect(sage).toHaveAttribute('aria-pressed', 'false')
+    expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'rgb(238, 228, 255)', bar: '#eee4ff' })
+
+    // A fresh start shows it from the first frame, on the PIN screen too (before anything is unlocked).
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'rgb(238, 228, 255)', bar: '#eee4ff' })
+
+    // Back to the default: nothing is left behind.
+    await enter(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await sage.click()
+    expect(await look()).toEqual({ scheme: null, accent: '#97ba77', top: 'rgb(230, 239, 220)', bar: '#e6efdc' })
+    expect(await page.evaluate(() => localStorage.getItem('canopy-os:theme'))).toBeNull()
+  })
+
+  test('an unknown or tampered scheme name falls back to the default colours', async ({ page }) => {
+    const scheme = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'))
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('tampered')) return
+      sessionStorage.setItem('tampered', '1')
+      localStorage.setItem('canopy-os:theme', 'x" onload="alert(1)')
+    })
+    await open(page)
+    expect(await scheme()).toBeNull()
+    // A well-formed name the app does not know: the start-up script may set it, and the app then clears it.
+    await page.evaluate(() => localStorage.setItem('canopy-os:theme', 'neon'))
+    await page.reload()
+    await enter(page)
+    expect(await scheme()).toBeNull()
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#97ba77')
   })
 
   test('the page itself cannot scroll, so it cannot be dragged past its top or bottom', async ({ page }) => {
