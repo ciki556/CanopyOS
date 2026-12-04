@@ -554,6 +554,48 @@ test.describe('layout', () => {
     expect(await look()).toEqual({ attr: null, dock: '2.4px', header: '2.4px', stored: null })
   })
 
+  test('the logo next to the name follows the colour scheme, on Home and on the PIN screen', async ({ page }) => {
+    const logo = (sel: string) =>
+      page.locator(`${sel} .logo img`).evaluate(async (img: HTMLImageElement) => {
+        await img.decode()
+        return `${img.getAttribute('src')} ${img.naturalWidth}`
+      })
+    await open(page)
+    expect(await logo('.app-head')).toBe('img/logo-sage.jpg 240')
+    for (const [name, id] of [['Dusk', 'dusk'], ['Lagoon', 'lagoon'], ['Mist', 'mist'], ['Volt', 'volt']] as const) {
+      await page.getByRole('button', { name: 'Settings' }).click()
+      await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+      await page.keyboard.press('Escape')
+      expect(await logo('.app-head')).toBe(`img/logo-${id}.jpg 240`)
+    }
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    expect(await logo('.lock-brand')).toBe('img/logo-volt.jpg 240')
+  })
+
+  test('the icon on the phone and in the browser tab is the purple H', async ({ page }) => {
+    await open(page)
+    const icons = await page.evaluate(async () => {
+      const look = async (href: string) => {
+        const img = new Image()
+        img.src = href
+        await img.decode()
+        const c = document.createElement('canvas')
+        c.width = img.naturalWidth
+        c.height = img.naturalHeight
+        const ctx = c.getContext('2d')!
+        ctx.drawImage(img, 0, 0)
+        const d = ctx.getImageData(0, 0, c.width, c.height).data
+        let r = 0, g = 0, b = 0
+        for (let i = 0; i < d.length; i += 4) [r, g, b] = [r + d[i], g + d[i + 1], b + d[i + 2]]
+        return { size: img.naturalWidth, purple: r > g * 1.3 && b > g * 1.3 }
+      }
+      const link = (rel: string) => document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)!.getAttribute('href')!
+      return { phone: await look(link('apple-touch-icon')), tab: await look(link('icon')) }
+    })
+    expect(icons).toEqual({ phone: { size: 180, purple: true }, tab: { size: 64, purple: true } })
+  })
+
   test('an unknown icon style is ignored', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('canopy-os:icons', 'x" onload="alert(1)'))
     await open(page)

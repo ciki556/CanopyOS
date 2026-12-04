@@ -7,6 +7,7 @@ import { today } from '../lib/dates'
 import { loadAttempts, waitLeft, waitText } from '../lib/lock/attempts'
 import { saveFile } from '../lib/platform'
 import { legacyBackup, unlock, useStore } from '../lib/store'
+import { AppLogo } from './Headers'
 import { Icon } from './Icon'
 import { PinField } from './PinField'
 
@@ -113,9 +114,7 @@ export function LockScreen() {
     <main className="lock">
       <div className="lock-in">
         <div className="lock-brand">
-          <span className="avatar lock-avatar">
-            <img src="img/avatar.jpg" alt="" />
-          </span>
+          <AppLogo className="lock-logo" />
           <small>{greeting()}</small>
           <b>Harmony OS</b>
         </div>

@@ -29,11 +29,10 @@
   gap: 2px;
   text-align: center;
 }
-.lock-avatar.avatar {
+.lock-logo.logo {
   width: 88px;
   height: 88px;
   margin-bottom: 12px;
-  border-width: 4px;
   box-shadow: var(--shadow-lg);
 }
 .lock-brand small {

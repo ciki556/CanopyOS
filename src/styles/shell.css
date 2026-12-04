@@ -1,5 +1,5 @@
 /* Shared building blocks of the redesign. Every screen is made of these:
-   - .app-head      Home's greeting header (avatar, greeting, name, round buttons)
+   - .app-head      Home's greeting header (logo, greeting, name, round buttons)
    - .screen-head   other tabs: round button left, centred title, round button right
    - .search        the rounded search field
    - .chip-row      a scrolling row of pill chips; .chip-tab.on is the filled green one
@@ -15,17 +15,17 @@
   gap: 12px;
   padding: 6px 0 2px;
 }
-.avatar {
+/* the app's logo: a small app icon, rounded the way the phone rounds its icons (about 22% of the size) */
+.logo {
   flex: none;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border-radius: 22.4%;
   overflow: hidden;
-  border: 3px solid var(--surface);
   box-shadow: var(--shadow);
   background: var(--accent-100);
 }
-.avatar img {
+.logo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
