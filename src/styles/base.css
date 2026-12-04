@@ -50,10 +50,15 @@
   --scrim-mix: 34%;
   /* text or a rim drawn right on the plain accent (the fullest habit-map step, today's done day) */
   --ink-on-accent: var(--accent-800);
-  /* how a disabled button is toned down on top of fading it (a dark scheme greys it out) */
+  /* the same rim while the pointer is on that done day (today's, in the training chain) */
+  --ink-on-accent-hover: var(--accent-700);
+  /* how a disabled button is toned down on top of fading it (a dark scheme greys it out), and the same
+     button under the pointer or just after a tap (a phone keeps :hover on the last thing tapped) */
   --off-filter: none;
-  /* how strongly the radar charts fill their shape with the accent */
+  --off-filter-hover: brightness(1.05);
+  /* how strongly the radar charts fill their shape with the accent, and the History charts their area */
   --radar-fill: 0.3;
+  --area-fill: 0.32;
   --panel: #ffffff;
   --card: #f3f6f1;
   --card-2: #ecefe8;

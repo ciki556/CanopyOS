@@ -16,6 +16,10 @@
   padding: 14px 12px 12px;
   min-width: 0;
 }
+/* the "to train" colour, as on the results */
+.qp-h.bar-l {
+  --c: var(--amber);
+}
 .qp-h {
   margin: 0 4px 10px;
   font: 700 15.5px/1.35 var(--f-display);

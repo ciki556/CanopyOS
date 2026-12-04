@@ -174,6 +174,13 @@ export function ringPoints(n: number, cx: number, cy: number, radius: number, sh
 }
 
 /** Corners of the stat web for `values`, one per axis in axis order. */
+/** How opaque the radar's fill is drawn (0 to 255) for a --radar-fill share: the accent at 34% (0x57) in
+    the default scheme's 0.3, and in proportion for any other. */
+export function webFillAlpha(share: string): number {
+  const n = Number(share)
+  return Number.isFinite(n) ? Math.max(0, Math.min(255, Math.round((0x57 * n) / 0.3))) : 0x57
+}
+
 export function webPoints(values: readonly number[], cx: number, cy: number, radius: number, max = 100, floor = WEB_FLOOR): Point[] {
   const n = values.length
   return values.map((value, i): Point => {
@@ -490,9 +497,7 @@ function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
 
   const points = webPoints(STATS.map((s) => run.values[s.key]), cx, cy, r)
   polygon(ctx, points)
-  // the accent at 34% opacity in the default scheme (0x57), following the scheme's --radar-fill
-  const alpha = Math.max(0, Math.min(255, Math.round((0x57 * Number(C.radarFill)) / 0.3)))
-  ctx.fillStyle = C.moss + alpha.toString(16).padStart(2, '0')
+  ctx.fillStyle = C.moss + webFillAlpha(C.radarFill).toString(16).padStart(2, '0')
   ctx.fill()
   ctx.strokeStyle = C.moss600
   ctx.lineWidth = 5

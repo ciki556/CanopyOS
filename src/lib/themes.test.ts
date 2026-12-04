@@ -28,7 +28,7 @@ const PALETTE = [
 /** Set by a dark scheme on top of the palette: what the light schemes take from base.css as it is. */
 const DARK_EXTRA = [
   '--surface-glass', '--glass-edge', '--dock-bg', '--scrim-color', '--scrim-mix', '--shadow', '--shadow-lg', '--glow',
-  '--ink-on-accent', '--off-filter', '--radar-fill', '--amber',
+  '--ink-on-accent', '--ink-on-accent-hover', '--off-filter', '--off-filter-hover', '--radar-fill', '--area-fill', '--amber',
 ]
 const TONES = ['gray', 'green', 'amber', 'red', 'blue', 'violet', 'pink', 'teal', 'clay']
 
@@ -140,7 +140,12 @@ describe('colour schemes', () => {
       for (const name of [...PALETTE, ...DARK_EXTRA]) expect(own[name], `${t.id} sets ${name}`).toBeTruthy()
       for (const tone of TONES) for (const part of ['bg', 'fg']) expect(own[`--t-${tone}-${part}`], `${t.id} sets the ${tone} tag`).toMatch(/^#[0-9a-f]{6}$/)
       expect(own['--amber']).toMatch(/^#[0-9a-f]{6}$/) // the share card reads it
-      expect(Number(own['--radar-fill'])).toBeGreaterThan(0)
+      for (const share of ['--radar-fill', '--area-fill']) {
+        expect(Number(own[share]), `${t.id} ${share}`).toBeGreaterThan(0)
+        expect(Number(own[share]), `${t.id} ${share}`).toBeLessThanOrEqual(1)
+      }
+      // a disabled button stays toned down under the pointer
+      expect(own['--off-filter-hover']).toBe(own['--off-filter'])
       expect(luminance(own['--top']), 'the top of the screen is dark, so the phone draws the clock light').toBeLessThan(0.02)
 
       const v = scheme(t.id)

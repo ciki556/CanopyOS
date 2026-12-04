@@ -115,6 +115,11 @@
   box-shadow: none;
   cursor: default;
 }
+/* stronger than .btn.pri:hover, which would otherwise brighten it back to the accent (a phone keeps :hover
+   on Unlock after a wrong PIN, when the button is disabled again) */
+.btn.pri.lock-go:disabled:hover {
+  filter: var(--off-filter-hover);
+}
 .lock-form > .btn:not(.lock-go) {
   justify-content: center;
   white-space: normal;

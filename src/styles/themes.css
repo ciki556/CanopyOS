@@ -149,10 +149,14 @@ html[data-scheme="volt"] {
   --fg-2: #b3b1a2;
   --fg-3: #8a887b;
   --ink-on-accent: #1c1800;
-  /* a disabled yellow button would turn mustard on black: grey it out instead, like a switched-off light */
+  --ink-on-accent-hover: #1c1800;
+  /* a disabled yellow button would turn mustard on black: grey it out instead, like a switched-off light,
+     and keep it grey under the pointer */
   --off-filter: grayscale(1) brightness(0.8);
-  /* a lighter radar fill: translucent yellow over black reads khaki, so the bright outline carries the shape */
+  --off-filter-hover: grayscale(1) brightness(0.8);
+  /* lighter chart fills: translucent yellow over black reads khaki, so the bright outline carries the shape */
   --radar-fill: 0.16;
+  --area-fill: 0.16;
   /* the "to train" marker: a hot orange, far from the yellow accent */
   --amber: #ff7a2e;
   /* tags: dark tinted fill, light text. Done and Low follow the yellow accent, Medium is orange, High red */

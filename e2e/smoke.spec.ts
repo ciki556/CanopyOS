@@ -518,6 +518,11 @@ test.describe('layout', () => {
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 11, 9)')
+    // the disabled Unlock button is greyed out, not a dim mustard, and stays grey under the pointer (or a tap)
+    const go = page.locator('.lock-go')
+    await expect(go).toBeDisabled()
+    await go.hover()
+    expect(await go.evaluate((el) => getComputedStyle(el).filter)).toBe('grayscale(1) brightness(0.8)')
   })
 
   test('an unknown or tampered scheme name falls back to the default colours', async ({ page }) => {
