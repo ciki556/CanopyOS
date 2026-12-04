@@ -1,14 +1,41 @@
-/** The settings sheet (the round gear button): where data is kept, backup, locking, example data, photo credits. */
+/** The settings sheet (the round gear button): colour scheme, where data is kept, backup, locking, example data, photo credits. */
 import { Backup } from '../../components/Backup'
 import { Icon } from '../../components/Icon'
 import { Modal } from '../../components/Modal'
 import { CREDITS } from '../../lib/constants'
+import { setTheme, THEMES, useTheme } from '../../lib/theme'
 import { clearExamples, closeModal, hasExamples, lockNow, useStore } from '../../lib/store'
+
+/** The colour schemes, each with a small preview of its page, glow and accent. Applies at once. */
+function SchemePicker() {
+  const current = useTheme()
+  return (
+    <section className="set-sec">
+      <h3 id="scheme-h">Colour scheme</h3>
+      <div className="schemes" role="group" aria-labelledby="scheme-h">
+        {THEMES.map((t) => {
+          const [accent, glow, page] = t.swatch
+          return (
+            <button key={t.id} type="button" className="scheme" aria-pressed={current === t.id} onClick={() => setTheme(t.id)}>
+              <span className="scheme-sw" aria-hidden="true" style={{ background: `radial-gradient(90% 110% at 95% 0%, ${glow} 0%, ${page} 75%)` }}>
+                <i style={{ background: accent }} />
+                <i style={{ background: glow }} />
+              </span>
+              <b>{t.name}</b>
+              <small>{t.mood}</small>
+            </button>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
 
 export function SettingsModal() {
   const s = useStore()
   return (
     <Modal title="Settings" onClose={closeModal}>
+      <SchemePicker />
       <section className="set-sec">
         <h3>Your data</h3>
         <p className="set-note">

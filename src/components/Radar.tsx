@@ -29,7 +29,7 @@ const CX = W / 2
 const CY = H / 2
 const R = 88
 
-export function Radar({ axes, values, max, title, placeholder = '–', color = '#97ba77', marked = [], floor = 0 }: Props) {
+export function Radar({ axes, values, max, title, placeholder = '–', color = 'var(--accent)', marked = [], floor = 0 }: Props) {
   const n = axes.length
   const angle = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / n
   const point = (i: number, share: number): [number, number] => [CX + R * share * Math.cos(angle(i)), CY + R * share * Math.sin(angle(i))]
@@ -47,18 +47,17 @@ export function Radar({ axes, values, max, title, placeholder = '–', color = '
   return (
     <svg className="radar" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. ${summary}`}>
       {[0.2, 0.4, 0.6, 0.8, 1].map((s) => (
-        <polygon key={s} points={ring(s)} fill="none" stroke={s === 1 ? '#d6dcd1' : '#e5eae1'} strokeWidth={1} />
+        <polygon key={s} points={ring(s)} fill="none" style={{ stroke: s === 1 ? 'var(--line-2)' : 'var(--line)' }} strokeWidth={1} />
       ))}
       {axes.map((a, i) => {
         const [x, y] = point(i, 1)
-        return <line key={a.key} x1={CX} y1={CY} x2={x} y2={y} stroke="#e5eae1" strokeWidth={1} />
+        return <line key={a.key} x1={CX} y1={CY} x2={x} y2={y} style={{ stroke: 'var(--line)' }} strokeWidth={1} />
       })}
       {has ? (
         <polygon
           points={axes.map((a, i) => point(i, share(a.key)).map((x) => x.toFixed(1)).join(',')).join(' ')}
-          fill={color}
+          style={{ fill: color, stroke: color }}
           fillOpacity={0.3}
-          stroke={color}
           strokeWidth={2}
           strokeLinejoin="round"
         />
@@ -68,7 +67,7 @@ export function Radar({ axes, values, max, title, placeholder = '–', color = '
         if (v == null) return null
         const [x, y] = point(i, share(a.key))
         return (
-          <circle key={a.key} cx={x} cy={y} r={4} fill={marked.includes(a.key) ? '#e3a63e' : color} stroke="#ffffff" strokeWidth={2}>
+          <circle key={a.key} cx={x} cy={y} r={4} style={{ fill: marked.includes(a.key) ? 'var(--amber)' : color, stroke: 'var(--surface)' }} strokeWidth={2}>
             <title>{`${a.label}: ${v} of ${max}`}</title>
           </circle>
         )

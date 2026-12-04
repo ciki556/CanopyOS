@@ -64,7 +64,7 @@ function Unlock() {
   const download = async () => {
     const text = legacyBackup()
     if (!text) return
-    const ok = await saveFile(new Blob([text], { type: 'application/json' }), `canopy-os-backup-${today()}.json`)
+    const ok = await saveFile(new Blob([text], { type: 'application/json' }), `harmony-os-backup-${today()}.json`)
     if (!ok) setError("Couldn't save the backup file here.")
   }
 
@@ -117,7 +117,7 @@ export function LockScreen() {
             <img src="img/avatar.jpg" alt="" />
           </span>
           <small>{greeting()}</small>
-          <b>Canopy OS</b>
+          <b>Harmony OS</b>
         </div>
         <div className="lock-card">
           <Unlock />

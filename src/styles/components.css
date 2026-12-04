@@ -16,7 +16,7 @@
 .ck:checked {
   background: var(--accent-grad);
   border-color: transparent;
-  box-shadow: 0 4px 10px -4px rgba(121, 159, 86, 0.8);
+  box-shadow: 0 4px 10px -4px rgba(var(--glow-rgb), 0.8);
 }
 .ck:checked::after {
   content: "";
@@ -353,7 +353,7 @@ select.pillsel.t-none {
   inset: 0;
   overscroll-behavior: none;
   z-index: 50;
-  background: rgba(28, 33, 23, 0.34);
+  background: color-mix(in srgb, var(--fg) 34%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   display: grid;
@@ -361,6 +361,12 @@ select.pillsel.t-none {
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
     max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   overflow-y: auto;
+}
+/* While a dialog dims the page, the strip behind an iPhone's clock (the page's background-color, see base.css) is
+   dimmed the same way, so it still meets the page without a seam. Not while locked: the app, and so any open
+   dialog, is hidden then. */
+body:has(.shell:not([hidden]) .veil) {
+  background-color: color-mix(in srgb, var(--fg) 34%, var(--top));
 }
 .modal {
   width: min(520px, 100%);
@@ -372,12 +378,17 @@ select.pillsel.t-none {
   box-shadow: var(--shadow-lg);
 }
 @media (max-width: 560px) {
+  /* the dialog is a sheet from the bottom; a tall one stops short of the top and scrolls inside instead */
   .veil {
     place-items: end stretch;
     padding: 0;
+    overflow-y: visible;
   }
   .modal {
     width: 100%;
+    max-height: calc(100% - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 26px 26px 0 0;
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }

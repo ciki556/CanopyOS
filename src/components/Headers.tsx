@@ -27,7 +27,7 @@ export function GreetingHeader() {
         <small>
           {greeting} · {WEEKDAYS[now.getDay()].slice(0, 3)} {now.getDate()} {MONTHS[now.getMonth()].slice(0, 3)}
         </small>
-        <b>Canopy OS</b>
+        <b>Harmony OS</b>
       </div>
       <button type="button" className="round-btn" aria-label="Add" title="Add" onClick={() => openModal({ type: 'quick' })}>
         <Icon n="plus" s={20} />

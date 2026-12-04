@@ -13,11 +13,32 @@
   --accent-600: #799f56;
   --accent-700: #537138;
   --accent-800: #374c24;
-  --accent-grad: linear-gradient(145deg, #a9c88c 0%, #97ba77 45%, #7fa55c 100%);
-  --glow: 0 10px 22px -8px rgba(121, 159, 86, 0.75);
+  /* the filled buttons and pills: a gradient around the accent, text on it, and the coloured glow under them */
+  --grad-from: #a9c88c;
+  --grad-to: #7fa55c;
+  --on-accent: #ffffff;
+  --glow-rgb: 121, 159, 86;
+  --accent-grad: linear-gradient(145deg, var(--grad-from) 0%, var(--accent) 45%, var(--grad-to) 100%);
+  --glow: 0 10px 22px -8px rgba(var(--glow-rgb), 0.75);
 
   /* page, surfaces and lines */
   --bg: #f6f8f4;
+  /* the very top of every screen, which on an iPhone also fills the strip behind the clock (also the
+     browser's theme colour; index.html and the manifest in vite.config.ts carry sage's as the start value) */
+  --top: #e6efdc;
+  /* the soft glow behind everything: top right, middle left, bottom left */
+  --glow-1: #dbeacc;
+  --glow-2: #f0f4d7;
+  --glow-3: #dbf0e2;
+  /* The page background: the scheme's top colour across the very top of the screen (so it runs on behind
+     the phone's status bar), fading into the glows. Drawn at one fixed size from the top-left corner (see
+     body), so a copy of it (the status-bar band below) lines up with it exactly. */
+  --page-art:
+    linear-gradient(180deg, var(--top) 0, var(--top) calc(env(safe-area-inset-top, 0px) * 0.6), transparent calc(env(safe-area-inset-top, 0px) + 150px)),
+    radial-gradient(70% 38% at 92% 0%, var(--glow-1) 0%, transparent 70%),
+    radial-gradient(60% 30% at 8% 46%, var(--glow-2) 0%, transparent 72%),
+    radial-gradient(70% 34% at 20% 100%, var(--glow-3) 0%, transparent 70%);
+  --page-art-size: 100% 100lvh;
   --surface: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.78);
   --panel: #ffffff;
@@ -25,8 +46,9 @@
   --card-2: #ecefe8;
   --line: #e5eae1;
   --line-2: #d6dcd1;
-  --shadow: 0 1px 2px rgba(55, 76, 36, 0.05), 0 12px 32px -14px rgba(55, 76, 36, 0.22);
-  --shadow-lg: 0 2px 6px rgba(55, 76, 36, 0.06), 0 22px 48px -18px rgba(55, 76, 36, 0.3);
+  --shadow-rgb: 55, 76, 36;
+  --shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.05), 0 12px 32px -14px rgba(var(--shadow-rgb), 0.22);
+  --shadow-lg: 0 2px 6px rgba(var(--shadow-rgb), 0.06), 0 22px 48px -18px rgba(var(--shadow-rgb), 0.3);
 
   /* text */
   --fg: #1c2117;
@@ -35,7 +57,7 @@
 
   /* names kept from the first design, now pointing at the new palette */
   --moss: var(--accent);
-  --moss-ink: #ffffff;
+  --moss-ink: var(--on-accent);
   --amber: #e3a63e;
   --orchid: #d9708f;
   --sky: #6fa6db;
@@ -99,12 +121,16 @@ body {
   overflow: clip;
   overscroll-behavior: none;
   margin: 0;
-  /* the soft glow behind everything: sage at the top right, lime in the middle, mint at the bottom left */
-  background:
-    radial-gradient(70% 38% at 92% 0%, #dbeacc 0%, rgba(219, 234, 204, 0) 70%),
-    radial-gradient(60% 30% at 8% 46%, #f0f4d7 0%, rgba(240, 244, 215, 0) 72%),
-    radial-gradient(70% 34% at 20% 100%, #dbf0e2 0%, rgba(219, 240, 226, 0) 70%),
-    var(--bg);
+  /* The soft glow behind everything (--page-art) over the page colour. The page colour is drawn as the
+     last picture layer, not as background-color, on purpose: an installed iPhone app (iOS 26 and later)
+     fills the strip behind the clock, and the soft fade just under it, with one flat colour, and that colour
+     is always the page's background-color (WebKit never uses the pictures for it). So background-color is
+     the scheme's top colour, the same colour the page itself shows across the very top, and the strip and
+     the page meet without a seam. */
+  background-color: var(--top);
+  background-image: var(--page-art), linear-gradient(var(--bg), var(--bg));
+  background-size: var(--page-art-size);
+  background-repeat: no-repeat;
   background-attachment: fixed;
   color: var(--fg);
   font: 14px/1.5 var(--f-body);
@@ -169,17 +195,25 @@ a {
 }
 
 /* The phone's status bar sits over the top of the page. While the page is at the top nothing is behind
-   it (on Home the banner photo runs up under it); once the page scrolls, a band in the page colour fades in
-   so the clock and battery stay readable over the content. Zero height outside an installed app. */
+   it; once the page scrolls, a band fades in so the clock and battery stay readable over the content. The
+   band is a copy of the page background itself (same picture, same size, same corner), so it only hides
+   the content passing underneath and the scheme's colour still runs to the top of the screen. Zero height
+   outside an installed app. */
 body::before {
   content: '';
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  /* fades out below the status bar, so it reads as shade rather than a bar */
   height: calc(env(safe-area-inset-top, 0px) * 1.35);
-  background: linear-gradient(180deg, var(--bg) 70%, rgba(246, 248, 244, 0));
+  background-color: var(--top);
+  background-image: var(--page-art), linear-gradient(var(--bg), var(--bg));
+  background-size: var(--page-art-size);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  /* fades out below the status bar, so it reads as shade rather than a bar */
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
   opacity: 0;
   transition: opacity 0.2s;
   pointer-events: none;

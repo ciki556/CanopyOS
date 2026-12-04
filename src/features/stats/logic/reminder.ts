@@ -136,10 +136,10 @@ export const noticeText = (pendingCount: number): string => `You have ${questWor
 
 /* ---------- the calendar file ---------- */
 
-export const ICS_FILENAME = 'canopy-os-daily-check-in.ics'
+export const ICS_FILENAME = 'harmony-os-daily-check-in.ics'
 const ICS_SUMMARY = 'Check in on your quests'
 const ICS_DESCRIPTION =
-  "Open Canopy OS and check in on today's quests. Missing one day is fine. Missing two in a row breaks the chain."
+  "Open Harmony OS and check in on today's quests. Missing one day is fine. Missing two in a row breaks the chain."
 
 /** Bytes a character takes in UTF-8. */
 function octets(ch: string): number {
@@ -192,7 +192,7 @@ export function buildIcs(time: string, now: Date = new Date()): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Canopy OS//Daily check-in//EN',
+    'PRODID:-//Harmony OS//Daily check-in//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     // The same id for the same time of day, so adding the file twice does not make two reminders.
@@ -220,7 +220,7 @@ export function buildIcs(time: string, now: Date = new Date()): string {
 
 export type NotificationState = 'unsupported' | 'default' | 'granted' | 'denied'
 
-const NOTIFY_TITLE = 'Canopy OS'
+const NOTIFY_TITLE = 'Harmony OS'
 /** One reminder in the notification tray at a time: today's replaces an old one left there. */
 const NOTIFY_TAG = 'canopy-os-daily-check-in'
 const NOTIFY_ICON = 'icons/icon-192.png'
@@ -256,7 +256,7 @@ export async function requestNotifications(): Promise<NotificationState> {
 }
 
 /**
- * Shows "Canopy OS: <n> quest(s) left to check in today." Goes through the service worker when the app
+ * Shows "Harmony OS: <n> quest(s) left to check in today." Goes through the service worker when the app
  * has one (the only way that works on Android), else a plain notification. Returns false when it could
  * not be shown; never throws.
  */

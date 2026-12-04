@@ -11,11 +11,12 @@ function useNow(ms: number): Date {
   return now
 }
 
-const INK = '#1c2117'
+/** Colours come from the scheme's CSS variables (set through style, as SVG attributes cannot read them). */
+const INK = 'var(--fg)'
 const rad = (deg: number): number => (deg * Math.PI) / 180
 
 function Hand({ deg, len, w, col }: { deg: number; len: number; w: number; col: string }) {
-  return <line x1={80} y1={80} x2={80 + len * Math.sin(rad(deg))} y2={80 - len * Math.cos(rad(deg))} stroke={col} strokeWidth={w} strokeLinecap="round" />
+  return <line x1={80} y1={80} x2={80 + len * Math.sin(rad(deg))} y2={80 - len * Math.cos(rad(deg))} style={{ stroke: col }} strokeWidth={w} strokeLinecap="round" />
 }
 
 export function Clock() {
@@ -38,7 +39,7 @@ export function Clock() {
               y1={80 - r1 * Math.cos(a)}
               x2={80 + r2 * Math.sin(a)}
               y2={80 - r2 * Math.cos(a)}
-              stroke={INK}
+              style={{ stroke: INK }}
               strokeWidth={i % 3 === 0 ? 2 : 1.3}
               strokeLinecap="round"
             />
@@ -46,15 +47,15 @@ export function Clock() {
         })}
         <Hand deg={h * 30} len={34} w={2.4} col={INK} />
         <Hand deg={m * 6} len={52} w={1.8} col={INK} />
-        <Hand deg={s * 6} len={58} w={1} col="#97ba77" />
+        <Hand deg={s * 6} len={58} w={1} col="var(--accent)" />
         {/* Drawn after the hands: the CSS gives the text a halo, so the hands pass behind it. */}
-        <text x={80} y={104} textAnchor="middle" fill={INK} style={{ font: '700 13px var(--f-body)' }}>
+        <text x={80} y={104} textAnchor="middle" style={{ fill: INK, font: '700 13px var(--f-body)' }}>
           {`${hhmm}:${pad(s)}`}
         </text>
-        <text x={80} y={119} textAnchor="middle" fill="#646c5d" style={{ font: '11px var(--f-body)' }}>
+        <text x={80} y={119} textAnchor="middle" style={{ fill: 'var(--fg-2)', font: '11px var(--f-body)' }}>
           {`${WEEKDAYS[now.getDay()].slice(0, 3)} ${MON[now.getMonth()]} ${now.getDate()}`}
         </text>
-        <circle cx={80} cy={80} r={2.6} fill={INK} />
+        <circle cx={80} cy={80} r={2.6} style={{ fill: INK }} />
       </svg>
     </div>
   )

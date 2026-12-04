@@ -5,8 +5,28 @@
 import { describe, expect, it } from 'vitest'
 import { STATS } from '../data/stats'
 import {
-  axisAngle, CARD_COLORS, CARD_H, CARD_W, cardDate, columnWidth, coverRect, fitSize, gradeColors, INSET, LABEL_HALF, labelSpot, LAYOUT,
-  ringPoints, rowOrigin, SAFE, statColumns, WEB_FLOOR, webPoints, webShare,
+  axisAngle,
+  CARD_COLORS,
+  CARD_H,
+  CARD_VARS,
+  CARD_W,
+  cardDate,
+  columnWidth,
+  coverRect,
+  fitSize,
+  gradeColors,
+  INSET,
+  LABEL_HALF,
+  labelSpot,
+  LAYOUT,
+  ringPoints,
+  rowOrigin,
+  SAFE,
+  schemeColors,
+  statColumns,
+  WEB_FLOOR,
+  webPoints,
+  webShare,
 } from './card'
 import type { Grade } from './scoring'
 
@@ -322,7 +342,20 @@ describe('card layout', () => {
     expect(CARD_COLORS.sheet).toBe('#ffffff')
     expect(CARD_COLORS.moss).toBe('#97ba77')
     expect(CARD_COLORS.amber).toBe('#e3a63e')
-    for (const hex of Object.values(CARD_COLORS)) expect(hex).toMatch(/^#[0-9a-f]{6}$/)
+    for (const [key, value] of Object.entries(CARD_COLORS)) {
+      expect(value).toMatch(key === 'glowRgb' || key === 'shadowRgb' ? /^\d+, \d+, \d+$/ : /^#[0-9a-f]{6}$/)
+    }
+  })
+
+  it('follows the colour scheme in use, keeping a default for anything unusable', () => {
+    const css: Record<string, string> = { '--accent': ' #5b8fb9', '--glow-rgb': '91, 143, 185', '--bg': 'rgb(1 2 3)', '--fg': '#abc' }
+    const c = schemeColors((name) => css[name] ?? '')
+    expect(c.moss).toBe('#5b8fb9')
+    expect(c.glowRgb).toBe('91, 143, 185')
+    expect(c.ground).toBe(CARD_COLORS.ground)
+    expect(c.fg).toBe(CARD_COLORS.fg)
+    expect(gradeColors('S', c)).toEqual({ bg: CARD_COLORS.moss700, fg: CARD_COLORS.onAccent })
+    expect(Object.keys(CARD_VARS).sort()).toEqual(Object.keys(CARD_COLORS).sort())
   })
 
   it('keeps the text readable on the white sheet', () => {

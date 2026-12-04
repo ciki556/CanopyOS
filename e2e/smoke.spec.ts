@@ -418,15 +418,22 @@ test.describe('PIN lock', () => {
 test.describe('layout', () => {
   test('the greeting header, search and clock are only on Home; other tabs get a back button', async ({ page }) => {
     await open(page)
-    await expect(page.locator('.app-head')).toContainText('Canopy OS')
+    await expect(page.locator('.app-head')).toContainText('Harmony OS')
     await expect(page.getByRole('searchbox')).toBeVisible()
     await expect(page.getByRole('img', { name: /^Clock showing/ })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Back to Home' })).toHaveCount(0)
 
-    for (const tab of ['Habits', 'Projects', 'Goals', 'Stats']) {
+    // The round button on the right is Settings, except on Projects, where it adds a task.
+    for (const [tab, heading, action] of [
+      ['Habits', 'Habits', 'Settings'],
+      ['Projects', 'Projects', 'New task'],
+      ['Goals', 'Goals', 'Settings'],
+      ['Stats', 'Stat Check', 'Settings'],
+    ] as const) {
       await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: tab }).click()
+      await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
       await expect(page.getByRole('link', { name: 'Back to Home' })).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible()
+      await expect(page.getByRole('button', { name: action, exact: true })).toBeVisible()
       await expect(page.locator('.app-head')).toHaveCount(0)
       await expect(page.getByRole('searchbox')).toHaveCount(0)
       await expect(page.getByRole('img', { name: /^Clock showing/ })).toHaveCount(0)
@@ -439,10 +446,98 @@ test.describe('layout', () => {
     await open(page)
     const m = await page.evaluate(() => {
       const css = getComputedStyle(document.documentElement)
-      return { accent: css.getPropertyValue('--accent').trim(), bg: getComputedStyle(document.body).backgroundColor }
+      const body = getComputedStyle(document.body)
+      return { accent: css.getPropertyValue('--accent').trim(), color: body.backgroundColor, image: body.backgroundImage }
     })
     expect(m.accent).toBe('#97ba77')
-    expect(m.bg).toBe('rgb(246, 248, 244)')
+    // background-color is the light green of the top of the screen (an iPhone fills the strip behind the
+    // clock with it); the page's own pale colour is the last picture layer.
+    expect(m.color).toBe('rgb(230, 239, 220)')
+    expect(m.image.startsWith('linear-gradient(rgb(230, 239, 220) 0px')).toBe(true)
+    expect(m.image.endsWith('linear-gradient(rgb(246, 248, 244), rgb(246, 248, 244))')).toBe(true)
+  })
+
+  test('a colour scheme picked in Settings recolours everything, the browser bar too, and is kept on this device', async ({ page }) => {
+    const look = () =>
+      page.evaluate(() => ({
+        scheme: document.documentElement.getAttribute('data-scheme'),
+        accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+        // what an iPhone shows behind the clock, read with no dialog open (a dialog dims it)
+        top: document.querySelector('[role=dialog]') ? 'dimmed' : getComputedStyle(document.body).backgroundColor,
+        bar: document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content,
+      }))
+    await open(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const sage = page.getByRole('button', { name: /^Sage/ })
+    const dusk = page.getByRole('button', { name: /^Dusk/ })
+    await expect(sage).toHaveAttribute('aria-pressed', 'true')
+    await dusk.click()
+    await expect(dusk).toHaveAttribute('aria-pressed', 'true')
+    await expect(sage).toHaveAttribute('aria-pressed', 'false')
+    expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'dimmed', bar: '#eee4ff' })
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
+    expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'rgb(238, 228, 255)', bar: '#eee4ff' })
+
+    // A fresh start shows it from the first frame, on the PIN screen too (before anything is unlocked).
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'rgb(238, 228, 255)', bar: '#eee4ff' })
+
+    // Back to the default: nothing is left behind.
+    await enter(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await sage.click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
+    expect(await look()).toEqual({ scheme: null, accent: '#97ba77', top: 'rgb(230, 239, 220)', bar: '#e6efdc' })
+    expect(await page.evaluate(() => localStorage.getItem('canopy-os:theme'))).toBeNull()
+  })
+
+  test('an unknown or tampered scheme name falls back to the default colours', async ({ page }) => {
+    const scheme = () => page.evaluate(() => document.documentElement.getAttribute('data-scheme'))
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('tampered')) return
+      sessionStorage.setItem('tampered', '1')
+      localStorage.setItem('canopy-os:theme', 'x" onload="alert(1)')
+    })
+    await open(page)
+    expect(await scheme()).toBeNull()
+    // A well-formed name the app does not know: the start-up script may set it, and the app then clears it.
+    await page.evaluate(() => localStorage.setItem('canopy-os:theme', 'neon'))
+    await page.reload()
+    await enter(page)
+    expect(await scheme()).toBeNull()
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#97ba77')
+  })
+
+  test('with a dialog open, the colour behind an iPhone clock is dimmed like the page, and comes back after', async ({ page }) => {
+    const strip = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    await open(page)
+    expect(await strip()).toBe('rgb(230, 239, 220)')
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Settings' })
+    await expect(dialog).toBeVisible()
+    // 34% of the text colour over the top colour, the same as the veil over the page
+    const [r, g] = (await strip()).match(/[\d.]+/g)!.map(Number)
+    expect(Math.round(r)).toBeLessThan(180)
+    expect(g).toBeGreaterThan(r)
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await expect(dialog).toBeHidden()
+    expect(await strip()).toBe('rgb(230, 239, 220)')
+  })
+
+  test('on a small phone a tall sheet stops short of the top of the screen and scrolls inside', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 647 })
+    await open(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Settings' })
+    await expect(dialog).toBeVisible()
+    const m = await dialog.evaluate((el) => ({ top: el.getBoundingClientRect().top, scrolls: el.scrollHeight > el.clientHeight }))
+    expect(m.top).toBeGreaterThanOrEqual(47)
+    expect(m.scrolls).toBe(true)
+    await dialog.getByRole('button', { name: 'Lock now' }).scrollIntoViewIfNeeded()
+    await expect(dialog.getByRole('button', { name: 'Lock now' })).toBeInViewport()
   })
 
   test('the page itself cannot scroll, so it cannot be dragged past its top or bottom', async ({ page }) => {

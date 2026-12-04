@@ -23,8 +23,9 @@ export const SAFE = 64
 export const INSET = 88
 
 /**
- * The app's tokens (src/styles/base.css), which a canvas cannot read from CSS: the pale sage page and its
- * glows, the white sheet, text greys, and the sage green accent with its darker shades.
+ * The card's colours, as the app's default (sage) scheme in src/styles/base.css: the pale page and its glows,
+ * the white sheet, text greys, and the accent with its darker shades. When the card is drawn, each one is
+ * replaced by the value of its CSS variable (CARD_VARS), so the card matches the colour scheme in use.
  */
 export const CARD_COLORS = {
   ground: '#f6f8f4',
@@ -44,7 +45,71 @@ export const CARD_COLORS = {
   moss700: '#537138',
   amber: '#e3a63e',
   amberInk: '#85570c',
+  gradFrom: '#a9c88c',
+  gradTo: '#7fa55c',
+  onAccent: '#ffffff',
+  glowRgb: '121, 159, 86',
+  shadowRgb: '55, 76, 36',
+  card: '#f3f6f1',
+  card2: '#ecefe8',
+  gray: '#eef0ea',
+  grayInk: '#59604f',
 } as const
+
+export type CardColors = { -readonly [K in keyof typeof CARD_COLORS]: string }
+
+/** The CSS variable each card colour follows. */
+export const CARD_VARS: { [K in keyof typeof CARD_COLORS]: string } = {
+  ground: '--bg',
+  glowSage: '--glow-1',
+  glowLime: '--glow-2',
+  glowMint: '--glow-3',
+  sheet: '--surface',
+  tint: '--accent-50',
+  tint2: '--accent-100',
+  line: '--line',
+  line2: '--line-2',
+  fg: '--fg',
+  fg2: '--fg-2',
+  fg3: '--fg-3',
+  moss: '--accent',
+  moss600: '--accent-600',
+  moss700: '--accent-700',
+  amber: '--amber',
+  amberInk: '--t-amber-fg',
+  gradFrom: '--grad-from',
+  gradTo: '--grad-to',
+  onAccent: '--on-accent',
+  glowRgb: '--glow-rgb',
+  shadowRgb: '--shadow-rgb',
+  card: '--card',
+  card2: '--card-2',
+  gray: '--t-gray-bg',
+  grayInk: '--t-gray-fg',
+}
+
+const HEX = /^#[0-9a-f]{6}$/i
+const RGB = /^\d{1,3},\s*\d{1,3},\s*\d{1,3}$/
+
+/**
+ * The card colours of the scheme in use: each CSS variable that holds a usable value (a 6-digit hex colour,
+ * or "r, g, b" for the two shadow tints), the default for anything else.
+ */
+export function schemeColors(read: (name: string) => string = cssVar): CardColors {
+  const out: CardColors = { ...CARD_COLORS }
+  for (const key of Object.keys(CARD_VARS) as (keyof CardColors)[]) {
+    const value = read(CARD_VARS[key]).trim()
+    if ((key === 'glowRgb' || key === 'shadowRgb' ? RGB : HEX).test(value)) out[key] = value
+  }
+  return out
+}
+
+function cssVar(name: string): string {
+  return typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name)
+}
+
+/** The colours the card is being drawn with (set by renderCard). */
+let colors: CardColors = CARD_COLORS
 
 /** Where each block of the card sits, top to bottom. Heights and sizes are in card pixels. */
 export const LAYOUT = {
@@ -138,16 +203,17 @@ export interface ChipColors {
   fg: string
 }
 
-/** Grade chip colours, as in the app: S filled green, A pale green, B, C and D stepping back into the greys. */
-const GRADE_COLORS: Record<Grade, ChipColors> = {
-  S: { bg: '#537138', fg: '#ffffff' },
-  A: { bg: '#e5efdc', fg: '#537138' },
-  B: { bg: '#eef0ea', fg: '#59604f' },
-  C: { bg: '#ecefe8', fg: '#646c5d' },
-  D: { bg: '#f3f6f1', fg: '#646c5d' },
+/** Grade chip colours, as in the app: S filled with the accent, A pale accent, B, C and D stepping back into the greys. */
+export function gradeColors(g: Grade, c: CardColors = colors): ChipColors {
+  const chips: Record<Grade, ChipColors> = {
+    S: { bg: c.moss700, fg: c.onAccent },
+    A: { bg: c.tint2, fg: c.moss700 },
+    B: { bg: c.gray, fg: c.grayInk },
+    C: { bg: c.card2, fg: c.fg2 },
+    D: { bg: c.card, fg: c.fg2 },
+  }
+  return chips[g]
 }
-
-export const gradeColors = (g: Grade): ChipColors => GRADE_COLORS[g]
 
 /** The stats in the card's two columns: down the first column, then down the second. */
 export function statColumns<T>(items: readonly T[]): [T[], T[]] {
@@ -300,7 +366,7 @@ function glow(ctx: Ctx, x: number, y: number, radius: number, color: string): vo
 
 /** The pale sage page with the app's three glows: sage at the top right, lime in the middle, mint at the bottom left. */
 function drawPage(ctx: Ctx): void {
-  const C = CARD_COLORS
+  const C = colors
   ctx.fillStyle = C.ground
   ctx.fillRect(0, 0, CARD_W, CARD_H)
   glow(ctx, CARD_W * 0.92, 0, CARD_W * 0.78, C.glowSage)
@@ -308,9 +374,9 @@ function drawPage(ctx: Ctx): void {
   glow(ctx, CARD_W * 0.2, CARD_H, CARD_W * 0.78, C.glowMint)
 }
 
-/** As the app's header: the round photo, then "Stat Check · date" over "Canopy OS". */
+/** As the app's header: the round photo, then "Stat Check · date" over "Harmony OS". */
 function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): void {
-  const C = CARD_COLORS
+  const C = colors
   const L = LAYOUT
   const d = L.markSize
   const cx = SAFE + d / 2
@@ -318,7 +384,7 @@ function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): voi
 
   // the photo in a white ring
   dot(ctx, cx, cy, d / 2 + 6)
-  fillWithShadow(ctx, C.sheet, 'rgba(55, 76, 36, 0.22)', 30, 10)
+  fillWithShadow(ctx, C.sheet, `rgba(${C.shadowRgb}, 0.22)`, 30, 10)
   ctx.save()
   dot(ctx, cx, cy, d / 2)
   ctx.clip()
@@ -340,9 +406,9 @@ function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): voi
   fitFont(ctx, line, 600, 26, DISPLAY, textW)
   ctx.fillStyle = C.fg2
   ctx.fillText(line, textX, cy - 22)
-  fitFont(ctx, 'Canopy OS', 800, 44, DISPLAY, textW)
+  fitFont(ctx, 'Harmony OS', 800, 44, DISPLAY, textW)
   ctx.fillStyle = C.fg
-  ctx.fillText('Canopy OS', textX, cy + 20)
+  ctx.fillText('Harmony OS', textX, cy + 20)
 }
 
 /** The white sheet with its soft shadow. */
@@ -350,14 +416,14 @@ function drawSheet(ctx: Ctx): void {
   const S = LAYOUT.sheet
   // two shadows, as the app's --shadow: a wide soft one and a tight one at the edge
   roundedRect(ctx, S.x, S.top, CARD_W - 2 * S.x, S.bottom - S.top, S.r)
-  fillWithShadow(ctx, CARD_COLORS.sheet, 'rgba(55, 76, 36, 0.2)', 90, 30)
+  fillWithShadow(ctx, colors.sheet, `rgba(${colors.shadowRgb}, 0.2)`, 90, 30)
   roundedRect(ctx, S.x, S.top, CARD_W - 2 * S.x, S.bottom - S.top, S.r)
-  fillWithShadow(ctx, CARD_COLORS.sheet, 'rgba(55, 76, 36, 0.06)', 6, 2)
+  fillWithShadow(ctx, colors.sheet, `rgba(${colors.shadowRgb}, 0.06)`, 6, 2)
 }
 
 /** "Lv. N" in bold, the class in green, the round green badge, and the line under them. */
 function drawLevel(ctx: Ctx, run: StatRun): void {
-  const C = CARD_COLORS
+  const C = colors
   const L = LAYOUT
   const width = L.badge.cx - L.badge.r - 32 - INSET
 
@@ -376,25 +442,25 @@ function drawLevel(ctx: Ctx, run: StatRun): void {
   // the round green badge, glowing like the app's filled buttons
   const { cx, cy, r } = L.badge
   const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r)
-  grad.addColorStop(0, '#a9c88c')
+  grad.addColorStop(0, C.gradFrom)
   grad.addColorStop(0.45, C.moss)
-  grad.addColorStop(1, '#7fa55c')
+  grad.addColorStop(1, C.gradTo)
   dot(ctx, cx, cy, r)
   ctx.save()
-  ctx.shadowColor = 'rgba(121, 159, 86, 0.6)'
+  ctx.shadowColor = `rgba(${C.glowRgb}, 0.6)`
   ctx.shadowBlur = 36
   ctx.shadowOffsetY = 16
   ctx.fillStyle = grad
   ctx.fill()
   ctx.restore()
-  markIcon(ctx, cx, cy, 52, C.sheet)
+  markIcon(ctx, cx, cy, 52, C.onAccent)
 
   ctx.fillStyle = C.line
   ctx.fillRect(INSET, L.ruleY, CARD_W - 2 * INSET, 2)
 }
 
 function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
-  const C = CARD_COLORS
+  const C = colors
   const { cx, cy, r } = LAYOUT.web
   const n = STATS.length
 
@@ -419,7 +485,8 @@ function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
 
   const points = webPoints(STATS.map((s) => run.values[s.key]), cx, cy, r)
   polygon(ctx, points)
-  ctx.fillStyle = 'rgba(151, 186, 119, 0.34)'
+  // the accent at 34% opacity
+  ctx.fillStyle = `${C.moss}57`
   ctx.fill()
   ctx.strokeStyle = C.moss600
   ctx.lineWidth = 5
@@ -448,7 +515,7 @@ function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
 }
 
 function drawRows(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
-  const C = CARD_COLORS
+  const C = colors
   const L = LAYOUT
   const colW = columnWidth()
   const chipW = 54
@@ -531,6 +598,7 @@ async function paint(run: StatRun, photo: HTMLImageElement | null): Promise<Blob
 
 /** Draws the character card for a run and returns it as a PNG. */
 export async function renderCard(run: StatRun): Promise<Blob> {
+  colors = schemeColors()
   const [photo] = await Promise.all([loadPhoto(PHOTO), loadFonts()])
   try {
     return await paint(run, photo)
