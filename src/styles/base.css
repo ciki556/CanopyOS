@@ -50,6 +50,10 @@
   --scrim-mix: 34%;
   /* text or a rim drawn right on the plain accent (the fullest habit-map step, today's done day) */
   --ink-on-accent: var(--accent-800);
+  /* how a disabled button is toned down on top of fading it (a dark scheme greys it out) */
+  --off-filter: none;
+  /* how strongly the radar charts fill their shape with the accent */
+  --radar-fill: 0.3;
   --panel: #ffffff;
   --card: #f3f6f1;
   --card-2: #ecefe8;

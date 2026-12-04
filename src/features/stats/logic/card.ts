@@ -54,6 +54,8 @@ export const CARD_COLORS = {
   card2: '#ecefe8',
   gray: '#eef0ea',
   grayInk: '#59604f',
+  /** how strongly the radar fills its shape (the app's 0.3 is drawn a little stronger on the card) */
+  radarFill: '0.3',
 } as const
 
 export type CardColors = { -readonly [K in keyof typeof CARD_COLORS]: string }
@@ -86,20 +88,23 @@ export const CARD_VARS: { [K in keyof typeof CARD_COLORS]: string } = {
   card2: '--card-2',
   gray: '--t-gray-bg',
   grayInk: '--t-gray-fg',
+  radarFill: '--radar-fill',
 }
 
 const HEX = /^#[0-9a-f]{6}$/i
 const RGB = /^\d{1,3},\s*\d{1,3},\s*\d{1,3}$/
+const SHARE = /^(0(\.\d+)?|1(\.0+)?|\.\d+)$/
+const FORMAT: Partial<Record<keyof typeof CARD_COLORS, RegExp>> = { glowRgb: RGB, shadowRgb: RGB, radarFill: SHARE }
 
 /**
  * The card colours of the scheme in use: each CSS variable that holds a usable value (a 6-digit hex colour,
- * or "r, g, b" for the two shadow tints), the default for anything else.
+ * "r, g, b" for the two shadow tints, a number from 0 to 1 for the radar fill), the default for anything else.
  */
 export function schemeColors(read: (name: string) => string = cssVar): CardColors {
   const out: CardColors = { ...CARD_COLORS }
   for (const key of Object.keys(CARD_VARS) as (keyof CardColors)[]) {
     const value = read(CARD_VARS[key]).trim()
-    if ((key === 'glowRgb' || key === 'shadowRgb' ? RGB : HEX).test(value)) out[key] = value
+    if ((FORMAT[key] ?? HEX).test(value)) out[key] = value
   }
   return out
 }
@@ -485,8 +490,9 @@ function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
 
   const points = webPoints(STATS.map((s) => run.values[s.key]), cx, cy, r)
   polygon(ctx, points)
-  // the accent at 34% opacity
-  ctx.fillStyle = `${C.moss}57`
+  // the accent at 34% opacity in the default scheme (0x57), following the scheme's --radar-fill
+  const alpha = Math.max(0, Math.min(255, Math.round((0x57 * Number(C.radarFill)) / 0.3)))
+  ctx.fillStyle = C.moss + alpha.toString(16).padStart(2, '0')
   ctx.fill()
   ctx.strokeStyle = C.moss600
   ctx.lineWidth = 5

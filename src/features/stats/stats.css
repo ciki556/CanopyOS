@@ -215,6 +215,7 @@
 }
 .st-actions .btn:disabled {
   opacity: 0.5;
+  filter: var(--off-filter);
   cursor: default;
 }
 .st-note {

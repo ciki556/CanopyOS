@@ -56,8 +56,7 @@ export function Radar({ axes, values, max, title, placeholder = '–', color = '
       {has ? (
         <polygon
           points={axes.map((a, i) => point(i, share(a.key)).map((x) => x.toFixed(1)).join(',')).join(' ')}
-          style={{ fill: color, stroke: color }}
-          fillOpacity={0.3}
+          style={{ fill: color, stroke: color, fillOpacity: 'var(--radar-fill)' }}
           strokeWidth={2}
           strokeLinejoin="round"
         />

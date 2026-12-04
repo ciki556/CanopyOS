@@ -25,6 +25,19 @@ const PALETTE = [
   '--fg', '--fg-2', '--fg-3', '--t-gray-bg', '--t-gray-fg',
 ]
 
+/** Set by a dark scheme on top of the palette: what the light schemes take from base.css as it is. */
+const DARK_EXTRA = [
+  '--surface-glass', '--glass-edge', '--dock-bg', '--scrim-color', '--scrim-mix', '--shadow', '--shadow-lg', '--glow',
+  '--ink-on-accent', '--off-filter', '--radar-fill', '--amber',
+]
+const TONES = ['gray', 'green', 'amber', 'red', 'blue', 'violet', 'pink', 'teal', 'clay']
+
+/** Whether a scheme is dark (its block sets color-scheme: dark). */
+const isDark = (id: string): boolean => {
+  const start = themesCss.indexOf(`html[data-scheme="${id}"] {`)
+  return start >= 0 && /^\s*color-scheme: dark;/m.test(themesCss.slice(start, themesCss.indexOf('\n}', start)))
+}
+
 const rgb = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 const luminance = (hex: string): number => {
   const [r, g, b] = rgb(hex).map((v) => {
@@ -84,8 +97,8 @@ const value = (v: Record<string, string>, name: string): string => {
 }
 
 describe('colour schemes', () => {
-  it('lists the default and three more, each with a CSS block that sets the whole palette', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['sage', 'lagoon', 'dusk', 'mist'])
+  it('lists the default and four more, each with a CSS block that sets the whole palette', () => {
+    expect(THEMES.map((t) => t.id)).toEqual(['sage', 'lagoon', 'dusk', 'mist', 'volt'])
     const blocks = [...themesCss.matchAll(/html\[data-scheme="([a-z]+)"\]/g)].map((m) => m[1])
     expect(blocks).toEqual(THEMES.slice(1).map((t) => t.id))
     for (const t of THEMES) {
@@ -98,7 +111,8 @@ describe('colour schemes', () => {
     for (const t of THEMES) {
       expect(t.id).toMatch(/^[a-z]{2,24}$/)
       const v = scheme(t.id)
-      expect(t.swatch, t.id).toEqual([v['--accent'], v['--glow-1'], v['--bg']])
+      // a dark scheme shows its brass tint instead of the page glow, which would not show on black
+      expect(t.swatch, t.id).toEqual([v['--accent'], isDark(t.id) ? v['--accent-200'] : v['--glow-1'], v['--bg']])
     }
   })
 
@@ -106,7 +120,7 @@ describe('colour schemes', () => {
     for (const t of THEMES.slice(1)) {
       const v = scheme(t.id)
       const check = (fg: string, bg: string, min: number) => expect(contrast(v[fg], v[bg]), `${t.id}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(min)
-      check('--fg', '--top', 7) // the top of the screen stays light, so the phone keeps the clock dark
+      check('--fg', '--top', 7) // text over the top of the screen, which also picks the phone's clock colour
       check('--fg', '--bg', 7)
       check('--fg-2', '--bg', 4.5)
       check('--fg-2', '--card-2', 4.5)
@@ -116,6 +130,35 @@ describe('colour schemes', () => {
       check('--accent-700', '--accent-100', 4.5) // the "Done" tag
       check('--accent-600', '--surface', 3)
       check('--t-gray-fg', '--t-gray-bg', 4.5)
+    }
+  })
+
+  it('has one dark scheme, which sets everything a light page takes for granted', () => {
+    expect(THEMES.filter((t) => isDark(t.id)).map((t) => t.id)).toEqual(['volt'])
+    for (const t of THEMES.filter((x) => isDark(x.id))) {
+      const own = vars(themesCss, `html[data-scheme="${t.id}"]`)
+      for (const name of [...PALETTE, ...DARK_EXTRA]) expect(own[name], `${t.id} sets ${name}`).toBeTruthy()
+      for (const tone of TONES) for (const part of ['bg', 'fg']) expect(own[`--t-${tone}-${part}`], `${t.id} sets the ${tone} tag`).toMatch(/^#[0-9a-f]{6}$/)
+      expect(own['--amber']).toMatch(/^#[0-9a-f]{6}$/) // the share card reads it
+      expect(Number(own['--radar-fill'])).toBeGreaterThan(0)
+      expect(luminance(own['--top']), 'the top of the screen is dark, so the phone draws the clock light').toBeLessThan(0.02)
+
+      const v = scheme(t.id)
+      const check = (fg: string, bg: string, min: number) => expect(contrast(v[fg], v[bg]), `${t.id}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(min)
+      check('--fg', '--surface', 7)
+      check('--fg-2', '--surface', 4.5)
+      for (const fill of ['--grad-from', '--accent', '--grad-to', '--accent-600', '--accent-700']) check('--on-accent', fill, 4.5)
+      check('--ink-on-accent', '--accent', 4.5)
+      check('--accent-700', '--accent-50', 4.5)
+      check('--accent-700', '--surface', 4.5)
+      check('--accent-800', '--accent-100', 4.5)
+      check('--accent-800', '--accent-200', 4.5)
+      check('--accent', '--surface', 3)
+      check('--amber', '--surface', 3)
+      check('--line-2', '--surface', 1.6)
+      // the "to train" marker sits right next to the accent on the radar
+      expect(deltaE(v['--amber'], v['--accent']), `${t.id}: marker vs accent`).toBeGreaterThanOrEqual(20)
+      for (const [a, b] of [['--accent-50', '--accent-100'], ['--accent-100', '--accent-200']]) expect(deltaE(v[a], v[b]), `${t.id}: ${a} vs ${b}`).toBeGreaterThanOrEqual(3)
     }
   })
 

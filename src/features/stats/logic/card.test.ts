@@ -343,7 +343,7 @@ describe('card layout', () => {
     expect(CARD_COLORS.moss).toBe('#97ba77')
     expect(CARD_COLORS.amber).toBe('#e3a63e')
     for (const [key, value] of Object.entries(CARD_COLORS)) {
-      expect(value).toMatch(key === 'glowRgb' || key === 'shadowRgb' ? /^\d+, \d+, \d+$/ : /^#[0-9a-f]{6}$/)
+      expect(value).toMatch(key === 'glowRgb' || key === 'shadowRgb' ? /^\d+, \d+, \d+$/ : key === 'radarFill' ? /^0\.\d+$/ : /^#[0-9a-f]{6}$/)
     }
   })
 

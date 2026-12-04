@@ -1,8 +1,10 @@
 /* Colour schemes other than the default (sage, whose colours are the ones in base.css), switched on with
    <html data-scheme="...">: see src/lib/theme.ts. Each sets the whole palette: the accent ramp, the filled
-   buttons, the page and its glow, cards and lines, text and the gray tag. The other tag colours, the project
-   colours and the amber marker stay the same in every scheme. --top is the colour of the very top of the
-   screen, which on an iPhone also fills the strip behind the clock, so it is kept light (dark clock text). */
+   buttons, the page and its glow, cards and lines, text and the gray tag. --top is the colour of the very top
+   of the screen, which on an iPhone also fills the strip behind the clock (iOS picks a dark or light clock to
+   match it). The light schemes keep the other tag colours, the project colours and the amber marker as they
+   are; the dark scheme (Volt, last) sets everything a light page takes for granted: color-scheme, glass,
+   shadows, the dialog shade, every tag and the marker. */
 
 /* Lagoon: Clear sea-blue water over warm sand: fresh, bright and calm. */
 html[data-scheme="lagoon"] {
@@ -103,4 +105,73 @@ html[data-scheme="mist"] {
   /* "In progress" in royal blue, for the same reason */
   --t-blue-bg: #e3e8fd;
   --t-blue-fg: #2a47b8;
+}
+
+/* Volt: Electric yellow on a near-black night. A dark scheme: --top is near-black, so iOS draws the clock light. */
+html[data-scheme="volt"] {
+  color-scheme: dark;
+  /* dark scheme: the soft steps are dark fills (a warm charcoal, then dim gold, kept off the olive side of
+     yellow) and the strong steps are light ink, up to a white-hot pale yellow */
+  --accent-50: #201d12;
+  --accent-100: #342a0d;
+  --accent-200: #604e0d;
+  --accent: #ffe817;
+  --accent-600: #fff882;
+  --accent-700: #fff04d;
+  --accent-800: #fffcc8;
+  /* the filled pills: a lit tube, white-hot to lemon to gold, with near-black ink and a tight neon halo */
+  --grad-from: #fff88a;
+  --grad-to: #ffc400;
+  --on-accent: #141100;
+  --glow-rgb: 255, 226, 20;
+  --glow: 0 0 0 1px rgba(var(--glow-rgb), 0.25), 0 0 14px -2px rgba(var(--glow-rgb), 0.5), 0 8px 20px -10px rgba(var(--glow-rgb), 0.6);
+  /* near-black page with a faint warm haze top right, a hint of electric indigo middle left, warm low left */
+  --bg: #070706;
+  --top: #0b0b09;
+  --glow-1: #30260a;
+  --glow-2: #0c0d26;
+  --glow-3: #1f1806;
+  /* cards are lifted off the black; a faint warm rim and top highlight make them read as raised */
+  --surface: #181816;
+  --surface-glass: rgba(28, 28, 25, 0.84);
+  --glass-edge: rgba(255, 250, 210, 0.09);
+  --dock-bg: rgba(21, 21, 19, 0.94);
+  --card: #10100e;
+  --card-2: #2c2b26;
+  --line: #292924;
+  --line-2: #4c4b43;
+  --shadow-rgb: 0, 0, 0;
+  --shadow: 0 0 0 1px rgba(255, 250, 220, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px -12px rgba(0, 0, 0, 0.9);
+  --shadow-lg: 0 0 0 1px rgba(255, 250, 220, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -16px rgba(0, 0, 0, 0.95);
+  --scrim-color: #000000;
+  --scrim-mix: 62%;
+  --fg: #f5f3e6;
+  --fg-2: #b3b1a2;
+  --fg-3: #8a887b;
+  --ink-on-accent: #1c1800;
+  /* a disabled yellow button would turn mustard on black: grey it out instead, like a switched-off light */
+  --off-filter: grayscale(1) brightness(0.8);
+  /* a lighter radar fill: translucent yellow over black reads khaki, so the bright outline carries the shape */
+  --radar-fill: 0.16;
+  /* the "to train" marker: a hot orange, far from the yellow accent */
+  --amber: #ff7a2e;
+  /* tags: dark tinted fill, light text. Done and Low follow the yellow accent, Medium is orange, High red */
+  --t-gray-bg: #282824;
+  --t-gray-fg: #cfcdbf;
+  --t-green-bg: #342a0d;
+  --t-green-fg: #fff04d;
+  --t-amber-bg: #3d2208;
+  --t-amber-fg: #ffa95c;
+  --t-red-bg: #40161a;
+  --t-red-fg: #ff8f8a;
+  --t-blue-bg: #112443;
+  --t-blue-fg: #8dc0ff;
+  --t-violet-bg: #261c45;
+  --t-violet-fg: #c3b0ff;
+  --t-pink-bg: #3d1733;
+  --t-pink-fg: #ffa0d5;
+  --t-teal-bg: #0d302c;
+  --t-teal-fg: #7fe0d1;
+  --t-clay-bg: #2e2419;
+  --t-clay-fg: #dbb894;
 }

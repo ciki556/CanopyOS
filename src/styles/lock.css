@@ -111,6 +111,7 @@
 }
 .lock-go:disabled {
   opacity: 0.55;
+  filter: var(--off-filter);
   box-shadow: none;
   cursor: default;
 }
