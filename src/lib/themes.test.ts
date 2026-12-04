@@ -107,6 +107,11 @@ describe('colour schemes', () => {
     }
   })
 
+  it('has a logo for every scheme (public/img/logo-<scheme>.jpg)', () => {
+    const logos = Object.keys(import.meta.glob('../../public/img/logo-*.jpg')).map((p) => p.match(/logo-([a-z]+)\.jpg$/)![1])
+    expect(logos.sort()).toEqual(THEMES.map((t) => t.id).sort())
+  })
+
   it('has names the start-up script accepts (public/theme-boot.js) and previews taken from the scheme itself', () => {
     for (const t of THEMES) {
       expect(t.id).toMatch(/^[a-z]{2,24}$/)

@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
       disable: mode === 'artifact',
       registerType: 'autoUpdate',
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'icons/*.png', 'img/*.jpg'],
+      includeAssets: ['favicon.png', 'icons/*.png', 'img/*.jpg'],
       manifest: {
         name: 'Harmony OS',
         short_name: 'Harmony',

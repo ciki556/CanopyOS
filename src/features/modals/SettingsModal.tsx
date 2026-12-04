@@ -1,8 +1,9 @@
-/** The settings sheet (the round gear button): colour scheme, where data is kept, backup, locking, example data, photo credits. */
+/** The settings sheet (the round gear button): colour scheme, icon style, where data is kept, backup, locking, example data, photo credits. */
 import { Backup } from '../../components/Backup'
 import { Icon } from '../../components/Icon'
 import { Modal } from '../../components/Modal'
 import { CREDITS } from '../../lib/constants'
+import { ICON_PREVIEW, ICON_STYLES, setIconStyle, useIconStyle } from '../../lib/iconStyle'
 import { setTheme, THEMES, useTheme } from '../../lib/theme'
 import { clearExamples, closeModal, hasExamples, lockNow, useStore } from '../../lib/store'
 
@@ -31,11 +32,35 @@ function SchemePicker() {
   )
 }
 
+/** The icon styles: the same icons with thick or thin lines, each previewed at its own weight. Applies at once. */
+function IconStylePicker() {
+  const current = useIconStyle()
+  return (
+    <section className="set-sec">
+      <h3 id="icons-h">Icon style</h3>
+      <div className="schemes" role="group" aria-labelledby="icons-h">
+        {ICON_STYLES.map((st) => (
+          <button key={st.id} type="button" className="scheme" aria-pressed={current === st.id} onClick={() => setIconStyle(st.id)}>
+            <span className={`scheme-sw icon-sw w-${st.weight}`} aria-hidden="true">
+              {ICON_PREVIEW.map((n) => (
+                <Icon key={n} n={n} s={22} />
+              ))}
+            </span>
+            <b>{st.name}</b>
+            <small>{st.mood}</small>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function SettingsModal() {
   const s = useStore()
   return (
     <Modal title="Settings" onClose={closeModal}>
       <SchemePicker />
+      <IconStylePicker />
       <section className="set-sec">
         <h3>Your data</h3>
         <p className="set-note">

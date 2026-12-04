@@ -105,6 +105,14 @@
   --f-mono: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --r: 22px;
   --r-sm: 14px;
+
+  /* icon line weights on the icons' 24-unit grid: Rounded Bold (the default) and Soft Line (Settings) */
+  --icon-bold: 2.4;
+  --icon-line: 1.4;
+  --icon-stroke: var(--icon-bold);
+}
+html[data-icons="line"] {
+  --icon-stroke: var(--icon-line);
 }
 * {
   box-sizing: border-box;
@@ -200,6 +208,7 @@ a {
 .ic {
   flex: none;
   display: block;
+  stroke-width: var(--icon-stroke);
 }
 
 /* Items of the page column keep their own height. */

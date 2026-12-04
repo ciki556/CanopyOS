@@ -2,12 +2,14 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App'
+import { applyIconStyle, storedIconStyle } from './lib/iconStyle'
 import { applyTheme, storedTheme } from './lib/theme'
 import { fitViewport } from './lib/viewport'
 import './styles/index.css'
 
 // Also done by public/theme-boot.js before the first paint; this sets the theme colour for the status bar.
 applyTheme(storedTheme())
+applyIconStyle(storedIconStyle())
 fitViewport()
 
 createRoot(document.getElementById('root')!).render(

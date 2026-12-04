@@ -513,6 +513,96 @@ test.describe('layout', () => {
     expect(await page.evaluate(() => localStorage.getItem('canopy-os:theme'))).toBeNull()
   })
 
+  test('the icon style switches every icon between thick and thin lines, and is kept on a fresh start', async ({ page }) => {
+    const look = () =>
+      page.evaluate(() => {
+        const ic = (sel: string) => getComputedStyle(document.querySelector(sel)!).strokeWidth
+        return {
+          attr: document.documentElement.getAttribute('data-icons'),
+          dock: ic('.dock .ic'),
+          header: ic('.app-head .ic'),
+          stored: localStorage.getItem('canopy-os:icons'),
+        }
+      })
+    await open(page)
+    expect(await look()).toEqual({ attr: null, dock: '2.4px', header: '2.4px', stored: null })
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const bold = page.getByRole('button', { name: /^Rounded Bold/ })
+    const line = page.getByRole('button', { name: /^Soft Line/ })
+    await expect(bold).toHaveAttribute('aria-pressed', 'true')
+    // each card previews its own weight, whatever is chosen
+    const preview = (b: typeof bold) => b.locator('.ic').first().evaluate((el) => getComputedStyle(el).strokeWidth)
+    expect([await preview(bold), await preview(line)]).toEqual(['2.4px', '1.4px'])
+    await line.click()
+    await expect(line).toHaveAttribute('aria-pressed', 'true')
+    await expect(bold).toHaveAttribute('aria-pressed', 'false')
+    expect([await preview(bold), await preview(line)]).toEqual(['2.4px', '1.4px'])
+    await page.keyboard.press('Escape')
+    expect(await look()).toEqual({ attr: 'line', dock: '1.4px', header: '1.4px', stored: 'line' })
+
+    // A fresh start shows it from the first frame: already set on the PIN screen, before anything is unlocked.
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-icons'))).toBe('line')
+    await enter(page)
+    expect(await look()).toEqual({ attr: 'line', dock: '1.4px', header: '1.4px', stored: 'line' })
+
+    // Back to the default: nothing is left behind.
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await bold.click()
+    await page.keyboard.press('Escape')
+    expect(await look()).toEqual({ attr: null, dock: '2.4px', header: '2.4px', stored: null })
+  })
+
+  test('the logo next to the name follows the colour scheme, on Home and on the PIN screen', async ({ page }) => {
+    const logo = (sel: string) =>
+      page.locator(`${sel} .logo img`).evaluate(async (img: HTMLImageElement) => {
+        await img.decode()
+        return `${img.getAttribute('src')} ${img.naturalWidth}`
+      })
+    await open(page)
+    expect(await logo('.app-head')).toBe('img/logo-sage.jpg 240')
+    for (const [name, id] of [['Dusk', 'dusk'], ['Lagoon', 'lagoon'], ['Mist', 'mist'], ['Volt', 'volt']] as const) {
+      await page.getByRole('button', { name: 'Settings' }).click()
+      await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+      await page.keyboard.press('Escape')
+      expect(await logo('.app-head')).toBe(`img/logo-${id}.jpg 240`)
+    }
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    expect(await logo('.lock-brand')).toBe('img/logo-volt.jpg 240')
+  })
+
+  test('the icon on the phone and in the browser tab is the purple H', async ({ page }) => {
+    await open(page)
+    const icons = await page.evaluate(async () => {
+      const look = async (href: string) => {
+        const img = new Image()
+        img.src = href
+        await img.decode()
+        const c = document.createElement('canvas')
+        c.width = img.naturalWidth
+        c.height = img.naturalHeight
+        const ctx = c.getContext('2d')!
+        ctx.drawImage(img, 0, 0)
+        const d = ctx.getImageData(0, 0, c.width, c.height).data
+        let r = 0, g = 0, b = 0
+        for (let i = 0; i < d.length; i += 4) [r, g, b] = [r + d[i], g + d[i + 1], b + d[i + 2]]
+        return { size: img.naturalWidth, purple: r > g * 1.3 && b > g * 1.3 }
+      }
+      const link = (rel: string) => document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)!.getAttribute('href')!
+      return { phone: await look(link('apple-touch-icon')), tab: await look(link('icon')) }
+    })
+    expect(icons).toEqual({ phone: { size: 180, purple: true }, tab: { size: 64, purple: true } })
+  })
+
+  test('an unknown icon style is ignored', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('canopy-os:icons', 'x" onload="alert(1)'))
+    await open(page)
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-icons'))).toBeNull()
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.dock .ic')!).strokeWidth)).toBe('2.4px')
+  })
+
   test('the dark scheme turns the whole app dark, the browser bar and the strip behind an iPhone clock too', async ({ page }) => {
     await open(page)
     await page.getByRole('button', { name: 'Settings' }).click()

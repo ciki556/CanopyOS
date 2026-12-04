@@ -2,7 +2,22 @@
 import type { ReactNode } from 'react'
 import { WEEKDAYS, MONTHS } from '../lib/dates'
 import { openModal } from '../lib/store'
+import { THEMES, useTheme } from '../lib/theme'
 import { Icon } from './Icon'
+
+/**
+ * The app's logo, the H, in the colours of the scheme in use (public/img/logo-<scheme>.jpg). The icon on the
+ * phone's home screen is always the purple one (public/icons).
+ */
+export function AppLogo({ className }: { className?: string }) {
+  const current = useTheme()
+  const scheme = THEMES.some((t) => t.id === current) ? current : 'sage'
+  return (
+    <span className={className ? `logo ${className}` : 'logo'}>
+      <img src={`img/logo-${scheme}.jpg`} alt="" />
+    </span>
+  )
+}
 
 /** The round settings button used on every screen (opens the settings sheet). */
 export function SettingsButton() {
@@ -13,16 +28,14 @@ export function SettingsButton() {
   )
 }
 
-/** Home's header: the round photo, the greeting and the app's name, quick add and settings. */
+/** Home's header: the logo, the greeting and the app's name, quick add and settings. */
 export function GreetingHeader() {
   const now = new Date()
   const hour = now.getHours()
   const greeting = hour < 5 ? 'Late night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
   return (
     <header className="app-head">
-      <span className="avatar">
-        <img src="img/avatar.jpg" alt="" />
-      </span>
+      <AppLogo />
       <div className="greet">
         <small>
           {greeting} · {WEEKDAYS[now.getDay()].slice(0, 3)} {now.getDate()} {MONTHS[now.getMonth()].slice(0, 3)}
