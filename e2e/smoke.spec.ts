@@ -460,9 +460,10 @@ test.describe('layout', () => {
   test('a colour scheme picked in Settings recolours everything, the browser bar too, and is kept on this device', async ({ page }) => {
     const look = () =>
       page.evaluate(() => ({
-        scheme: document.documentElement.getAttribute('data-theme'),
+        scheme: document.documentElement.getAttribute('data-scheme'),
         accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
-        top: getComputedStyle(document.body).backgroundColor,
+        // what an iPhone shows behind the clock, read with no dialog open (a dialog dims it)
+        top: document.querySelector('[role=dialog]') ? 'dimmed' : getComputedStyle(document.body).backgroundColor,
         bar: document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content,
       }))
     await open(page)
@@ -473,6 +474,9 @@ test.describe('layout', () => {
     await dusk.click()
     await expect(dusk).toHaveAttribute('aria-pressed', 'true')
     await expect(sage).toHaveAttribute('aria-pressed', 'false')
+    expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'dimmed', bar: '#eee4ff' })
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
     expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'rgb(238, 228, 255)', bar: '#eee4ff' })
 
     // A fresh start shows it from the first frame, on the PIN screen too (before anything is unlocked).
@@ -484,12 +488,14 @@ test.describe('layout', () => {
     await enter(page)
     await page.getByRole('button', { name: 'Settings' }).click()
     await sage.click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
     expect(await look()).toEqual({ scheme: null, accent: '#97ba77', top: 'rgb(230, 239, 220)', bar: '#e6efdc' })
     expect(await page.evaluate(() => localStorage.getItem('canopy-os:theme'))).toBeNull()
   })
 
   test('an unknown or tampered scheme name falls back to the default colours', async ({ page }) => {
-    const scheme = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'))
+    const scheme = () => page.evaluate(() => document.documentElement.getAttribute('data-scheme'))
     await page.addInitScript(() => {
       if (sessionStorage.getItem('tampered')) return
       sessionStorage.setItem('tampered', '1')
@@ -503,6 +509,35 @@ test.describe('layout', () => {
     await enter(page)
     expect(await scheme()).toBeNull()
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#97ba77')
+  })
+
+  test('with a dialog open, the colour behind an iPhone clock is dimmed like the page, and comes back after', async ({ page }) => {
+    const strip = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    await open(page)
+    expect(await strip()).toBe('rgb(230, 239, 220)')
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Settings' })
+    await expect(dialog).toBeVisible()
+    // 34% of the text colour over the top colour, the same as the veil over the page
+    const [r, g] = (await strip()).match(/[\d.]+/g)!.map(Number)
+    expect(Math.round(r)).toBeLessThan(180)
+    expect(g).toBeGreaterThan(r)
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await expect(dialog).toBeHidden()
+    expect(await strip()).toBe('rgb(230, 239, 220)')
+  })
+
+  test('on a small phone a tall sheet stops short of the top of the screen and scrolls inside', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 647 })
+    await open(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Settings' })
+    await expect(dialog).toBeVisible()
+    const m = await dialog.evaluate((el) => ({ top: el.getBoundingClientRect().top, scrolls: el.scrollHeight > el.clientHeight }))
+    expect(m.top).toBeGreaterThanOrEqual(47)
+    expect(m.scrolls).toBe(true)
+    await dialog.getByRole('button', { name: 'Lock now' }).scrollIntoViewIfNeeded()
+    await expect(dialog.getByRole('button', { name: 'Lock now' })).toBeInViewport()
   })
 
   test('the page itself cannot scroll, so it cannot be dragged past its top or bottom', async ({ page }) => {

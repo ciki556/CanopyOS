@@ -4,7 +4,11 @@ A personal dashboard that runs in the browser: habits, projects and tasks, quart
 timer, and **Stat Check**, an RPG-style self-assessment with a training mode. It works on a phone
 like an app (add it to the home screen) and keeps working offline.
 
-(It used to be called Canopy OS. The web address, the saved data and old backup files are unchanged and still work.)
+(It used to be called Canopy OS. The web address, the saved data and old backup files are unchanged and still work.
+An icon already on an iPhone home screen keeps its old name, because iOS cannot rename one. To get the new name:
+export a backup in the old icon and check the file was saved, add the site to the home screen again from Safari,
+open the new icon and import the backup, and only then remove the old icon. Removing an icon erases everything
+saved in it.)
 
 Everything you enter is stored **on your device, in the browser**, encrypted and locked with a PIN.
 There is no account and no server.
@@ -48,7 +52,7 @@ change or reset the PIN from inside the app, so someone who finds the public lin
 - **The lock needs a secure page:** the published site (https) or `localhost`. Opened over plain http
   (for example the dev server's "Network" address on your phone), the browser offers no encryption, so
   the app runs without a PIN and stores data unencrypted.
-- Small non-personal settings (timer lengths, reminder time, the last tab you used) are stored unencrypted.
+- Small non-personal settings (timer lengths, reminder time, the last tab you used, the colour scheme) are stored unencrypted.
 - The copy that runs inside Claude as an artifact has no PIN; it is behind your Claude login instead.
 
 The site also ships a content security policy (only its own scripts may run), and every push is
@@ -61,7 +65,8 @@ checked with `npm audit` and GitHub code scanning (CodeQL).
 3. Open it from the new icon. It now runs full screen and works without a connection.
 
 Installing matters for more than looks: iPhones delete the saved data of websites you have not
-opened for a week, but not of apps added to the home screen.
+opened for a week, but not of apps added to the home screen. An app on the home screen keeps its data
+to itself, though: removing its icon deletes all of it, so export a backup first.
 
 **Back up now and then.** In Settings (the round gear button at the top of every screen) use *Export backup*
 to save a file, and *Import backup* to restore it or move to another device.

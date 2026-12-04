@@ -1,6 +1,7 @@
 /**
  * Colour schemes. Each one is a set of CSS variables in src/styles/themes.css, switched on with
- * <html data-theme="...">; the default (sage) is the set in base.css itself. The choice is a small,
+ * <html data-scheme="...">; the default (sage) is the set in base.css itself. (Not data-theme: the Claude artifact viewer
+ * writes its own light/dark value into that one after the page loads.) The choice is a small,
  * non-personal setting kept on this device (unencrypted, like the timer lengths) and applied by
  * public/theme-boot.js before the page first paints, so a fresh start never flashes the default colours.
  */
@@ -30,8 +31,8 @@ export function storedTheme(): string {
  */
 export function applyTheme(id: string): void {
   const root = document.documentElement
-  if (id === DEFAULT_THEME || !known(id)) root.removeAttribute('data-theme')
-  else root.setAttribute('data-theme', id)
+  if (id === DEFAULT_THEME || !known(id)) root.removeAttribute('data-scheme')
+  else root.setAttribute('data-scheme', id)
   const top = getComputedStyle(root).getPropertyValue('--top').trim()
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
   if (meta && top) meta.content = top
@@ -51,7 +52,7 @@ export function setTheme(id: string): void {
 }
 
 const listeners = new Set<() => void>()
-const current = (): string => document.documentElement.getAttribute('data-theme') ?? DEFAULT_THEME
+const current = (): string => document.documentElement.getAttribute('data-scheme') ?? DEFAULT_THEME
 
 /** The scheme being shown, for the picker in Settings. */
 export function useTheme(): string {

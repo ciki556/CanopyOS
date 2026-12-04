@@ -1,11 +1,11 @@
 /* Colour schemes other than the default (sage, whose colours are the ones in base.css), switched on with
-   <html data-theme="...">: see src/lib/theme.ts. Each sets the whole palette: the accent ramp, the filled
+   <html data-scheme="...">: see src/lib/theme.ts. Each sets the whole palette: the accent ramp, the filled
    buttons, the page and its glow, cards and lines, text and the gray tag. The other tag colours, the project
    colours and the amber marker stay the same in every scheme. --top is the colour of the very top of the
    screen, which on an iPhone also fills the strip behind the clock, so it is kept light (dark clock text). */
 
 /* Lagoon: Clear sea-blue water over warm sand: fresh, bright and calm. */
-html[data-theme="lagoon"] {
+html[data-scheme="lagoon"] {
   --accent-50: #eff9fd;
   --accent-100: #d9f2fa;
   --accent-200: #ace0f1;
@@ -31,12 +31,16 @@ html[data-theme="lagoon"] {
   --fg: #122125;
   --fg-2: #556c74;
   --fg-3: #728890;
-  --t-gray-bg: #ecf4f6;
-  --t-gray-fg: #445960;
+  /* "Not started" in a plain grey, so it stays clearly apart from "Done", which follows the blue accent */
+  --t-gray-bg: #efefef;
+  --t-gray-fg: #545454;
+  /* "In progress" in royal blue, for the same reason */
+  --t-blue-bg: #e3e8fd;
+  --t-blue-fg: #2a47b8;
 }
 
 /* Dusk: An evening sky: soft lilac and peach light around a deep plum. */
-html[data-theme="dusk"] {
+html[data-scheme="dusk"] {
   --accent-50: #fbf3fb;
   --accent-100: #f8e4f8;
   --accent-200: #ecc6ed;
@@ -67,7 +71,7 @@ html[data-theme="dusk"] {
 }
 
 /* Mist: A quiet slate blue on a pale silver page, like early morning mist. */
-html[data-theme="mist"] {
+html[data-scheme="mist"] {
   --accent-50: #f1f8fc;
   --accent-100: #e0eff8;
   --accent-200: #c3dceb;
@@ -93,6 +97,10 @@ html[data-theme="mist"] {
   --fg: #142026;
   --fg-2: #596a74;
   --fg-3: #7a8a94;
-  --t-gray-bg: #eef3f7;
-  --t-gray-fg: #485861;
+  /* "Not started" in a plain grey, so it stays clearly apart from "Done", which follows the blue accent */
+  --t-gray-bg: #efefef;
+  --t-gray-fg: #545454;
+  /* "In progress" in royal blue, for the same reason */
+  --t-blue-bg: #e3e8fd;
+  --t-blue-fg: #2a47b8;
 }

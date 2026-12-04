@@ -126,7 +126,7 @@ export function ResultsScreen({ run, previous, isLatest, onRetake, onTrain, onSh
           Strongest: {strongest[0].name} and {strongest[1].name}
         </h3>
         <p className="res-note">
-          Green bars are your stats; amber marks the three to train.
+          Each bar is one of your stats; amber marks the three to train.
           {previous ? ' The last column is the change since your previous run.' : ''}
         </p>
         <ul className={'res-stats' + (previous ? ' has-delta' : '')}>

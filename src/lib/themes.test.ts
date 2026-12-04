@@ -5,7 +5,7 @@ import baseCss from '../styles/base.css?raw'
 import themesCss from '../styles/themes.css?raw'
 import { THEMES } from './themes'
 
-/** The variables of one CSS block, e.g. the :root block of base.css or html[data-theme="dusk"]. */
+/** The variables of one CSS block, e.g. the :root block of base.css or html[data-scheme="dusk"]. */
 function vars(css: string, selector: string): Record<string, string> {
   const start = css.indexOf(`${selector} {`)
   if (start < 0) return {}
@@ -14,7 +14,7 @@ function vars(css: string, selector: string): Record<string, string> {
 }
 
 const sage = vars(baseCss, ':root')
-const scheme = (id: string) => (id === 'sage' ? sage : { ...sage, ...vars(themesCss, `html[data-theme="${id}"]`) })
+const scheme = (id: string) => (id === 'sage' ? sage : { ...sage, ...vars(themesCss, `html[data-scheme="${id}"]`) })
 
 /** Everything a scheme has to set, so no colour of the default scheme leaks into another one. */
 const PALETTE = [
@@ -38,13 +38,58 @@ const contrast = (a: string, b: string): number => {
   return (hi + 0.05) / (lo + 0.05)
 }
 
+/** How different two colours look (CIEDE2000; about 2 is barely visible, 6 and more is plainly different). */
+function deltaE(a: string, b: string): number {
+  const lab = (hex: string) => {
+    const [r, g, bl] = rgb(hex).map((v) => {
+      const c = v / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116)
+    const x = f((0.4124564 * r + 0.3575761 * g + 0.1804375 * bl) / 0.95047)
+    const y = f(0.2126729 * r + 0.7151522 * g + 0.072175 * bl)
+    const z = f((0.0193339 * r + 0.119192 * g + 0.9503041 * bl) / 1.08883)
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
+  }
+  const deg = Math.PI / 180
+  const [L1, a1, b1] = lab(a)
+  const [L2, a2, b2] = lab(b)
+  const Cb = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2
+  const G = 0.5 * (1 - Math.sqrt(Cb ** 7 / (Cb ** 7 + 25 ** 7)))
+  const [p1, p2] = [(1 + G) * a1, (1 + G) * a2]
+  const [C1, C2] = [Math.hypot(p1, b1), Math.hypot(p2, b2)]
+  const hue = (bb: number, aa: number) => ((Math.atan2(bb, aa) / deg) + 360) % 360
+  const [h1, h2] = [hue(b1, p1), hue(b2, p2)]
+  let dh = C1 * C2 ? h2 - h1 : 0
+  if (dh > 180) dh -= 360
+  else if (dh < -180) dh += 360
+  const dH = 2 * Math.sqrt(C1 * C2) * Math.sin((dh * deg) / 2)
+  const Lm = (L1 + L2) / 2
+  const Cm = (C1 + C2) / 2
+  let hm = h1 + h2
+  if (C1 * C2) hm = Math.abs(h1 - h2) > 180 ? (h1 + h2 + (h1 + h2 < 360 ? 360 : -360)) / 2 : (h1 + h2) / 2
+  const T = 1 - 0.17 * Math.cos((hm - 30) * deg) + 0.24 * Math.cos(2 * hm * deg) + 0.32 * Math.cos((3 * hm + 6) * deg) - 0.2 * Math.cos((4 * hm - 63) * deg)
+  const SL = 1 + (0.015 * (Lm - 50) ** 2) / Math.sqrt(20 + (Lm - 50) ** 2)
+  const SC = 1 + 0.045 * Cm
+  const SH = 1 + 0.015 * Cm * T
+  const RT = -Math.sin(2 * 30 * Math.exp(-(((hm - 275) / 25) ** 2)) * deg) * 2 * Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7))
+  return Math.sqrt(((L2 - L1) / SL) ** 2 + ((C2 - C1) / SC) ** 2 + (dH / SH) ** 2 + RT * ((C2 - C1) / SC) * (dH / SH))
+}
+
+/** A scheme's value for a variable, following var(--x) references (e.g. --t-green-bg is var(--accent-100)). */
+const value = (v: Record<string, string>, name: string): string => {
+  const raw = v[name]
+  const ref = /^var\((--[\w-]+)\)$/.exec(raw ?? '')
+  return ref ? value(v, ref[1]) : raw
+}
+
 describe('colour schemes', () => {
   it('lists the default and three more, each with a CSS block that sets the whole palette', () => {
     expect(THEMES.map((t) => t.id)).toEqual(['sage', 'lagoon', 'dusk', 'mist'])
-    const blocks = [...themesCss.matchAll(/html\[data-theme="([a-z]+)"\]/g)].map((m) => m[1])
+    const blocks = [...themesCss.matchAll(/html\[data-scheme="([a-z]+)"\]/g)].map((m) => m[1])
     expect(blocks).toEqual(THEMES.slice(1).map((t) => t.id))
     for (const t of THEMES) {
-      const own = t.id === 'sage' ? sage : vars(themesCss, `html[data-theme="${t.id}"]`)
+      const own = t.id === 'sage' ? sage : vars(themesCss, `html[data-scheme="${t.id}"]`)
       for (const name of PALETTE) expect(own[name], `${t.id} sets ${name}`).toMatch(/^#[0-9a-f]{6}$|^\d{1,3}, \d{1,3}, \d{1,3}$/)
     }
   })
@@ -71,6 +116,27 @@ describe('colour schemes', () => {
       check('--accent-700', '--accent-100', 4.5) // the "Done" tag
       check('--accent-600', '--surface', 3)
       check('--t-gray-fg', '--t-gray-bg', 4.5)
+    }
+  })
+
+  it('keeps the status tags (Not started, In progress, Done) and the priority tags (High, Medium, Low) easy to tell apart', () => {
+    // "Done" and "Low" use the green tone, which follows the scheme's accent; the others are fixed or set per scheme.
+    const trios = [
+      ['gray', 'blue', 'green'],
+      ['red', 'amber', 'green'],
+    ]
+    for (const t of THEMES) {
+      const v = scheme(t.id)
+      for (const trio of trios)
+        for (const [i, x] of trio.entries())
+          for (const y of trio.slice(i + 1)) {
+            const fill = deltaE(value(v, `--t-${x}-bg`), value(v, `--t-${y}-bg`))
+            const text = deltaE(value(v, `--t-${x}-fg`), value(v, `--t-${y}-fg`))
+            expect(fill, `${t.id}: ${x} and ${y} fills`).toBeGreaterThanOrEqual(6)
+            expect(text, `${t.id}: ${x} and ${y} text`).toBeGreaterThanOrEqual(10)
+          }
+      for (const tone of ['gray', 'blue', 'green', 'red', 'amber'])
+        expect(contrast(value(v, `--t-${tone}-fg`), value(v, `--t-${tone}-bg`)), `${t.id}: ${tone} tag text`).toBeGreaterThanOrEqual(4.5)
     }
   })
 
