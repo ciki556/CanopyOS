@@ -92,9 +92,14 @@
 .shell {
   padding-top: calc(12px + env(safe-area-inset-top, 0px));
 }
+/* The running focus timer above the other tabs' header. With no timer it takes no room at all (not even the
+   page's gap), so every tab's header sits at the same height as Home's. */
 .topbar {
   display: flex;
   justify-content: center;
+}
+.topbar:empty {
+  display: none;
 }
 .topbar:not(:empty) {
   margin-bottom: 4px;

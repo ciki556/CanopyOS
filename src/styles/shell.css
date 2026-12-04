@@ -85,6 +85,8 @@
 .screen-head {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
+  /* as tall as Home's header (its 48px photo), so the round buttons sit at the same height on every tab */
+  grid-auto-rows: minmax(48px, auto);
   align-items: center;
   gap: 10px;
   padding: 6px 0 2px;

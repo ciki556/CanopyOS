@@ -442,6 +442,25 @@ test.describe('layout', () => {
     await expect(page.locator('.app-head')).toBeVisible()
   })
 
+  test('every tab’s header sits exactly where Home’s does, the same height, so nothing jumps between tabs', async ({ page }) => {
+    await open(page)
+    const box = async (selector: string) => {
+      const b = (await page.locator(selector).boundingBox())!
+      return { top: b.y, height: b.height }
+    }
+    const home = await box('.app-head')
+    for (const [tab, heading] of [
+      ['Habits', 'Habits'],
+      ['Projects', 'Projects'],
+      ['Goals', 'Goals'],
+      ['Stats', 'Stat Check'],
+    ] as const) {
+      await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: tab }).click()
+      await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
+      expect(await box('.screen-head'), tab).toEqual(home)
+    }
+  })
+
   test('the design is light, built from the green accent', async ({ page }) => {
     await open(page)
     const m = await page.evaluate(() => {
