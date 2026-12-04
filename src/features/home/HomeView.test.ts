@@ -25,7 +25,7 @@ beforeEach(() => resetForTests())
 describe('HomeView', () => {
   it('shows the header, search, chips and an empty Today on a fresh workspace', () => {
     const html = render()
-    expect(html).toContain('<b>Canopy OS</b>')
+    expect(html).toContain('<b>Harmony OS</b>')
     expect(html).toContain('id="home-search"')
     expect(html).toContain('placeholder="Search tasks, habits, goals…"')
     const chips = [...html.matchAll(/<button type="button" class="chip-tab" aria-pressed="(true|false)">.*?<\/svg>([^<]+)<\/button>/g)]

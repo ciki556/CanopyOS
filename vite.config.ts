@@ -45,8 +45,8 @@ export default defineConfig(({ mode }) => ({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/*.png', 'img/*.jpg'],
       manifest: {
-        name: 'Canopy OS',
-        short_name: 'Canopy',
+        name: 'Harmony OS',
+        short_name: 'Harmony',
         description: 'Habits, projects, goals, a focus timer and Stat Check in one personal dashboard.',
         theme_color: '#f6f8f4',
         background_color: '#f6f8f4',

@@ -208,7 +208,7 @@ describe('buildIcs', () => {
     expect(lines(ics)).toEqual([
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Canopy OS//Daily check-in//EN',
+      'PRODID:-//Harmony OS//Daily check-in//EN',
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       'UID:daily-check-in-2000@canopy-os',
@@ -217,7 +217,7 @@ describe('buildIcs', () => {
       'DTEND:20261129T200500',
       'RRULE:FREQ=DAILY',
       'SUMMARY:Check in on your quests',
-      "DESCRIPTION:Open Canopy OS and check in on today's quests. Missing one day is fine. Missing two in a row breaks the chain.",
+      "DESCRIPTION:Open Harmony OS and check in on today's quests. Missing one day is fine. Missing two in a row breaks the chain.",
       'TRANSP:TRANSPARENT',
       'BEGIN:VALARM',
       'ACTION:DISPLAY',
@@ -415,7 +415,7 @@ describe('showReminder', () => {
     vi.stubGlobal('navigator', { serviceWorker: { getRegistration: async () => ({ showNotification }) } })
     await expect(showReminder(2)).resolves.toBe(true)
     expect(showNotification).toHaveBeenCalledTimes(1)
-    expect(showNotification.mock.calls[0][0]).toBe('Canopy OS')
+    expect(showNotification.mock.calls[0][0]).toBe('Harmony OS')
     expect(showNotification.mock.calls[0][1]).toMatchObject({ body: '2 quests left to check in today.' })
     expect(shown).toEqual([])
   })
@@ -425,7 +425,7 @@ describe('showReminder', () => {
     vi.stubGlobal('navigator', { serviceWorker: { getRegistration: async () => undefined } })
     await expect(showReminder(1)).resolves.toBe(true)
     expect(shown).toHaveLength(1)
-    expect(shown[0].title).toBe('Canopy OS')
+    expect(shown[0].title).toBe('Harmony OS')
     expect(shown[0].options).toMatchObject({ body: '1 quest left to check in today.' })
   })
 
@@ -518,7 +518,7 @@ describe('ReminderWatcher', () => {
 describe('ReminderSettings', () => {
   const render = (pendingCount = 2) => renderToStaticMarkup(createElement(ReminderSettings, { pendingCount }))
   const LIMIT =
-    'A website can only notify you while Canopy OS is open or was used recently. For a reminder that always arrives, add it to your calendar.'
+    'A website can only notify you while Harmony OS is open or was used recently. For a reminder that always arrives, add it to your calendar.'
 
   beforeEach(() => {
     vi.stubGlobal('localStorage', memoryStorage())

@@ -1,11 +1,13 @@
-# Canopy OS
+# Harmony OS
 
 A personal dashboard that runs in the browser: habits, projects and tasks, quarterly goals, a focus
 timer, and **Stat Check**, an RPG-style self-assessment with a training mode. It works on a phone
 like an app (add it to the home screen) and keeps working offline.
 
-Everything you enter is stored **on your device, in the browser**, encrypted and locked with a PIN you
-choose. There is no account and no server.
+(It used to be called Canopy OS. The web address, the saved data and old backup files are unchanged and still work.)
+
+Everything you enter is stored **on your device, in the browser**, encrypted and locked with a PIN.
+There is no account and no server.
 
 ## The five tabs
 

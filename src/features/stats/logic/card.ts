@@ -308,7 +308,7 @@ function drawPage(ctx: Ctx): void {
   glow(ctx, CARD_W * 0.2, CARD_H, CARD_W * 0.78, C.glowMint)
 }
 
-/** As the app's header: the round photo, then "Stat Check · date" over "Canopy OS". */
+/** As the app's header: the round photo, then "Stat Check · date" over "Harmony OS". */
 function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): void {
   const C = CARD_COLORS
   const L = LAYOUT
@@ -340,9 +340,9 @@ function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): voi
   fitFont(ctx, line, 600, 26, DISPLAY, textW)
   ctx.fillStyle = C.fg2
   ctx.fillText(line, textX, cy - 22)
-  fitFont(ctx, 'Canopy OS', 800, 44, DISPLAY, textW)
+  fitFont(ctx, 'Harmony OS', 800, 44, DISPLAY, textW)
   ctx.fillStyle = C.fg
-  ctx.fillText('Canopy OS', textX, cy + 20)
+  ctx.fillText('Harmony OS', textX, cy + 20)
 }
 
 /** The white sheet with its soft shadow. */

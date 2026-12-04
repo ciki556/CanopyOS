@@ -18,7 +18,7 @@ export function Backup() {
   }, [picked])
 
   const exportBackup = async () => {
-    const ok = await saveFile(new Blob([exportData()], { type: 'application/json' }), `canopy-os-backup-${today()}.json`)
+    const ok = await saveFile(new Blob([exportData()], { type: 'application/json' }), `harmony-os-backup-${today()}.json`)
     toast(ok ? 'Backup saved.' : "Couldn't save the backup file here.")
   }
 
