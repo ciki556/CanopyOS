@@ -513,6 +513,54 @@ test.describe('layout', () => {
     expect(await page.evaluate(() => localStorage.getItem('canopy-os:theme'))).toBeNull()
   })
 
+  test('the icon style switches every icon between thick and thin lines, and is kept on a fresh start', async ({ page }) => {
+    const look = () =>
+      page.evaluate(() => {
+        const ic = (sel: string) => getComputedStyle(document.querySelector(sel)!).strokeWidth
+        return {
+          attr: document.documentElement.getAttribute('data-icons'),
+          dock: ic('.dock .ic'),
+          header: ic('.app-head .ic'),
+          stored: localStorage.getItem('canopy-os:icons'),
+        }
+      })
+    await open(page)
+    expect(await look()).toEqual({ attr: null, dock: '2.4px', header: '2.4px', stored: null })
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const bold = page.getByRole('button', { name: /^Rounded Bold/ })
+    const line = page.getByRole('button', { name: /^Soft Line/ })
+    await expect(bold).toHaveAttribute('aria-pressed', 'true')
+    // each card previews its own weight, whatever is chosen
+    const preview = (b: typeof bold) => b.locator('.ic').first().evaluate((el) => getComputedStyle(el).strokeWidth)
+    expect([await preview(bold), await preview(line)]).toEqual(['2.4px', '1.4px'])
+    await line.click()
+    await expect(line).toHaveAttribute('aria-pressed', 'true')
+    await expect(bold).toHaveAttribute('aria-pressed', 'false')
+    expect([await preview(bold), await preview(line)]).toEqual(['2.4px', '1.4px'])
+    await page.keyboard.press('Escape')
+    expect(await look()).toEqual({ attr: 'line', dock: '1.4px', header: '1.4px', stored: 'line' })
+
+    // A fresh start shows it from the first frame: already set on the PIN screen, before anything is unlocked.
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-icons'))).toBe('line')
+    await enter(page)
+    expect(await look()).toEqual({ attr: 'line', dock: '1.4px', header: '1.4px', stored: 'line' })
+
+    // Back to the default: nothing is left behind.
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await bold.click()
+    await page.keyboard.press('Escape')
+    expect(await look()).toEqual({ attr: null, dock: '2.4px', header: '2.4px', stored: null })
+  })
+
+  test('an unknown icon style is ignored', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('canopy-os:icons', 'x" onload="alert(1)'))
+    await open(page)
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-icons'))).toBeNull()
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.dock .ic')!).strokeWidth)).toBe('2.4px')
+  })
+
   test('the dark scheme turns the whole app dark, the browser bar and the strip behind an iPhone clock too', async ({ page }) => {
     await open(page)
     await page.getByRole('button', { name: 'Settings' }).click()

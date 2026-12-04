@@ -52,7 +52,7 @@ change or reset the PIN from inside the app, so someone who finds the public lin
 - **The lock needs a secure page:** the published site (https) or `localhost`. Opened over plain http
   (for example the dev server's "Network" address on your phone), the browser offers no encryption, so
   the app runs without a PIN and stores data unencrypted.
-- Small non-personal settings (timer lengths, reminder time, the last tab you used, the colour scheme) are stored unencrypted.
+- Small non-personal settings (timer lengths, reminder time, the last tab you used, the colour scheme, the icon style) are stored unencrypted.
 - The copy that runs inside Claude as an artifact has no PIN; it is behind your Claude login instead.
 
 The site also ships a content security policy (only its own scripts may run), and every push is

@@ -181,6 +181,21 @@
   color: var(--fg-2);
 }
 
+/* icon styles (Settings): the same cards, with a few icons drawn at each weight as the preview */
+.icon-sw {
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--card-2);
+  color: var(--fg);
+}
+.icon-sw.w-bold {
+  --icon-stroke: var(--icon-bold);
+}
+.icon-sw.w-line {
+  --icon-stroke: var(--icon-line);
+}
+
 /* add sheet */
 .quick-list {
   list-style: none;
