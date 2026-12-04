@@ -2,6 +2,6 @@
 try {
   var scheme = localStorage.getItem('canopy-os:theme')
   if (scheme && /^[a-z]{2,24}$/.test(scheme) && scheme !== 'sage') document.documentElement.setAttribute('data-theme', scheme)
-} catch (e) {
+} catch {
   // storage blocked: the default colours show
 }
