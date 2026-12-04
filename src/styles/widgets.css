@@ -75,6 +75,7 @@
 }
 .backup-confirm .btn:disabled {
   opacity: 0.55;
+  filter: var(--off-filter);
   cursor: default;
 }
 

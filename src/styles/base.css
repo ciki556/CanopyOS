@@ -41,6 +41,24 @@
   --page-art-size: 100% 100lvh;
   --surface: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.78);
+  /* the thin bright rim of the frosted pills and cards, and the top edge of the bottom bar */
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  /* the bottom bar's frosted fill */
+  --dock-bg: rgba(255, 255, 255, 0.92);
+  /* the shade behind dialogs: this colour at this strength over the page */
+  --scrim-color: var(--fg);
+  --scrim-mix: 34%;
+  /* text or a rim drawn right on the plain accent (the fullest habit-map step, today's done day) */
+  --ink-on-accent: var(--accent-800);
+  /* the same rim while the pointer is on that done day (today's, in the training chain) */
+  --ink-on-accent-hover: var(--accent-700);
+  /* how a disabled button is toned down on top of fading it (a dark scheme greys it out), and the same
+     button under the pointer or just after a tap (a phone keeps :hover on the last thing tapped) */
+  --off-filter: none;
+  --off-filter-hover: brightness(1.05);
+  /* how strongly the radar charts fill their shape with the accent, and the History charts their area */
+  --radar-fill: 0.3;
+  --area-fill: 0.32;
   --panel: #ffffff;
   --card: #f3f6f1;
   --card-2: #ecefe8;

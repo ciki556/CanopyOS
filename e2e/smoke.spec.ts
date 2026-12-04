@@ -494,6 +494,37 @@ test.describe('layout', () => {
     expect(await page.evaluate(() => localStorage.getItem('canopy-os:theme'))).toBeNull()
   })
 
+  test('the dark scheme turns the whole app dark, the browser bar and the strip behind an iPhone clock too', async ({ page }) => {
+    await open(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await page.getByRole('button', { name: /^Volt/ }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
+    const m = await page.evaluate(() => {
+      const css = (el: Element) => getComputedStyle(el)
+      const card = document.querySelector('.proj-card, .card, .hero')
+      return {
+        scheme: document.documentElement.getAttribute('data-scheme'),
+        colorScheme: css(document.documentElement).colorScheme,
+        strip: css(document.body).backgroundColor,
+        bar: document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content,
+        text: css(document.body).color,
+        card: card ? css(card).backgroundColor : null,
+      }
+    })
+    expect(m).toEqual({ scheme: 'volt', colorScheme: 'dark', strip: 'rgb(11, 11, 9)', bar: '#0b0b09', text: 'rgb(245, 243, 230)', card: expect.any(String) })
+    expect(m.card).not.toBe('rgb(255, 255, 255)')
+    // and it is still the scheme after a fresh start
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 11, 9)')
+    // the disabled Unlock button is greyed out, not a dim mustard, and stays grey under the pointer (or a tap)
+    const go = page.locator('.lock-go')
+    await expect(go).toBeDisabled()
+    await go.hover()
+    expect(await go.evaluate((el) => getComputedStyle(el).filter)).toBe('grayscale(1) brightness(0.8)')
+  })
+
   test('an unknown or tampered scheme name falls back to the default colours', async ({ page }) => {
     const scheme = () => page.evaluate(() => document.documentElement.getAttribute('data-scheme'))
     await page.addInitScript(() => {

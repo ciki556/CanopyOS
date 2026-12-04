@@ -25,6 +25,7 @@ import {
   schemeColors,
   statColumns,
   WEB_FLOOR,
+  webFillAlpha,
   webPoints,
   webShare,
 } from './card'
@@ -343,7 +344,7 @@ describe('card layout', () => {
     expect(CARD_COLORS.moss).toBe('#97ba77')
     expect(CARD_COLORS.amber).toBe('#e3a63e')
     for (const [key, value] of Object.entries(CARD_COLORS)) {
-      expect(value).toMatch(key === 'glowRgb' || key === 'shadowRgb' ? /^\d+, \d+, \d+$/ : /^#[0-9a-f]{6}$/)
+      expect(value).toMatch(key === 'glowRgb' || key === 'shadowRgb' ? /^\d+, \d+, \d+$/ : key === 'radarFill' ? /^0\.\d+$/ : /^#[0-9a-f]{6}$/)
     }
   })
 
@@ -356,6 +357,19 @@ describe('card layout', () => {
     expect(c.fg).toBe(CARD_COLORS.fg)
     expect(gradeColors('S', c)).toEqual({ bg: CARD_COLORS.moss700, fg: CARD_COLORS.onAccent })
     expect(Object.keys(CARD_VARS).sort()).toEqual(Object.keys(CARD_COLORS).sort())
+  })
+
+  it('takes the radar fill from the scheme as the built CSS writes it, and draws it in proportion', () => {
+    // the production CSS is minified, so a dark scheme's 0.16 reads back as '.16'
+    for (const [given, kept] of [['.16', '.16'], ['0.16', '0.16'], ['1', '1'], ['16%', '0.3'], ['1.5', '0.3'], ['', '0.3']]) {
+      expect(schemeColors((name) => (name === '--radar-fill' ? given : '')).radarFill, given).toBe(kept)
+    }
+    expect(webFillAlpha(CARD_COLORS.radarFill)).toBe(0x57)
+    expect(webFillAlpha('.3')).toBe(0x57)
+    expect(webFillAlpha('.16')).toBe(0x2e)
+    expect(webFillAlpha('1')).toBe(0xff)
+    expect(webFillAlpha('0')).toBe(0)
+    expect(webFillAlpha('junk')).toBe(0x57)
   })
 
   it('keeps the text readable on the white sheet', () => {

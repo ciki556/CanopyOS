@@ -294,6 +294,10 @@
   box-shadow: var(--shadow);
   min-width: 0;
 }
+/* the quest's side bar is the "to train" colour, the same one as the low stats above it */
+.res-quest h4.bar-l {
+  --c: var(--amber);
+}
 .res-quest h4 {
   display: flex;
   align-items: center;
@@ -482,6 +486,7 @@
 }
 .sc .btn:disabled {
   opacity: 0.5;
+  filter: var(--off-filter);
   cursor: default;
 }
 .sc-hint {

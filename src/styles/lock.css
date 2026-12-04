@@ -51,7 +51,7 @@
   padding: 26px 22px 22px;
   border-radius: 28px;
   background: var(--surface-glass);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--glass-edge);
   box-shadow: var(--shadow-lg);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
@@ -111,8 +111,14 @@
 }
 .lock-go:disabled {
   opacity: 0.55;
+  filter: var(--off-filter);
   box-shadow: none;
   cursor: default;
+}
+/* stronger than .btn.pri:hover, which would otherwise brighten it back to the accent (a phone keeps :hover
+   on Unlock after a wrong PIN, when the button is disabled again) */
+.btn.pri.lock-go:disabled:hover {
+  filter: var(--off-filter-hover);
 }
 .lock-form > .btn:not(.lock-go) {
   justify-content: center;

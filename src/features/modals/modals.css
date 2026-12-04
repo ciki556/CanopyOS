@@ -268,8 +268,8 @@
   width: 11px;
   height: 6px;
   margin: -5px 0 0 -6px;
-  border-left: 2.5px solid var(--surface);
-  border-bottom: 2.5px solid var(--surface);
+  border-left: 2.5px solid #ffffff;
+  border-bottom: 2.5px solid #ffffff;
   transform: rotate(-45deg);
 }
 

@@ -458,7 +458,7 @@
   background-color: var(--accent);
 }
 .hb-heat button.l3 {
-  color: var(--accent-800);
+  color: var(--ink-on-accent);
   font-weight: 700;
 }
 .hb-heat button.l4,

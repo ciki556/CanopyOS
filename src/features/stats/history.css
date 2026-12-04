@@ -276,7 +276,7 @@
 }
 .trend-fill-top {
   stop-color: var(--accent);
-  stop-opacity: 0.32;
+  stop-opacity: var(--area-fill);
 }
 .trend-fill-bottom {
   stop-color: var(--accent);

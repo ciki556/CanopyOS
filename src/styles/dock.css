@@ -20,11 +20,11 @@
   align-items: center;
   padding: 10px max(14px, env(safe-area-inset-right, 0px)) calc(10px + max(0px, env(safe-area-inset-bottom, 0px) - 6px))
     max(14px, env(safe-area-inset-left, 0px));
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--dock-bg);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   border-radius: 28px 28px 0 0;
-  box-shadow: 0 -10px 30px -16px rgba(var(--shadow-rgb), 0.28), 0 -1px 0 rgba(255, 255, 255, 0.9) inset;
+  box-shadow: 0 -10px 30px -16px rgba(var(--shadow-rgb), 0.28), 0 -1px 0 var(--glass-edge) inset;
 }
 .dock-item {
   justify-self: center;
