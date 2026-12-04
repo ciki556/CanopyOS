@@ -104,6 +104,59 @@
   color: var(--accent-600);
 }
 
+/* colour schemes (Settings) */
+.schemes {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.scheme {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 8px 10px;
+  border-radius: 18px;
+  border: 2px solid transparent;
+  background: var(--card);
+  color: var(--fg);
+  text-align: left;
+}
+.scheme[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.scheme-sw {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 52px;
+  margin-bottom: 5px;
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(var(--shadow-rgb), 0.08);
+}
+.scheme-sw i {
+  width: 28px;
+  height: 12px;
+  border-radius: 999px;
+}
+.scheme-sw i + i {
+  width: 12px;
+}
+.scheme b {
+  font: 700 14px/1.25 var(--f-display);
+  padding: 0 2px;
+}
+.scheme small {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--fg-2);
+}
+
 /* add sheet */
 .quick-list {
   list-style: none;
@@ -135,7 +188,7 @@
   height: 40px;
   border-radius: 13px;
   background: var(--accent-grad);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--glow);
 }
 .quick-txt {

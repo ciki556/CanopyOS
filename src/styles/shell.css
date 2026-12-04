@@ -67,7 +67,7 @@
 }
 .round-btn.green {
   background: var(--accent-grad);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--glow);
 }
 .round-btn.sm {
@@ -157,7 +157,7 @@
   text-decoration: none;
 }
 .chip.live {
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent-grad);
   box-shadow: var(--glow);
 }
@@ -195,7 +195,7 @@
 .chip-tab[aria-pressed="true"] {
   background: var(--accent-grad);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--glow);
 }
 
@@ -236,7 +236,7 @@
 .tab[aria-selected="true"] {
   background: var(--accent-grad);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--glow);
 }
 
@@ -396,7 +396,7 @@
 .date-pill[aria-current="date"] {
   background: var(--accent-grad);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--glow);
 }
 .date-pill.today:not(.on):not([aria-pressed="true"]) {
@@ -424,7 +424,7 @@
 }
 .btn.pri {
   background: var(--accent-grad);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--glow);
 }
 .btn.pri:hover {

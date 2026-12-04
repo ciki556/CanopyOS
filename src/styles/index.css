@@ -1,5 +1,6 @@
 /* Order matters: tokens and base first, shared pieces, then each feature, responsive rules last. */
 @import './base.css';
+@import './themes.css';
 @import './shell.css';
 @import './components.css';
 @import './widgets.css';

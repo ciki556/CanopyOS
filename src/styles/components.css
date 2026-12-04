@@ -16,7 +16,7 @@
 .ck:checked {
   background: var(--accent-grad);
   border-color: transparent;
-  box-shadow: 0 4px 10px -4px rgba(121, 159, 86, 0.8);
+  box-shadow: 0 4px 10px -4px rgba(var(--glow-rgb), 0.8);
 }
 .ck:checked::after {
   content: "";
@@ -353,7 +353,7 @@ select.pillsel.t-none {
   inset: 0;
   overscroll-behavior: none;
   z-index: 50;
-  background: rgba(28, 33, 23, 0.34);
+  background: color-mix(in srgb, var(--fg) 34%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   display: grid;
