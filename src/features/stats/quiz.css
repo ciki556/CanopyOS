@@ -1,42 +1,42 @@
-/* Stat Check quiz: one big white card per question, the live stat web in a card under it.
-   The answers are large white cards with a round number badge; the chosen one fills green and glows. */
+/* Stat Check quiz: one glass card per question, the live stat web in a card under it.
+   The answers are tall glass rows with a round number badge; the chosen one becomes the light pill. */
 .qz {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 18px;
+  gap: 16px;
 }
 .qz-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  padding: 20px 18px;
-  border-radius: 26px;
-  box-shadow: var(--shadow-lg);
+  padding: 20px 18px 16px;
 }
 
-/* progress: a thin green bar over "Question N of 32 ... 25%" */
+/* progress: a light-pill bar over "Question N of 32 ... 25%" */
 .qz-top {
   display: grid;
   gap: 10px;
 }
 .qz-bar {
-  height: 6px;
+  height: 8px;
 }
 .qz-bar i {
-  transition: width 0.3s ease;
+  transition: width var(--t-med) var(--ease);
 }
 .qz-meta {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: var(--fg-3);
+  color: var(--text-3);
 }
 .qz-meta span:first-child {
-  color: var(--fg-2);
+  color: var(--text-2);
+  font-weight: 500;
 }
 
 /* The question. It is re-created for every question, which replays the entrance. */
@@ -51,13 +51,11 @@
   gap: 12px;
   animation: qz-in 0.2s ease-out both;
 }
-.qz-ask .pill {
-  padding: 4px 12px;
-  font-size: 12.5px;
-}
 .qz-q {
-  font: 800 clamp(21px, 5.6vw, 25px) / 1.25 var(--f-display);
-  letter-spacing: -0.02em;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   text-wrap: balance;
   overflow-wrap: anywhere;
   /* focused by script so the new question is read out; it is not a control, so no focus ring */
@@ -77,37 +75,42 @@
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 60px;
-  padding: 12px 14px 12px 12px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
-  color: var(--fg);
+  min-height: 64px;
+  padding: 12px 16px 12px 14px;
+  border: 1px solid var(--rim-2);
+  border-radius: 22px;
+  background: var(--fill-1);
+  color: var(--text);
   font-size: 15px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-weight: 400;
+  line-height: 21px;
   text-align: left;
-  box-shadow: var(--shadow);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.15s, box-shadow 0.15s, border-color 0.15s;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: background-color var(--t-fast), border-color var(--t-fast), transform 120ms;
 }
 /* Hover only where there is a real pointer: on touch screens it would stick to the next question. */
 @media (hover: hover) {
   .opt:hover {
-    border-color: var(--accent-200);
-    background: var(--accent-50);
+    background: var(--fill-2);
+    border-color: var(--rim-control);
   }
 }
 .opt:active {
-  background: var(--accent-50);
+  background: var(--fill-3);
+  transform: scale(0.985);
 }
 .opt.on {
   border-color: transparent;
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  font-weight: 600;
-  box-shadow: var(--glow);
+  background: var(--pill);
+  color: var(--on-accent);
+  font-weight: 500;
+  box-shadow: var(--shadow-pill);
+}
+.opt.on:focus-visible {
+  outline-color: var(--text);
 }
 .opt .qz-text {
   flex: 1;
@@ -115,40 +118,54 @@
   overflow-wrap: anywhere;
 }
 .opt .ic {
-  color: var(--moss-ink);
+  flex: none;
+  color: var(--on-accent);
 }
 /* The number badge (and the key that picks this answer on a keyboard). */
 .qz-key {
   flex: none;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--accent-50);
-  color: var(--accent-700);
-  font: 700 14px/1 var(--f-display);
+  background: var(--fill-2);
+  border: 1px solid var(--rim-2);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 500;
 }
 .opt.on .qz-key {
-  background: color-mix(in srgb, var(--moss-ink) 28%, transparent);
-  color: var(--moss-ink);
+  background: var(--on-accent);
+  border-color: transparent;
+  color: var(--pill-from);
 }
 
 .qz-row,
 .qz-card .st-note {
   margin-top: 0;
 }
-/* Back / Pause are borderless: pull them out so their icons line up with the card's text edge. */
+/* Back / Pause: two ghost pills sharing the row */
 .qz-row {
-  margin-left: -10px;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
 }
 .qz-row .btn {
-  padding-inline: 10px 14px;
+  flex: 1 1 0;
+  min-height: 46px;
+  background: var(--fill-round);
+  border: 1px solid var(--rim-2);
+  color: var(--text);
+}
+.qz-row .btn:hover {
+  background: var(--fill-2);
 }
 
 /* the live stat web under the question */
 .qz-side .st-level .n {
-  font-size: 24px;
+  font-size: 28px;
 }
 
 @keyframes qz-in {
@@ -165,10 +182,15 @@
 
 @media (max-width: 380px) {
   .qz-card {
-    padding: 18px 14px;
+    padding: 18px 14px 14px;
+  }
+  .qz-q {
+    font-size: 20px;
+    line-height: 28px;
   }
   .opt {
     gap: 12px;
+    padding-inline: 12px 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -179,5 +201,8 @@
   .qz-bar i,
   .opt {
     transition: none;
+  }
+  .opt:active {
+    transform: none;
   }
 }

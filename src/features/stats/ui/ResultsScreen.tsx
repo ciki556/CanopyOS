@@ -66,36 +66,40 @@ export function ResultsScreen({ run, previous, isLatest, onRetake, onTrain, onSh
       <section className="panel res-hero" aria-label="Character sheet">
         <div className="res-top">
           <div className="res-id">
-            <p className="res-eyebrow">Character sheet</p>
-            <p className="res-lv">{`Lv. ${level(v)}`}</p>
+            <p className="res-eyebrow">{`Character sheet · ${when}`}</p>
             <p className="res-class">{className(v)}</p>
-            <p className="meta res-when">
-              <span>
-                <Icon n="cal" s={14} />
-                Checked {when}
-              </span>
-              <span>
-                <Icon n="trophy" s={14} />
-                <span className="res-sr">Strongest stat: </span>
-                {strongest[0].name} {v[strongest[0].key]}
-              </span>
-            </p>
           </div>
           <span className="res-badge" aria-hidden="true">
-            <Icon n="stats" s={26} />
+            <Icon n="stats" s={24} />
           </span>
         </div>
+        <div className="res-level">
+          <p className="res-lv">{`Lv. ${level(v)}`}</p>
+          <div className="bar res-lv-bar" aria-hidden="true">
+            <i style={{ width: `${Math.max(2, level(v))}%` }} />
+          </div>
+          <span className="res-lv-max num" aria-hidden="true">
+            100
+          </span>
+        </div>
+        <p className="res-copy-text">
+          Your level is the average of your ten stats. Strongest is{' '}
+          <b>
+            {strongest[0].name} ({v[strongest[0].key]})
+          </b>
+          , then {strongest[1].name} ({v[strongest[1].key]}).
+        </p>
         <div className="res-actions">
           <button type="button" className="btn pri" ref={shareButton} onClick={() => setSharing(true)}>
-            <Icon n="share" s={15} />
+            <Icon n="share" s={16} />
             Share card
           </button>
           <button type="button" className="btn res-copy" onClick={copyStats}>
-            <Icon n={copied ? 'check' : 'copy'} s={15} />
+            <Icon n={copied ? 'check' : 'copy'} s={16} />
             {copied ? 'Copied' : 'Copy my stats'}
           </button>
           <button type="button" className="btn ghost" onClick={onRetake}>
-            <Icon n="reset" s={15} />
+            <Icon n="reset" s={16} />
             Retake
           </button>
         </div>
@@ -185,7 +189,7 @@ export function ResultsScreen({ run, previous, isLatest, onRetake, onTrain, onSh
         </div>
         {onTrain ? (
           <button type="button" className="btn pri res-train" onClick={onTrain}>
-            <Icon n="flame" s={15} />
+            <Icon n="flame" s={16} />
             Start training
           </button>
         ) : null}

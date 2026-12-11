@@ -11,7 +11,7 @@ import { StatWeb } from './StatWeb'
 
 const TOTAL = QUESTIONS.length
 
-/** The test at a glance, drawn as a row of day-pill-like tiles. */
+/** The test at a glance, drawn as a row of four tiles. */
 const FACTS: readonly { label: string; value: string }[] = [
   { label: 'Questions', value: String(TOTAL) },
   { label: 'Minutes', value: '8' },
@@ -47,9 +47,8 @@ export function StartScreen({ onStart, onContinue, onSeeLast }: StartScreenProps
         </p>
         <ul className="st-facts" aria-label="The test at a glance">
           {FACTS.map((f, i) => (
-            <li key={f.label} className={'date-pill' + (i === 0 ? ' on' : '')}>
+            <li key={f.label} className={i === 0 ? 'on' : undefined}>
               <small>{f.label}</small>
-              <span className="rule" aria-hidden="true" />
               <b>{f.value}</b>
             </li>
           ))}
@@ -58,12 +57,12 @@ export function StartScreen({ onStart, onContinue, onSeeLast }: StartScreenProps
           {resumable ? (
             <>
               <button type="button" className="btn pri" onClick={onContinue}>
-                <Icon n="play" s={14} />
+                <Icon n="play" s={16} />
                 {`Continue (${answeredCount(s.statQuiz)}/${TOTAL})`}
               </button>
               <button
                 type="button"
-                className={sure ? 'btn danger' : 'btn'}
+                className={sure ? 'btn danger' : 'btn ghost'}
                 onClick={() => (sure ? onStart() : setSure(true))}
                 onBlur={() => setSure(false)}
               >
@@ -72,7 +71,7 @@ export function StartScreen({ onStart, onContinue, onSeeLast }: StartScreenProps
             </>
           ) : (
             <button type="button" className="btn pri" disabled={!s.ready} onClick={onStart}>
-              <Icon n={latest ? 'reset' : 'play'} s={14} />
+              <Icon n={latest ? 'reset' : 'play'} s={16} />
               {latest ? 'Retake the test' : 'Start'}
             </button>
           )}
