@@ -27,7 +27,8 @@ describe('GoalsView', () => {
   it('shows the year, this quarter first as the big card, then the rest of the year', () => {
     const html = render()
     expect(html).toContain('<h1>Goals</h1>')
-    expect(html).toContain(`<span class="num year">${year}</span><small>This year · No goals yet</small>`)
+    expect(html).toContain('<p class="title-1">This year · No goals yet</p>')
+    expect(html).toContain(`<span class="num year" aria-live="polite">${year}</span>`)
     expect(html).toContain('aria-label="Previous year"')
     expect(html).toContain('aria-label="Next year"')
     expect(html).toContain('<h2 id="gl-rest-h">Rest of the year</h2>')
@@ -60,10 +61,10 @@ describe('GoalsView', () => {
       ],
     })
     const html = render()
-    expect(html).toContain('<small>This year · 1 of 4 goals done</small>')
+    expect(html).toContain('<p class="title-1">This year · 1 of 4 goals done</p>')
     const panel = card(html, other)
     expect([...panel.matchAll(/<span class="grow">([^<]*)<\/span>/g)].map((m) => m[1])).toEqual(['First', 'Second', 'Third'])
-    expect(panel).toContain('<span class="num q-pct">33%</span>')
+    expect(panel).toContain('<span class="pill num q-pct">33%</span>')
     expect(panel).toContain('<i style="width:33%"></i>')
     expect(panel).toContain('<li class="done"><label class="hit"><input type="checkbox" class="ck lg" aria-label="Second" checked=""/>')
     expect(panel).toContain('aria-label="Remove Second"')
@@ -85,7 +86,7 @@ describe('GoalsView', () => {
 
   it('draws the wheel of life with a slider per area under it', () => {
     const html = render()
-    expect(html).toContain('<h2 id="wheel-h">Wheel of life</h2></span></div>')
+    expect(html).toContain('<h2 id="wheel-h">Wheel of life</h2><p class="aside">Score each area from 1 to 10</p>')
     expect(html).toContain('<p class="wheel-hint">1 = neglected · 10 = thriving</p>')
     expect(html).toContain('aria-label="Wheel of life. Health not scored')
     for (const a of AREAS) {
@@ -99,7 +100,7 @@ describe('GoalsView', () => {
     const day = addDaysYmd(today(), -3)
     resetForTests({ wheel: { scores: { health: 7, mind: 10 }, updated: day } })
     const html = render()
-    expect(html).toContain(`<span class="aside">Updated ${fmtDay(day)}</span>`)
+    expect(html).toContain(`<p class="aside">Updated ${fmtDay(day)}</p>`)
     expect(html).toContain('<div class="slider"><label for="wheel-health">Health</label><input id="wheel-health" type="range" min="1" max="10" step="1" value="7"/><span class="num">7</span>')
     expect(html).toContain('id="wheel-mind" type="range" min="1" max="10" step="1" value="10"/><span class="num">10</span>')
     expect(html).toContain('<div class="slider unset"><label for="wheel-money">Money</label><input id="wheel-money" type="range" min="1" max="10" step="1" value="1"/><span class="num">–</span>')

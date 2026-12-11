@@ -8,7 +8,7 @@ import { QuarterPanel } from './QuarterPanel'
 import { QUARTERS } from './quarters'
 import { WheelPanel } from './WheelPanel'
 
-/** "This year · 3 of 8 done" under the year number. */
+/** "This year · 3 of 8 done": line 1 of the title, over the heading. */
 function yearNote(year: number, thisYear: number, total: number, done: number): string {
   const which = year === thisYear ? 'This year' : year === thisYear - 1 ? 'Last year' : year === thisYear + 1 ? 'Next year' : ''
   const count = total ? `${done} of ${total} ${total === 1 ? 'goal' : 'goals'} done` : 'No goals yet'
@@ -27,17 +27,16 @@ export function GoalsView() {
 
   return (
     <>
-      <ScreenHeader title="Goals" />
-      <div className="gl-year">
+      <ScreenHeader title="Goals" sub={yearNote(year, thisYear, ofYear.length, done)} />
+      <div className="gl-year" role="group" aria-label="Year">
         <button type="button" className="round-btn sm" aria-label="Previous year" onClick={() => setYear(year - 1)}>
-          <Icon n="left" s={16} />
+          <Icon n="left" s={18} />
         </button>
-        <div className="gl-year-t">
-          <span className="num year">{year}</span>
-          <small>{yearNote(year, thisYear, ofYear.length, done)}</small>
-        </div>
+        <span className="num year" aria-live="polite">
+          {year}
+        </span>
         <button type="button" className="round-btn sm" aria-label="Next year" onClick={() => setYear(year + 1)}>
-          <Icon n="right" s={16} />
+          <Icon n="right" s={18} />
         </button>
       </div>
       {current ? <QuarterPanel year={year} q={current} now /> : null}

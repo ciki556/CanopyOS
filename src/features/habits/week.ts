@@ -21,6 +21,13 @@ export function longDate(day: string): string {
   return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
 }
 
+/** "Tuesday, 1 Dec" for the title line; the year is added outside the current one ("Monday, 29 Dec 2025"). */
+export function titleDate(day: string, thisYear: number = new Date().getFullYear()): string {
+  const d = parseYmd(day)
+  const y = d.getFullYear()
+  return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}${y === thisYear ? '' : ` ${y}`}`
+}
+
 /** "Tuesday 1 December", for labels that read out a day. */
 export function dayName(day: string): string {
   const d = parseYmd(day)

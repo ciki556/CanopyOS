@@ -15,7 +15,7 @@ interface Props {
   title: string
   /** shown instead of a number for unscored axes */
   placeholder?: string
-  /** CSS colour of the shape; defaults to the orchid accent */
+  /** CSS colour of the shape; defaults to the scheme's accent */
   color?: string
   /** axis keys to mark with the amber accent (e.g. the stats to train) */
   marked?: readonly string[]
@@ -47,11 +47,11 @@ export function Radar({ axes, values, max, title, placeholder = '–', color = '
   return (
     <svg className="radar" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. ${summary}`}>
       {[0.2, 0.4, 0.6, 0.8, 1].map((s) => (
-        <polygon key={s} points={ring(s)} fill="none" style={{ stroke: s === 1 ? 'var(--line-2)' : 'var(--line)' }} strokeWidth={1} />
+        <polygon key={s} points={ring(s)} fill="none" style={{ stroke: s === 1 ? 'var(--radar-rim, var(--rim-2))' : 'var(--radar-grid, var(--divider))' }} strokeWidth={1} />
       ))}
       {axes.map((a, i) => {
         const [x, y] = point(i, 1)
-        return <line key={a.key} x1={CX} y1={CY} x2={x} y2={y} style={{ stroke: 'var(--line)' }} strokeWidth={1} />
+        return <line key={a.key} x1={CX} y1={CY} x2={x} y2={y} style={{ stroke: 'var(--radar-grid, var(--divider))' }} strokeWidth={1} />
       })}
       {has ? (
         <polygon
@@ -66,7 +66,7 @@ export function Radar({ axes, values, max, title, placeholder = '–', color = '
         if (v == null) return null
         const [x, y] = point(i, share(a.key))
         return (
-          <circle key={a.key} cx={x} cy={y} r={4} style={{ fill: marked.includes(a.key) ? 'var(--amber)' : color, stroke: 'var(--surface)' }} strokeWidth={2}>
+          <circle key={a.key} cx={x} cy={y} r={4} style={{ fill: marked.includes(a.key) ? 'var(--radar-mark, var(--c-amber))' : color, stroke: 'var(--radar-dot-ring, var(--bg))' }} strokeWidth={2}>
             <title>{`${a.label}: ${v} of ${max}`}</title>
           </circle>
         )

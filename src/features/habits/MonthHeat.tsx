@@ -11,7 +11,7 @@ interface Props {
   onPick: (day: string) => void
 }
 
-/** A month at a glance: each day is shaded by the share of habits done (light to full green). */
+/** A month at a glance: each day is shaded by the share of habits done (faint to the full accent). */
 export function MonthHeat({ selected, onPick }: Props) {
   const s = useStore()
   const [[year, month], setMonth] = useState<[number, number]>(() => {
@@ -31,19 +31,19 @@ export function MonthHeat({ selected, onPick }: Props) {
       <div className="label">
         <span className="hb-title">
           <span className="hb-ico" aria-hidden="true">
-            <Icon n="cal" s={18} />
+            <Icon n="cal" s={20} />
           </span>
           <h2>Calendar</h2>
         </span>
         <span className="hb-monthnav">
           <button type="button" className="round-btn sm" aria-label="Previous month" onClick={() => move(-1)}>
-            <Icon n="left" s={15} />
+            <Icon n="left" s={18} />
           </button>
           <span className="num">
             {MONTHS[month].slice(0, 3)} {year}
           </span>
           <button type="button" className="round-btn sm" aria-label="Next month" onClick={() => move(1)}>
-            <Icon n="right" s={15} />
+            <Icon n="right" s={18} />
           </button>
         </span>
       </div>

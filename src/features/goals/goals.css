@@ -1,6 +1,7 @@
-/* Goals tab, after the reference's home screen: the year between two small round arrows, the quarter we are
-   in as the big hero card (filled "Now" pill, big progress number), the year's other quarters as white cards
-   with a coloured bar left of the title, then the wheel-of-life card. Colours come only from base.css tokens. */
+/* Goals tab, in the glass style: the year between two round arrows, the quarter we are in as the hero card
+   (a lit "visual well" with the Now tag, Q4 and the big %, fact tags under it), the year's other quarters as
+   glass cards with a coloured bar left of the title, then the wheel of life with its radar in a well.
+   Colours come only from the shared tokens (base.css / themes.css). */
 
 /* ---------- the year ---------- */
 .gl-year {
@@ -8,79 +9,69 @@
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 8px;
+  margin: 4px 0 -2px;
 }
 .gl-year .round-btn {
-  position: relative;
   justify-self: center;
-  color: var(--fg-2);
 }
-/* 32px to look at, 44px to tap */
-.gl-year .round-btn::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-}
-.gl-year-t {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  line-height: 1.25;
-  min-width: 0;
-}
-.gl-year-t .year {
-  font: 800 22px/1.15 var(--f-display);
+.gl-year .year {
+  justify-self: center;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 400;
   letter-spacing: -0.02em;
-  color: var(--fg);
-}
-.gl-year-t small {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
 
 /* ---------- quarter cards ---------- */
 .quarter {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   align-content: start;
-  padding: 18px;
 }
 .quarter-h {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  min-height: 28px;
+  min-height: 30px;
 }
 .q-name {
-  font: 500 13px/1.3 var(--f-body);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
   min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
 }
 .q-name b {
-  font: 800 17px/1.2 var(--f-display);
-  letter-spacing: -0.01em;
-  color: var(--fg);
-  margin-right: 4px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--text);
 }
 .q-name .muted {
-  font-weight: 600;
+  color: var(--text-3);
 }
 .q-pct {
   flex: none;
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
 }
 
-/* the quarter we are in: the big card at the top */
+/* the quarter we are in: the hero card, its numbers in a lit well like the reference's photo */
 .quarter.now {
-  gap: 14px;
-  padding: 20px 18px 18px;
-  background:
-    radial-gradient(90% 70% at 100% 0%, var(--accent-50) 0%, transparent 70%),
-    var(--surface);
-  box-shadow: var(--shadow-lg);
+  gap: 16px;
+}
+.q-well {
+  display: grid;
+  gap: 18px;
+  padding: 18px 18px 20px;
+  border-radius: var(--r-visual);
+  background: var(--visual-bg);
+  box-shadow: var(--highlight);
 }
 .q-hero {
   display: flex;
@@ -91,112 +82,114 @@
 .q-id {
   display: grid;
   justify-items: start;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
 }
-.now-pill {
-  padding: 4px 12px;
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: var(--glow);
-  font-weight: 700;
+/* "Now": the light pill as a tag */
+.pill.now-pill {
+  min-height: 30px;
+  padding: 0 14px;
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
+}
+.quarter.now .q-name {
+  display: grid;
+  gap: 6px;
 }
 .quarter.now .q-name b {
-  display: block;
-  font-size: 34px;
+  font-size: 40px;
   line-height: 1;
-  letter-spacing: -0.03em;
-  margin: 0 0 4px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--visual-ink);
 }
 .quarter.now .q-name .muted {
-  font-size: 13.5px;
-  color: var(--fg-2);
+  color: var(--visual-text-2);
 }
 .q-big {
   flex: none;
   display: grid;
   justify-items: end;
+  gap: 6px;
   text-align: right;
 }
 .q-big b {
-  font: 800 34px/1 var(--f-display);
-  letter-spacing: -0.03em;
-  color: var(--accent-700);
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--visual-ink);
 }
 .q-big small {
-  margin-top: 4px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--visual-text-2);
 }
-.q-bar {
-  height: 10px;
+.q-well .bar {
+  background: var(--visual-faint);
 }
-.quarter.now .sep {
-  margin: 0;
+/* the facts under the well, as tags (like the reference's "800 sq ft · 4 Beds") */
+.q-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.q-facts .pill,
+.q-pct.pill {
+  min-height: 30px;
+  padding: 0 12px;
+  gap: 6px;
+  background: var(--fill-1);
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--rim-2);
+}
+@media (max-width: 359px) {
+  .q-facts .pill {
+    font-size: 12px;
+  }
 }
 
-/* the goals: round checkboxes, a row per goal with 44px taps */
-.q-goals {
-  gap: 0;
-}
-.q-goals li {
-  gap: 12px;
-  min-height: 48px;
-  padding: 2px 0 2px 2px;
-}
-.q-goals li + li {
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-}
-.q-goals li:hover {
-  background: none;
-}
-.q-goals .hit {
-  padding: 10px;
-  margin: -10px;
-}
-.q-goals .ck {
-  border-radius: 50%;
-}
+/* the goals: a soft row each, a round checkbox, 44px taps */
 .q-goals .ck:focus-visible {
-  outline: 2px solid var(--accent-600);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .q-goals .grow {
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 15px;
+  line-height: 22px;
   padding: 6px 0;
-}
-.q-goals .done .grow {
-  font-weight: 500;
 }
 .q-goals .iconbtn {
   flex: none;
   width: 44px;
   height: 44px;
-  margin-right: -12px;
   border-radius: 50%;
+  color: var(--text-3);
 }
 .quarter .empty {
-  color: var(--fg-3);
-  font-size: 13.5px;
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 20px;
   padding: 0;
 }
 
-/* the add row: one soft field with the Add button inside it */
+/* the add row: one pill field with the Add pill inside it */
 .quarter .add {
   margin-top: 0;
   flex-wrap: nowrap;
   gap: 6px;
-  padding: 3px 3px 3px 14px;
-  border-radius: 16px;
-  background: var(--card);
-  color: var(--fg-3);
+  min-height: 52px;
+  padding: 3px 3px 3px 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rim-control);
+  background: var(--fill-1);
+  color: var(--text-3);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 .quarter .add:focus-within {
-  background: var(--surface);
-  box-shadow: 0 0 0 1.5px var(--accent-200);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .quarter .add input[type="text"],
 .quarter .add input[type="text"]:focus {
@@ -204,15 +197,17 @@
   min-height: 44px;
   padding: 0 4px;
   border: 0;
+  border-radius: 0;
   background: transparent;
-  font-size: 15px;
+  box-shadow: none;
+  font-size: 16px;
 }
 .quarter .add .btn {
   flex: none;
   min-height: 44px;
-  padding: 0 16px;
-  border-radius: 13px;
-  font-size: 13.5px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
 }
 
 /* the year's other quarters: one column on phones, two when there is room */
@@ -238,44 +233,68 @@
 
 /* ---------- wheel of life ---------- */
 .wheel-card {
-  padding: 18px;
+  display: grid;
+  gap: 16px;
 }
-.gl-title {
+.wheel-h {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
-.gl-title h2 {
-  font: inherit;
-  letter-spacing: inherit;
+.wheel-t {
+  min-width: 0;
 }
+.wheel-t h2 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+}
+.wheel-t .aside {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
+}
+/* the card's icon circle, as on Home's tool cards */
 .gl-ico {
   flex: none;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  background: var(--accent-50);
-  color: var(--accent-700);
+  border: 1px solid var(--rim-2);
+  background: var(--fill-2);
+  color: var(--text);
+}
+.wheel-well {
+  padding: 8px 6px 14px;
+  border-radius: var(--r-visual);
+  background: var(--visual-bg);
+  box-shadow: var(--highlight);
+  --radar-grid: var(--visual-faint);
+  --radar-rim: var(--visual-faint);
 }
 .wheel-card .radar {
   max-width: 360px;
 }
 .wheel-card .radar text {
-  font-weight: 600;
+  fill: var(--visual-text-2);
+}
+.wheel-card .radar .v {
+  fill: var(--visual-ink);
 }
 .wheel-hint {
-  margin: 4px 0 14px;
+  margin-top: 2px;
   text-align: center;
-  color: var(--fg-3);
-  font-size: 12.5px;
-  font-weight: 600;
+  color: var(--visual-text-2);
+  font-size: 13px;
+  line-height: 18px;
 }
 .sliders {
   display: grid;
-  gap: 6px 24px;
+  gap: 4px 24px;
 }
 @media (min-width: 521px) {
   .sliders {
@@ -294,26 +313,25 @@
 }
 .slider label {
   grid-area: name;
-  font-weight: 600;
   font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
 }
 .slider .num {
   grid-area: score;
-  min-width: 34px;
-  padding: 1px 9px;
-  border-radius: 999px;
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 700;
-  background: var(--accent-100);
-  color: var(--accent-700);
+  min-width: 2ch;
+  text-align: right;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
 .slider.unset .num {
-  background: var(--card);
-  color: var(--fg-3);
+  color: var(--text-3);
 }
 
-/* the range itself: a soft track filled with the accent up to a round green thumb */
+/* the range: a thin track, filled with the light pill up to a big round thumb */
 .slider input[type="range"] {
   grid-area: track;
   -webkit-appearance: none;
@@ -327,55 +345,57 @@
   --fill: 0%;
 }
 .slider input[type="range"]::-webkit-slider-runnable-track {
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
   background:
-    var(--accent-grad) 0 0 / var(--fill) 100% no-repeat,
-    var(--card-2);
+    var(--pill) 0 0 / var(--fill) 100% no-repeat,
+    var(--fill-3);
 }
 .slider input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
-  height: 24px;
-  margin-top: -8px;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
   border-radius: 50%;
-  border: 3px solid var(--surface);
-  background: var(--accent-grad);
-  box-shadow: var(--glow);
+  border: 0;
+  background: var(--pill-from);
+  box-shadow: var(--shadow-float);
 }
 .slider input[type="range"]::-moz-range-track {
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--card-2);
+  background: var(--fill-3);
 }
 .slider input[type="range"]::-moz-range-progress {
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--accent-grad);
+  background: var(--pill);
 }
 .slider input[type="range"]::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: 3px solid var(--surface);
-  background: var(--accent);
-  box-shadow: var(--glow);
+  border: 0;
+  background: var(--pill-from);
+  box-shadow: var(--shadow-float);
 }
+/* not scored yet: a hollow thumb */
 .slider.unset input[type="range"]::-webkit-slider-thumb {
-  background: var(--surface);
-  border-color: var(--line-2);
-  box-shadow: var(--shadow);
+  background: var(--glass-solid);
+  box-shadow: inset 0 0 0 1.5px var(--rim-control), var(--shadow-float);
 }
 .slider.unset input[type="range"]::-moz-range-thumb {
-  background: var(--surface);
-  border-color: var(--line-2);
-  box-shadow: var(--shadow);
+  background: var(--glass-solid);
+  box-shadow: inset 0 0 0 1.5px var(--rim-control), var(--shadow-float);
 }
-/* shell.css turns the outline off on focused inputs, so the keyboard focus rings the thumb instead */
+/* the global focus outline is off on inputs, so the keyboard focus rings the thumb instead */
 .slider input[type="range"]:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2.5px var(--accent-600), var(--glow);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), var(--shadow-float);
 }
 .slider input[type="range"]:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 2.5px var(--accent-600), var(--glow);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), var(--shadow-float);
+}
+.slider input[type="range"]:focus-visible {
+  outline: none;
 }

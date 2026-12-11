@@ -55,17 +55,19 @@ export function WheelPanel() {
   const scores = wheel.scores ?? {}
   return (
     <section className="panel wheel-card" aria-labelledby="wheel-h">
-      <div className="label">
-        <span className="gl-title">
-          <span className="gl-ico" aria-hidden="true">
-            <Icon n="sun" s={17} />
-          </span>
-          <h2 id="wheel-h">Wheel of life</h2>
+      <div className="wheel-h">
+        <span className="gl-ico" aria-hidden="true">
+          <Icon n="sun" s={22} />
         </span>
-        {wheel.updated ? <span className="aside">Updated {fmtDay(wheel.updated)}</span> : null}
+        <div className="wheel-t">
+          <h2 id="wheel-h">Wheel of life</h2>
+          <p className="aside">{wheel.updated ? `Updated ${fmtDay(wheel.updated)}` : 'Score each area from 1 to 10'}</p>
+        </div>
       </div>
-      <Radar axes={AREAS} values={scores} max={10} title="Wheel of life" />
-      <p className="wheel-hint">1 = neglected · 10 = thriving</p>
+      <div className="wheel-well">
+        <Radar axes={AREAS} values={scores} max={10} title="Wheel of life" />
+        <p className="wheel-hint">1 = neglected · 10 = thriving</p>
+      </div>
       <div className="sliders">
         {AREAS.map((a) => (
           <AreaSlider key={a.key} area={a.key} label={a.label} score={scores[a.key]} />

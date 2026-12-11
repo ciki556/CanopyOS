@@ -9,9 +9,9 @@ import type { Habit } from '../../lib/types'
 import { dayName, days, weekDays, weekRange, weekStartOf } from './week'
 
 /**
- * One habit as a card in the style of the reference's event cards: a colour bar beside the name (the name opens
- * the editor), a small chip with the week's ticks as dots, the big round tick for the selected day on the right,
- * and a grey line with the current streak and the 30-day rate.
+ * One habit as a glass card: a colour bar beside the name (the name opens the editor), a tag with the week's
+ * ticks as dots, the big round tick for the selected day on the right, and a grey footer line with the current
+ * streak and the 30-day rate.
  */
 function HabitCard({ h, day }: { h: Habit; day: string }) {
   const td = today()
@@ -49,11 +49,11 @@ function HabitCard({ h, day }: { h: Habit; day: string }) {
       </div>
       <div className="meta hb-meta">
         <span className={run ? 'hot' : undefined}>
-          <Icon n="flame" s={15} />
+          <Icon n="flame" s={14} />
           {run ? `${run}-day streak` : 'No current streak'}
         </span>
         <span>
-          <Icon n="line" s={15} />
+          <Icon n="line" s={14} />
           {rate30(h)}% in 30 days
         </span>
       </div>
@@ -71,6 +71,9 @@ export function DayHabits({ day }: { day: string }) {
         habits.map((h) => <HabitCard key={h.id} h={h} day={day} />)
       ) : (
         <div className="panel hb-empty">
+          <span className="hb-empty-ic" aria-hidden="true">
+            <Icon n="habit" s={26} />
+          </span>
           <Empty>No habits yet. Add one below, then tick it off each day you do it. Streaks and the calendar fill in from there.</Empty>
         </div>
       )}

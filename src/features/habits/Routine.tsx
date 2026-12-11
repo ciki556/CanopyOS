@@ -16,7 +16,7 @@ export function Routine() {
       <div className="label">
         <span className="hb-title">
           <span className="hb-ico" aria-hidden="true">
-            <Icon n="sun" s={18} />
+            <Icon n="sun" s={20} />
           </span>
           <h2>Morning routine</h2>
         </span>

@@ -34,36 +34,37 @@ export function QuarterPanel({ year, q, now }: Props) {
     <section className={'panel quarter' + (now ? ' now' : '')}>
       {now ? (
         <>
-          <div className="q-hero">
-            <div className="q-id">
-              <span className="pill now-pill">Now</span>
-              <h2 className="q-name">{name}</h2>
+          <div className="q-well">
+            <div className="q-hero">
+              <div className="q-id">
+                <span className="pill now-pill">Now</span>
+                <h2 className="q-name">{name}</h2>
+              </div>
+              <div className="q-big">
+                <b className="num">{stat.pct}%</b>
+                <small>done</small>
+              </div>
             </div>
-            <div className="q-big">
-              <b className="num">{stat.pct}%</b>
-              <small>done</small>
+            <div className="bar q-bar">
+              <i style={{ width: `${stat.pct}%` }} />
             </div>
           </div>
-          <div className="bar q-bar">
-            <i style={{ width: `${stat.pct}%` }} />
-          </div>
-          <div className="meta">
-            <span>
+          <div className="q-facts">
+            <span className="pill">
               <Icon n="flag" s={14} />
               {stat.total ? `${stat.done} of ${stat.total} done` : 'No goals yet'}
             </span>
-            <span>
+            <span className="pill">
               <Icon n="clock" s={14} />
               {daysLeft(year, q)}
             </span>
           </div>
-          <hr className="sep" />
         </>
       ) : (
         <>
           <div className="quarter-h">
             <h3 className={`q-name bar-l c-${QUARTER_COLORS[q - 1]}`}>{name}</h3>
-            {stat.total ? <span className="num q-pct">{stat.pct}%</span> : null}
+            {stat.total ? <span className="pill num q-pct">{stat.pct}%</span> : null}
           </div>
           <div className="bar">
             <i style={{ width: `${stat.pct}%` }} />

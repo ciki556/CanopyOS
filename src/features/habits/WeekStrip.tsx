@@ -1,7 +1,7 @@
 import { Icon } from '../../components/Icon'
 import { addDaysYmd, pad, parseYmd, today, WD } from '../../lib/dates'
 import { useStore } from '../../lib/store'
-import { dayName, doneCount, longDate, shiftWeek, tickRate, weekDays, weekRange, weekStartOf } from './week'
+import { dayName, doneCount, shiftWeek, tickRate, weekDays, weekRange, weekStartOf } from './week'
 
 interface Props {
   /** the selected day, "YYYY-MM-DD" (never later than today) */
@@ -10,9 +10,9 @@ interface Props {
 }
 
 /**
- * The top of the Habits tab, after the reference's schedule screen: the selected day in bold with how many
- * habits are done, the week's range with buttons to the previous and next week, and the week as a row of day
- * pills. The selected day is the filled pill; days still to come are dimmed and can't be picked.
+ * The week as a glass card (the selected day itself is the title's grey first line): the week's range and how
+ * much of it is done between buttons to the previous and next week, then the seven days as pills. The selected
+ * day is the light pill; days still to come are dimmed and can't be picked.
  */
 export function WeekStrip({ day, setDay }: Props) {
   const s = useStore()
@@ -26,19 +26,10 @@ export function WeekStrip({ day, setDay }: Props) {
   const summary = habits.length ? [when, `${tickRate(habits, past)}% done${ws === thisWeek ? ' so far' : ''}`] : [when]
 
   return (
-    <section className="hb-day" id="hb-day">
-      <div className="hb-dateline">
-        <h2>{longDate(day)}</h2>
-        {habits.length ? (
-          <span className="hb-note num">
-            {doneCount(habits, day)} of {habits.length} done
-          </span>
-        ) : null}
-      </div>
-
+    <section className="card hb-day" id="hb-day" aria-label="Week">
       <div className="hb-weeknav">
         <button type="button" className="round-btn sm" aria-label="Previous week" onClick={() => setDay(shiftWeek(day, -1, td))}>
-          <Icon n="left" s={16} />
+          <Icon n="left" s={18} />
         </button>
         <p className="hb-range">
           <b className="num">{weekRange(ws)}</b>
@@ -51,7 +42,7 @@ export function WeekStrip({ day, setDay }: Props) {
           disabled={ws >= thisWeek}
           onClick={() => setDay(shiftWeek(day, 1, td))}
         >
-          <Icon n="right" s={16} />
+          <Icon n="right" s={18} />
         </button>
       </div>
 
