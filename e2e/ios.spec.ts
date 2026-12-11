@@ -67,28 +67,40 @@ test('safe areas: the header clears the status bar, the bottom bar clears the ho
   await ctx.close()
 })
 
-test('safe areas: the status-bar band stays fixed at the top and never covers the header buttons', async ({ browser }) => {
+test('safe areas: the status-bar shade is one solid, fixed bar that iOS can find, clear of the header buttons', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   const page = await notchedPhone(ctx, { top: 59, bottom: 34, left: 0, right: 0 })
   await open(page)
   for (const hash of ['#home', '#habits', '#goals']) {
     await go(page, hash)
-    const band = () =>
+    const shade = () =>
       page.evaluate(() => {
-        const cs = getComputedStyle(document.body, '::before')
+        const el = document.getElementById('status-shade')!
+        const cs = getComputedStyle(el)
         const btn = document.querySelector('.app-head .round-btn, .screen-head .round-btn')!.getBoundingClientRect()
-        return { position: cs.position, top: cs.top, height: parseFloat(cs.height), opacity: cs.opacity, btnTop: btn.top }
+        return {
+          position: cs.position,
+          top: cs.top,
+          height: parseFloat(cs.height),
+          opacity: cs.opacity,
+          image: cs.backgroundImage,
+          mask: cs.maskImage || 'none',
+          opaque: /^rgb\(/.test(cs.backgroundColor),
+          // iOS finds the top edge colour by hit-testing, so the bar itself must be what sits under the clock
+          hit: document.elementFromPoint(195, 20)?.id ?? '',
+          btnTop: btn.top,
+        }
       })
-    // at rest: shown, pinned to the top, exactly the status bar's height, clear of the buttons
-    const atRest = await band()
-    expect(atRest, hash).toMatchObject({ position: 'fixed', top: '0px', height: 59, opacity: '1' })
+    const want = { position: 'fixed', top: '0px', height: 59, opacity: '1', image: 'none', mask: 'none', opaque: true, hit: 'status-shade' }
+    const atRest = await shade()
+    expect(atRest, hash).toMatchObject(want)
     expect(atRest.btnTop, hash).toBeGreaterThanOrEqual(59)
-    // scrolled a little (not yet under the clock): the band has not moved and still clears the buttons
-    await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 6))
-    const scrolled = await band()
-    expect(scrolled, hash).toMatchObject({ position: 'fixed', top: '0px', height: 59, opacity: '1' })
-    expect(scrolled.btnTop, hash).toBeGreaterThanOrEqual(59)
+    // scrolled: the bar has not moved and still clears the buttons
+    await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 200))
+    const scrolled = await shade()
+    expect(scrolled, hash).toMatchObject(want)
     await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 0))
+    expect((await shade()).btnTop, hash).toBeGreaterThanOrEqual(59)
   }
   await ctx.close()
 })

@@ -11,7 +11,7 @@ function markStandalone(): void {
   if ((navigator as Navigator & { standalone?: boolean }).standalone === true) document.documentElement.classList.add('standalone')
 }
 
-/** The phone's status bar sits over the top of the page; once the page scrolls, a band behind it keeps it readable. */
+/** Marks the page as scrolled (html.scrolled), for styles that change once the content has moved. */
 function watchScroll(): void {
   const scroller = document.getElementById('root')
   if (!scroller) return

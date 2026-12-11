@@ -158,7 +158,7 @@
 
   /* The page background: the top colour across the very top of the screen (so it runs on behind the
      phone's status bar), then the haze. Drawn at one fixed size from the top-left corner (see body), so a
-     copy of it (the status-bar band below) lines up with it exactly. */
+     copy of it lines up with it exactly. */
   --page-art:
     linear-gradient(180deg, var(--top) 0, var(--top) calc(env(safe-area-inset-top, 0px) * 0.6), transparent calc(env(safe-area-inset-top, 0px) + 150px)),
     radial-gradient(70% 40% at 85% 0%, var(--haze-1), transparent 70%),
@@ -358,28 +358,20 @@ a {
   display: none !important;
 }
 
-/* The phone's status bar sits over the top of the page. A band behind it stays fixed to the top of the
-   screen at all times (it never moves or fades with scrolling), so content scrolling up passes under it and
-   the clock and battery stay readable. The band is a copy of the page background itself (same picture, same
-   size, same corner), so the scheme's colour still runs to the top of the screen without a seam. It is
-   exactly as tall as the status bar, so it never covers the header's buttons. Zero height outside an
-   installed app. */
-body::before {
-  content: '';
+/* The phone's status bar sits over the top of the page. A real element (#status-shade in index.html, outside
+   the app) stays fixed behind it at all times, exactly as tall as the status bar, so it never moves with
+   scrolling and never covers the header's buttons. It is deliberately one plain, opaque colour with a hard
+   edge and no mask or picture, and it is an ordinary element that hit-testing can find: iOS 26 looks for a
+   fixed, solid-coloured element along the top edge of an installed web app, and when it finds one it uses
+   that colour as a clean edge instead of drawing its own soft blur, which otherwise smears the content
+   scrolling up below the status bar. Zero height outside an installed app. */
+#status-shade {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: env(safe-area-inset-top, 0px);
   background-color: var(--top);
-  background-image: var(--page-art), linear-gradient(var(--bg), var(--bg));
-  background-size: var(--page-art-size);
-  background-repeat: no-repeat;
-  background-position: 0 0;
-  /* solid behind the clock, softening over its last 6px so it reads as shade rather than a bar */
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 6px), transparent);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 6px), transparent);
-  pointer-events: none;
   z-index: 45;
 }
 
