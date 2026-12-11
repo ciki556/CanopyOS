@@ -11,11 +11,20 @@ function markStandalone(): void {
   if ((navigator as Navigator & { standalone?: boolean }).standalone === true) document.documentElement.classList.add('standalone')
 }
 
-/** Marks the page as scrolled (html.scrolled), for styles that change once the content has moved. */
+/**
+ * Marks the page as scrolled (html.scrolled) once the screen's header, with its round buttons, has gone up
+ * behind the status bar. The fade behind the status bar (base.css, body::before) shows only then, so it never
+ * lies over the header's buttons while they are on screen.
+ */
 function watchScroll(): void {
   const scroller = document.getElementById('root')
   if (!scroller) return
-  const update = () => document.documentElement.classList.toggle('scrolled', scroller.scrollTop > 4)
+  const update = () => {
+    const head = scroller.querySelector<HTMLElement>('.app-head, .screen-head')
+    // the header sits 8px below the status bar (.shell padding), so it is behind it once scrolled past 8px + its height
+    const past = head ? 8 + head.offsetHeight : 4
+    document.documentElement.classList.toggle('scrolled', scroller.scrollTop >= past)
+  }
   scroller.addEventListener('scroll', update, { passive: true })
   update()
 }

@@ -147,26 +147,6 @@
   background: var(--badge);
   box-shadow: 0 0 0 2px var(--ring-gap);
 }
-/* the round photo button (Settings on Home): the H logo in a ring */
-.avatar-btn {
-  flex: none;
-  display: block;
-  width: 50px;
-  height: 50px;
-  padding: 2px;
-  border-radius: 50%;
-  border: 2px solid var(--rim-2);
-  background: none;
-  transition: transform 120ms;
-}
-.avatar-btn:active {
-  transform: scale(0.94);
-}
-.avatar-btn .logo {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-}
 
 /* ---------- search pill ---------- */
 .search {
@@ -535,7 +515,6 @@
     animation: none !important;
   }
   .round-btn:active,
-  .avatar-btn:active,
   .chip-tab:active,
   .tab:active,
   .date-pill:active,

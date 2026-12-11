@@ -1,5 +1,5 @@
 /** Home's header row: the logo, and the bell (reminders), add and settings buttons. */
-import { AppLogo } from '../../components/Headers'
+import { AppLogo, SettingsButton } from '../../components/Headers'
 import { Icon } from '../../components/Icon'
 import { NoticeSlot } from '../../components/NoticeSlot'
 import { openModal, useStore } from '../../lib/store'
@@ -23,9 +23,7 @@ export function HomeHeader() {
           <button type="button" className="round-btn" aria-label="Add" title="Add" onClick={() => openModal({ type: 'quick' })}>
             <Icon n="plus" s={20} />
           </button>
-          <button type="button" className="avatar-btn" aria-label="Settings" title="Settings" onClick={() => openModal({ type: 'settings' })}>
-            <img src="img/logo.png" alt="" />
-          </button>
+          <SettingsButton />
         </div>
       </header>
       <NoticeSlot />

@@ -358,6 +358,37 @@ a {
   display: none !important;
 }
 
+/* The phone's status bar sits over the top of the page. While the header is on screen nothing is behind it,
+   so the fade never lies over the header's buttons; once the page has scrolled far enough that the header
+   (and its buttons) has gone up behind the status bar, a band fades in so the clock and battery stay
+   readable over the content (html.scrolled, set in lib/viewport.ts). The band is a copy of the page
+   background itself (same picture, same size, same corner), so it only hides the content passing
+   underneath and the scheme's colour still runs to the top of the screen. Zero height outside an installed
+   app. */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(env(safe-area-inset-top, 0px) * 1.35);
+  background-color: var(--top);
+  background-image: var(--page-art), linear-gradient(var(--bg), var(--bg));
+  background-size: var(--page-art-size);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  /* fades out below the status bar, so it reads as shade rather than a bar */
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  z-index: 45;
+}
+html.scrolled body::before {
+  opacity: 1;
+}
+
 /* Installed app (home screen). Current iOS (26 and 27) starts an installed app that draws under the status
    bar with a screen one status bar too short, leaving an empty strip at the bottom, and only gives the full
    screen once the page is at least as tall as the screen (WebKit bugs 301108 / 301994). So here the page is

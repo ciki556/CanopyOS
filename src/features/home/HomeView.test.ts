@@ -35,7 +35,11 @@ describe('HomeView', () => {
     expect(html).toMatch(/<header class="app-head">.*<span class="sr-only">Havoc<\/span>/)
     expect(html).toContain('href="#home-reminders" aria-label="Reminders"')
     expect(html).toContain('aria-label="Add"')
-    expect(html).toContain('class="avatar-btn" aria-label="Settings"')
+    expect(html).toContain('class="round-btn" aria-label="Settings"')
+    // the logo shows once, on the left; Settings is the gear, not a second logo
+    const head = html.match(/<header class="app-head">.*?<\/header>/)![0]
+    expect(head.match(/img\/logo\.png/g) ?? []).toHaveLength(1)
+    expect(html).not.toContain('avatar-btn')
     // title block
     expect(html).toMatch(/<div class="title-block big">.*<h1>Havoc<\/h1>/)
     expect(html).toMatch(/Good (morning|afternoon|evening)|Late night/)

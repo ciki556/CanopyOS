@@ -67,20 +67,43 @@ test('safe areas: the header clears the status bar, the bottom bar clears the ho
   await ctx.close()
 })
 
-test('safe areas: no shade or blur layer of our own at the top, and the header buttons clear the status bar', async ({ browser }) => {
+test('safe areas: the status-bar fade shows only once the header buttons have gone up behind the status bar', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   const page = await notchedPhone(ctx, { top: 59, bottom: 34, left: 0, right: 0 })
   await open(page)
+  const state = () =>
+    page.evaluate(() => {
+      const cs = getComputedStyle(document.body, '::before')
+      const btns = [...document.querySelectorAll('.app-head .round-btn, .screen-head .round-btn')].map((b) => b.getBoundingClientRect())
+      return {
+        position: cs.position,
+        opacity: cs.opacity,
+        scrolled: document.documentElement.classList.contains('scrolled'),
+        btnTop: Math.min(...btns.map((b) => b.top)),
+        btnBottom: Math.max(...btns.map((b) => b.bottom)),
+      }
+    })
   for (const hash of ['#home', '#habits', '#goals']) {
     await go(page, hash)
-    const top = await page.evaluate(() => {
-      const before = getComputedStyle(document.body, '::before').content
-      const btn = document.querySelector('.app-head .round-btn, .screen-head .round-btn')!.getBoundingClientRect()
-      return { shade: !!document.getElementById('status-shade'), before, btnTop: btn.top }
-    })
-    expect(top.shade, hash).toBe(false)
-    expect(top.before, hash).toBe('none')
-    expect(top.btnTop, hash).toBeGreaterThanOrEqual(59)
+    // at rest: no fade, and the buttons sit below the status bar
+    const rest = await state()
+    expect(rest, hash).toMatchObject({ position: 'fixed', scrolled: false })
+    await expect.poll(async () => (await state()).opacity, { message: hash }).toBe('0')
+    expect(rest.btnTop, hash).toBeGreaterThanOrEqual(59)
+    // walk the page up a few px at a time: whenever the fade is on, every header button is already up behind the status bar
+    for (let y = 0; y <= 160; y += 4) {
+      await page.evaluate((top) => {
+        const root = document.getElementById('root')!
+        root.scrollTo(0, top)
+        root.dispatchEvent(new Event('scroll'))
+      }, y)
+      const s = await state()
+      if (s.scrolled) expect(s.btnBottom, `${hash} at ${y}px`).toBeLessThanOrEqual(59)
+    }
+    // far down the page the fade is on
+    expect((await state()).scrolled, hash).toBe(true)
+    await expect.poll(async () => (await state()).opacity, { message: hash }).toBe('1')
+    await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 0))
   }
   await ctx.close()
 })
