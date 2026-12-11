@@ -267,6 +267,10 @@
 
 /* the "photo" well: a live picture of the tool, with the frosted caption strip over its bottom */
 .visual {
+  /* the well is lighter than a card: its grey and red text use the well's own, lighter values */
+  --text-2: var(--visual-text-2);
+  --text-3: var(--visual-text-2);
+  --t-red-fg: var(--visual-red);
   position: relative;
   margin-top: 16px;
   height: 248px;
@@ -574,7 +578,9 @@
   background: var(--fill-2);
   border: 1px solid var(--rim-2);
   box-shadow: var(--highlight);
-  opacity: calc(1 - var(--k, 0) * 0.18);
+  /* the cards further back fade, but only their glass: the text keeps its contrast */
+  background: color-mix(in srgb, var(--fill-2) calc(100% - var(--k, 0) * 30%), transparent);
+  border-color: color-mix(in srgb, var(--rim-2) calc(100% - var(--k, 0) * 30%), transparent);
 }
 .v-circle {
   flex: none;
@@ -1483,10 +1489,11 @@ button.si-title::after {
   }
 }
 
-/* Detail screens: a section heading that only repeats the screen's title is kept for screen readers only. */
+/* Detail screens: a section heading that only repeats the screen's title (on Reminders, with its count, which
+   the subtitle already shows) is kept for screen readers only. */
 .hd-focus .home-sec > .sec-head,
 .hd-habits #home-habits-h,
-.hd-reminders #home-rem-h,
+.hd-reminders .home-sec > .sec-head,
 .hd-time #home-time-h {
   position: absolute;
   width: 1px;
@@ -1498,7 +1505,6 @@ button.si-title::after {
 .hd-time .home-time > .label {
   justify-content: flex-end;
 }
-.hd-habits .home-sec > .sec-head,
-.hd-reminders .home-sec > .sec-head {
+.hd-habits .home-sec > .sec-head {
   justify-content: flex-end;
 }

@@ -43,7 +43,8 @@
   /* ---------- text ---------- */
   --text: #f5f5f5;
   --text-2: #b0b0b0;
-  --text-3: #9c9c9c;
+  /* at least 4.5:1 on the lightest tile a card holds (fill-3 over the glass, about #353535) */
+  --text-3: #a6a6a6;
   /* title line 1 (34px, large text) */
   --text-title-1: #a3a3a3;
   /* disabled text only */
@@ -82,6 +83,9 @@
   --visual-bg: radial-gradient(120% 90% at 78% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 58%), linear-gradient(180deg, #2a2a2a 0%, #141414 100%);
   --visual-ink: rgba(255, 255, 255, 0.92);
   --visual-faint: rgba(255, 255, 255, 0.14);
+  /* secondary text and the "late" red inside the well, whose lit corner is lighter than a card (4.5:1 there) */
+  --visual-text-2: rgba(255, 255, 255, 0.74);
+  --visual-red: #ffaaa5;
   --badge: #ff5f52;
   --ring-gap: var(--bg);
   --knob-off: #d9d9d9;

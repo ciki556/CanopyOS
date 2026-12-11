@@ -43,7 +43,10 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
       }
     }
     window.addEventListener('keydown', onKey)
-    ;(ref.current?.querySelector<HTMLElement>('input,select,textarea') ?? focusable()[0])?.focus()
+    // The first field the user can reach (not a hidden one, like the backup file picker at the end of
+    // Settings: focusing that would open the sheet scrolled to its bottom), else the first control.
+    const fields = focusable().filter((el) => el.matches('input,select,textarea') && el.tabIndex >= 0)
+    ;(fields[0] ?? focusable()[0])?.focus()
     return () => {
       window.removeEventListener('keydown', onKey)
       // Hand focus back to whatever opened the dialog.

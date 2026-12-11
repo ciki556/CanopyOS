@@ -4,11 +4,10 @@
 /* ---------- top of the screen ---------- */
 .pv-sum {
   margin-top: -8px;
-  text-align: center;
-  font-size: 13.5px;
-  font-weight: 600;
-  /* --fg-2, not the paler --fg-3 (2.2:1 on the page): this line carries the counts, so it must stay readable */
-  color: var(--fg-2);
+  /* left, under the title, in the glass type: regular weight, secondary grey */
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-2);
 }
 .pv-sum .late {
   color: var(--t-red-fg);

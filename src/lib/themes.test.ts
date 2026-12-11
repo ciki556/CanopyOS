@@ -28,6 +28,10 @@ const TONES = ['gray', 'green', 'amber', 'red', 'blue', 'violet', 'pink', 'teal'
 const LIGHTEST = '#333333'
 /** A glass card, about. */
 const CARD = '#262626'
+/** A light tile on a card (a fill-3 chip or row over the glass), about. */
+const TILE = '#3a3a3a'
+/** The lit top corner of the "photo" well of a Home tool card, about (measured in a screenshot). */
+const WELL_LIT = '#4c4c4c'
 
 const rgb = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 const luminance = (hex: string): number => {
@@ -36,6 +40,11 @@ const luminance = (hex: string): number => {
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   })
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+/** A translucent white, "rgba(255, 255, 255, a)", laid over a solid background: the solid colour you see. */
+const over = (rgba: string, bg: string): string => {
+  const [r, g, b, a] = rgba.match(/[\d.]+/g)!.map(Number)
+  return '#' + [r, g, b].map((c, i) => Math.round(c * a + rgb(bg)[i] * (1 - a)).toString(16).padStart(2, '0')).join('')
 }
 const contrast = (a: string, b: string): number => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
@@ -134,6 +143,11 @@ describe('colour schemes', () => {
       check('--text', LIGHTEST, 7)
       check('--text-2', LIGHTEST, 4.5)
       check('--text-3', LIGHTEST, 4.5)
+      check('--text-3', TILE, 4.5)
+      // inside a Home card's well, whose lit corner is lighter than any card
+      check(over(v['--visual-text-2'], WELL_LIT), WELL_LIT, 4.5)
+      check('--visual-red', WELL_LIT, 4.5)
+      check(over(v['--visual-ink'], WELL_LIT), WELL_LIT, 7)
       check('--text-title-1', '--bg', 4.5)
       // ink on the light pill, at both ends of its gradient
       for (const end of ['--pill-from', '--pill-mid', '--pill-to']) check('--on-accent', end, 4.5)

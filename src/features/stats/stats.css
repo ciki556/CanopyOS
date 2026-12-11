@@ -26,10 +26,10 @@
   border-radius: 6px;
 }
 .st-sum {
-  text-align: center;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--fg-3);
+  /* left, under the title, in the glass type: regular weight, secondary grey */
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-2);
 }
 
 /* Four chip-looking sub-tabs that always fit the screen: on a phone they share the width and drop their icons.

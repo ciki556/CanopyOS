@@ -70,6 +70,9 @@ test.describe('Home', () => {
     await page.keyboard.press('Escape')
     await head.getByRole('button', { name: 'Settings' }).click()
     await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+    // the sheet opens at its top (focus does not jump to the hidden backup file picker at the end)
+    await expect(page.getByRole('heading', { name: 'Colour scheme' })).toBeInViewport()
+    expect(await page.evaluate(() => document.activeElement?.id)).not.toBe('backup-file')
   })
 })
 
@@ -140,6 +143,13 @@ test('no screen scrolls sideways on a phone from 320 to 430 points wide', async 
       const bar = (await page.locator('.dock-in').boundingBox())!
       expect(bar.x, `${hash} at ${width}`).toBeGreaterThanOrEqual(0)
       expect(bar.x + bar.width, `${hash} at ${width}`).toBeLessThanOrEqual(width)
+      // every section sits inside the capsule and stays a 44pt touch target (the open one's name is longest on Projects)
+      for (const item of await page.locator('.dock-item').all()) {
+        const b = (await item.boundingBox())!
+        expect(b.x, `${hash} at ${width}`).toBeGreaterThanOrEqual(bar.x)
+        expect(b.x + b.width, `${hash} at ${width}`).toBeLessThanOrEqual(bar.x + bar.width + 0.5)
+        expect(Math.min(b.width, b.height), `${hash} at ${width}`).toBeGreaterThanOrEqual(44)
+      }
       await expect(page.getByRole('navigation', { name: 'Sections' })).toBeInViewport()
     }
   }
