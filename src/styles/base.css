@@ -165,6 +165,13 @@
     radial-gradient(60% 35% at 0% 60%, var(--haze-2), transparent 72%);
   --page-art-size: 100% 100lvh;
 
+  /* The shade behind the phone's status bar: the status bar itself plus the 28px under it where an installed
+     iPhone app (iOS 26 and later) draws its own soft blur. The blur is the system's, pinned to the screen,
+     and no page code can turn it off (see #status-shade), so this whole band is kept to the page background
+     alone and nothing with detail ever sits under it. The extra 28px only applies when there is a status bar
+     to sit under (min() with the inset times 100 is 0 when the inset is 0, as in a browser tab or on desktop). */
+  --shade-h: calc(env(safe-area-inset-top, 0px) + min(28px, env(safe-area-inset-top, 0px) * 100));
+
   /* ---------- names kept from the earlier designs, pointing at the glass palette ---------- */
   --fg: var(--text);
   --fg-2: var(--text-2);
@@ -319,7 +326,8 @@ a {
   margin: 0 auto;
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
-  padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+  /* the header starts just below the status-bar shade, so the blur iOS draws there never touches its buttons */
+  padding-top: calc(var(--shade-h) + 8px);
   /* the bottom bar is the column's last item and floats this far above the bottom of the screen */
   padding-bottom: var(--nav-bottom);
   display: flex;
@@ -358,20 +366,27 @@ a {
   display: none !important;
 }
 
-/* The phone's status bar sits over the top of the page. A real element (#status-shade in index.html, outside
-   the app) stays fixed behind it at all times, exactly as tall as the status bar, so it never moves with
-   scrolling and never covers the header's buttons. It is deliberately one plain, opaque colour with a hard
-   edge and no mask or picture, and it is an ordinary element that hit-testing can find: iOS 26 looks for a
-   fixed, solid-coloured element along the top edge of an installed web app, and when it finds one it uses
-   that colour as a clean edge instead of drawing its own soft blur, which otherwise smears the content
-   scrolling up below the status bar. Zero height outside an installed app. */
+/* The phone's status bar sits over the top of the page, and an installed iPhone app (iOS 26 and later) draws
+   a soft blur from the top of the screen to about 25pt below the status bar. That blur is the system's: it
+   is pinned to the screen (it never scrolls away), it blurs whatever is drawn under it, and nothing a page
+   can set turns it off. So it is made invisible instead: this real element (#status-shade in index.html,
+   outside the app) stays fixed over that whole band (--shade-h) and shows only a copy of the page background
+   (same picture, same size, same corner, so it meets the page without a seam). The blur then has nothing
+   but smooth background to blur, the header starts below it, and content scrolling up passes under the
+   shade's hard bottom edge instead of being smeared. Kept free of masks and backdrop filters, and
+   hit-testable, so that if iOS does sample a fixed top edge here it finds a plain, opaque element.
+   Zero height outside an installed app. */
 #status-shade {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: env(safe-area-inset-top, 0px);
+  height: var(--shade-h);
   background-color: var(--top);
+  background-image: var(--page-art), linear-gradient(var(--bg), var(--bg));
+  background-size: var(--page-art-size);
+  background-repeat: no-repeat;
+  background-position: 0 0;
   z-index: 45;
 }
 

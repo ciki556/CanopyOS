@@ -8,7 +8,7 @@
   gap: 16px;
   padding: 16px;
   /* picking a day in the calendar scrolls back here; the margin also brings the title (the day) into view */
-  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 160px);
+  scroll-margin-top: calc(var(--shade-h) + 132px);
 }
 .hb-weeknav {
   display: grid;

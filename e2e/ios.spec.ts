@@ -67,7 +67,7 @@ test('safe areas: the header clears the status bar, the bottom bar clears the ho
   await ctx.close()
 })
 
-test('safe areas: the status-bar shade is one solid, fixed bar that iOS can find, clear of the header buttons', async ({ browser }) => {
+test('safe areas: the status-bar shade covers the system blur band, stays fixed, and the header buttons start below it', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   const page = await notchedPhone(ctx, { top: 59, bottom: 34, left: 0, right: 0 })
   await open(page)
@@ -83,24 +83,23 @@ test('safe areas: the status-bar shade is one solid, fixed bar that iOS can find
           top: cs.top,
           height: parseFloat(cs.height),
           opacity: cs.opacity,
-          image: cs.backgroundImage,
           mask: cs.maskImage || 'none',
           opaque: /^rgb\(/.test(cs.backgroundColor),
-          // iOS finds the top edge colour by hit-testing, so the bar itself must be what sits under the clock
           hit: document.elementFromPoint(195, 20)?.id ?? '',
           btnTop: btn.top,
         }
       })
-    const want = { position: 'fixed', top: '0px', height: 59, opacity: '1', image: 'none', mask: 'none', opaque: true, hit: 'status-shade' }
+    // the status bar (59) plus the 28px under it where iOS draws its own blur
+    const want = { position: 'fixed', top: '0px', height: 59 + 28, opacity: '1', mask: 'none', opaque: true, hit: 'status-shade' }
     const atRest = await shade()
     expect(atRest, hash).toMatchObject(want)
-    expect(atRest.btnTop, hash).toBeGreaterThanOrEqual(59)
+    expect(atRest.btnTop, hash).toBeGreaterThanOrEqual(59 + 28)
     // scrolled: the bar has not moved and still clears the buttons
     await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 200))
     const scrolled = await shade()
     expect(scrolled, hash).toMatchObject(want)
     await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 0))
-    expect((await shade()).btnTop, hash).toBeGreaterThanOrEqual(59)
+    expect((await shade()).btnTop, hash).toBeGreaterThanOrEqual(59 + 28)
   }
   await ctx.close()
 })
