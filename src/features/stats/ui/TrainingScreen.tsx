@@ -298,7 +298,7 @@ export function TrainingScreen({ onRetake, onSeeResults }: TrainingScreenProps) 
   const trained: StatKey[] = result ? trainedStats(s.quests, s.training, result.after) : []
 
   const beforeAfter = result ? (
-    <Panel label="Before and after">
+    <Panel label="Before and after" className="tr-ba">
       <BeforeAfter before={result.before} after={result.after} trained={trained} />
       <div className="st-actions">
         <button type="button" className="btn" onClick={onSeeResults}>

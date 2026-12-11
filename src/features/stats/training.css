@@ -580,3 +580,22 @@
     transition: none;
   }
 }
+
+/* Long button labels ("Finish this cycle and pick new quests", "Click again to ...") wrap inside the
+   card instead of pushing the page sideways on a 320px phone. */
+.tr-cycle .btn,
+.tr-ba .btn,
+.tr-quest-foot .btn,
+.tr-past .btn,
+.tr-retake .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+@media (max-width: 374px) {
+  .form .tr-kind label {
+    padding: 0 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}

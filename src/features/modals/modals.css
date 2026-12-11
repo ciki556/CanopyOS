@@ -1,100 +1,109 @@
-/* The add / edit dialogs (task, habit, project, goal, reminder), in the reference's soft look: the name as a
-   big soft field, the details as one grouped card of rows (label left, a pill control right), the "Blocked
-   by" picker as a soft list with round checks, colours as circles, and on phones a full-width green button
-   at the bottom with Delete and Cancel as soft buttons above it. The sheet itself is .veil/.modal in
-   styles/components.css. Every rule starts with .form.dlg, so it wins over the shared rules whichever
-   order the stylesheets load in. Colours come only from the tokens in styles/base.css. */
+/* The add / edit dialogs (task, habit, project, goal, reminder) in the glass look: the name as a big pill
+   field, the details as one grouped glass tile of rows (label left, a pill tag control right), the "Blocked
+   by" picker as a tile with round checks, colours as circles with a ring, and on phones the light pill
+   button full width at the bottom with Delete and Cancel as pills above it. The sheet itself is
+   .veil/.modal in styles/components.css. Every rule starts with .form.dlg, so it wins over the shared rules
+   whichever order the stylesheets load in. Colours come only from the tokens in styles/base.css. */
 
 .form.dlg {
-  gap: 16px;
+  gap: 20px;
 }
 .form.dlg label,
 .form.dlg .lab {
-  gap: 7px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-2);
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-3);
 }
 
-/* soft filled fields */
+/* fields: the shared pill / rounded field, a little taller */
 .form.dlg input[type="text"],
 .form.dlg input[type="date"],
 .form.dlg textarea {
-  min-height: 50px;
-  padding: 12px 15px;
-  border: 1px solid transparent;
-  border-radius: 16px;
-  background: var(--card);
+  min-height: 52px;
+  border: 1px solid var(--rim-control);
+  background: var(--fill-1);
   font-size: 16px;
-  color: var(--fg);
+  color: var(--text);
+}
+.form.dlg input[type="text"] {
+  padding: 0 20px;
+  border-radius: var(--r-pill);
 }
 .form.dlg textarea {
-  min-height: 96px;
-  line-height: 1.45;
+  min-height: 104px;
+  padding: 14px 18px;
+  border-radius: var(--r-field);
+  line-height: 22px;
 }
 .form.dlg input[type="text"]:focus,
 .form.dlg input[type="date"]:focus,
 .form.dlg textarea:focus {
-  background: var(--surface);
-  border-color: var(--accent-200);
-  box-shadow: 0 0 0 3px var(--accent-50);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 /* the name: the first and biggest field */
 .form.dlg .dlg-main input[type="text"] {
-  min-height: 56px;
-  font-size: 17px;
-  font-weight: 600;
+  min-height: 60px;
+  padding: 0 22px;
+  font-size: 20px;
+  font-weight: 500;
 }
 
 /* ---------- grouped rows: label left, control right ---------- */
 .form.dlg .dlg-group {
   display: grid;
-  padding: 2px 14px;
-  border-radius: 20px;
-  background: var(--card);
+  padding: 4px 8px 4px 18px;
+  border-radius: var(--r-tile);
+  border: 1px solid var(--rim);
+  background: var(--fill-1);
+  box-shadow: var(--highlight);
 }
 .form.dlg .dlg-row {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 56px;
-  padding: 7px 0;
-  font-size: 14.5px;
-  color: var(--fg);
+  min-height: 60px;
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--text);
 }
 .form.dlg .dlg-row + .dlg-row {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--divider);
 }
 .form.dlg .dlg-k {
   flex: none;
-  font-weight: 600;
-  color: var(--fg-2);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-3);
 }
-/* a select dressed as a pill with a chevron; white on the soft card, or tinted by data-tone */
+/* a select dressed as a pill tag with a chevron; plain glass, or tinted by data-tone */
 .form.dlg .sel {
   position: relative;
   display: inline-flex;
   align-items: center;
   flex: 0 1 auto;
   min-width: 0;
-  border-radius: 999px;
-  background: var(--sel-bg, var(--surface));
-  color: var(--sel-fg, var(--fg));
-  box-shadow: var(--sel-shadow, var(--shadow));
+  border-radius: var(--r-pill);
+  border: 1px solid var(--sel-rim, var(--rim-2));
+  background: var(--sel-bg, var(--fill-2));
+  color: var(--sel-fg, var(--text));
 }
 .form.dlg .sel::after {
   content: "";
   position: absolute;
-  right: 14px;
+  right: 16px;
   top: 50%;
   width: 6px;
   height: 6px;
   margin-top: -5px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg);
-  opacity: 0.75;
+  opacity: 0.8;
   pointer-events: none;
 }
 .form.dlg .sel select.field,
@@ -104,35 +113,36 @@
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 8px 34px 8px 15px;
+  padding: 0 38px 0 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: transparent;
+  box-shadow: none;
   color: inherit;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 500;
   text-overflow: ellipsis;
   cursor: pointer;
 }
 .form.dlg .sel:focus-within {
-  box-shadow: 0 0 0 2px var(--accent-200), var(--sel-shadow, var(--shadow));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
-/* keyboard focus: a ring that can be seen (the pale one above is for a tap) */
+/* keyboard focus: the shared ring */
 .form.dlg .sel:has(select:focus-visible) {
-  box-shadow: 0 0 0 2px var(--accent-600), var(--sel-shadow, var(--shadow));
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .form.dlg .sel option {
-  color: var(--fg);
-  background: var(--surface);
+  color: var(--text);
+  background: var(--float-solid);
 }
 .form.dlg .sel[data-tone] {
-  --sel-shadow: none;
+  --sel-rim: transparent;
 }
-/* grey would vanish on the soft card, so "Not started" stays a white pill with grey text */
 .form.dlg .sel[data-tone="gray"] {
-  --sel-bg: var(--surface);
+  --sel-bg: var(--t-gray-bg);
   --sel-fg: var(--t-gray-fg);
-  --sel-shadow: var(--shadow);
 }
 .form.dlg .sel[data-tone="blue"] {
   --sel-bg: var(--t-blue-bg);
@@ -151,11 +161,11 @@
   --sel-fg: var(--t-red-fg);
 }
 .form.dlg .sel[data-tone="none"] {
-  --sel-bg: var(--surface);
-  --sel-fg: var(--fg-3);
-  --sel-shadow: var(--shadow);
+  --sel-rim: var(--rim-2);
+  --sel-bg: var(--fill-2);
+  --sel-fg: var(--text-2);
 }
-/* a date in a row: a white pill like the selects */
+/* a date in a row: a pill like the selects */
 .form.dlg .dlg-row input[type="date"] {
   -webkit-appearance: none;
   appearance: none;
@@ -163,34 +173,40 @@
   width: auto;
   min-width: 150px;
   min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  font-size: 15px;
-  font-weight: 700;
+  padding: 0 16px;
+  border: 1px solid var(--rim-2);
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  font-size: 16px;
+  font-weight: 500;
   text-align: left;
 }
 .form.dlg .dlg-row input[type="date"]:focus {
-  border-color: transparent;
-  box-shadow: 0 0 0 2px var(--accent-200), var(--shadow);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .form.dlg .dlg-row input[type="date"]:focus-visible {
-  box-shadow: 0 0 0 2px var(--accent-600), var(--shadow);
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .form.dlg .dlg-row input[type="date"]::-webkit-date-and-time-value {
   text-align: left;
 }
+.form.dlg .dlg-row input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.7;
+}
 
-/* ---------- "Blocked by": a soft list with round checks ---------- */
+/* ---------- "Blocked by": a tile with round checks ---------- */
 .form.dlg .picks {
   display: grid;
   gap: 0;
   /* five rows and a half, so a longer list shows that it scrolls */
-  max-height: 268px;
-  padding: 0 14px;
-  border-radius: 20px;
-  background: var(--card);
+  max-height: 296px;
+  padding: 2px 16px;
+  border-radius: var(--r-tile);
+  border: 1px solid var(--rim);
+  background: var(--fill-1);
+  box-shadow: var(--highlight);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -198,43 +214,46 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
+  min-height: 52px;
   padding: 8px 0;
-  font-size: 14.5px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--fg);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 22px;
+  color: var(--text);
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 .form.dlg .picks label + label {
-  border-top: 1px solid var(--line);
-}
-.form.dlg .picks .ck {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
+  border-top: 1px solid var(--divider);
 }
 .form.dlg .picks .ck:focus-visible {
-  outline: 2px solid var(--accent-600);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .form.dlg .picks label:has(.ck:checked) {
-  color: var(--accent-700);
+  color: var(--accent-text);
 }
 
-/* ---------- colours as circles (44px to tap) ---------- */
+/* ---------- colours as 36px circles in 44px tap areas; the chosen one gets a ring with a gap ---------- */
 .form.dlg .swatches {
   display: grid;
   grid-template-columns: repeat(4, 44px);
   justify-content: space-between;
-  gap: 8px 0;
-  padding: 4px 6px;
+  gap: 10px 0;
+  padding: 12px 18px;
+  border-radius: var(--r-tile);
+  border: 1px solid var(--rim);
+  background: var(--fill-1);
+  box-shadow: var(--highlight);
 }
 @media (min-width: 440px) {
   .form.dlg .swatches {
     grid-template-columns: repeat(8, 44px);
-    padding: 4px 0;
+  }
+}
+@media (max-width: 340px) {
+  .form.dlg .swatches {
+    padding: 10px 10px;
   }
 }
 .form.dlg .swatch {
@@ -250,26 +269,28 @@
 .form.dlg .swatch::before {
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: 4px;
   border-radius: 50%;
   background: var(--c);
-  transition: box-shadow 0.15s;
+  transition: box-shadow var(--t-fast), inset var(--t-fast);
 }
 .form.dlg .swatch[aria-pressed="true"]::before {
+  inset: 6px;
   box-shadow:
-    0 0 0 3px var(--surface),
-    0 0 0 5px var(--c);
+    0 0 0 2px var(--ring-gap),
+    0 0 0 4px var(--text);
 }
+/* a tick as well, so the choice does not rest on the ring alone */
 .form.dlg .swatch[aria-pressed="true"]::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 11px;
-  height: 6px;
-  margin: -5px 0 0 -6px;
-  border-left: 2.5px solid #ffffff;
-  border-bottom: 2.5px solid #ffffff;
+  width: 10px;
+  height: 5px;
+  margin: -4px 0 0 -5px;
+  border-left: 2px solid var(--on-accent);
+  border-bottom: 2px solid var(--on-accent);
   transform: rotate(-45deg);
 }
 
@@ -277,47 +298,50 @@
 .form.dlg .dlg-note {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--accent-50);
-  color: var(--fg-2);
-  font-size: 13px;
-  line-height: 1.45;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-tile);
+  border: 1px solid var(--rim);
+  background: var(--info-bg);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
 }
 .form.dlg .dlg-note .ic {
-  margin-top: 1px;
-  color: var(--accent-700);
+  flex: none;
+  margin-top: 2px;
+  color: var(--text);
 }
 
-/* ---------- the buttons ---------- */
+/* ---------- the buttons: pills ---------- */
 .form.dlg .modal-f {
   align-items: center;
   margin-top: 4px;
 }
+.form.dlg .modal-f .chips {
+  display: flex;
+  gap: 10px;
+}
 .form.dlg .modal-f .btn {
   justify-content: center;
-  min-height: 46px;
-  padding: 0 18px;
-  border-radius: 16px;
-  font-size: 15px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
 }
 .form.dlg .modal-f .btn.ghost {
-  background: var(--card);
-  color: var(--fg);
+  border-color: var(--rim-2);
+  background: var(--fill-2);
+  color: var(--text);
 }
 .form.dlg .modal-f .btn.ghost:hover {
-  background: var(--accent-50);
-}
-.form.dlg .modal-f .btn.danger {
-  background: var(--t-red-bg);
-  color: var(--t-red-fg);
+  background: var(--fill-3);
 }
 .form.dlg .modal-f .btn.pri {
-  padding: 0 22px;
-  font-weight: 700;
+  padding: 0 24px;
+  font-weight: 500;
 }
-/* Phones: Delete and Cancel side by side (Cancel alone fills the row), the green button full width under them. */
+/* Phones: Delete and Cancel side by side (Cancel alone fills the row), the light pill full width under them. */
 @media (max-width: 560px) {
   .form.dlg .modal-f {
     display: grid;
@@ -335,16 +359,15 @@
   }
   /* "Click again to delete" is longer than half a phone's width: let it wrap inside the button */
   .form.dlg .modal-f .btn.danger {
-    padding: 6px 12px;
+    padding: 6px 14px;
     white-space: normal;
     text-align: center;
-    line-height: 1.2;
+    line-height: 18px;
   }
   .form.dlg .modal-f .btn.pri {
     grid-column: 1 / -1;
     min-height: 56px;
-    font-size: 16px;
-    border-radius: 18px;
+    font-size: 15px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

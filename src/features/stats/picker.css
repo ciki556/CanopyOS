@@ -176,6 +176,13 @@
   text-align: center;
   transition: background-color var(--t-fast), color var(--t-fast);
 }
+/* inside the tinted chosen option the extra fill would drop grey text under 4.5:1, so the idle half uses full text */
+.qp-opt.on .qp-seg span {
+  color: var(--text);
+}
+.qp-opt.on .qp-seg input:checked + span {
+  color: var(--on-accent);
+}
 .qp-seg input:checked + span {
   background: var(--pill);
   color: var(--on-accent);
@@ -266,5 +273,13 @@
   .qp-opt,
   .qp-seg span {
     transition: none;
+  }
+}
+/* the two halves stay on one line on a 320px phone */
+@media (max-width: 374px) {
+  .qp-seg span {
+    padding: 0 6px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 }

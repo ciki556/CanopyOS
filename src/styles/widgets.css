@@ -266,3 +266,50 @@
 }
 
 
+
+/* app-level notices (App.tsx): an icon, then the message, which wraps beside it */
+.notice.app-notice {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 20px;
+}
+.notice.app-notice .ic {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* a screen that crashed (ScreenBoundary in App.tsx): an empty-state card with Reload */
+.panel.boundary {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 20px 24px;
+  text-align: center;
+}
+.boundary-ic {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  border: 1px solid var(--rim-2);
+  background: var(--fill-2);
+  color: var(--text);
+}
+.boundary-msg {
+  max-width: 30ch;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text);
+}
+.boundary-note {
+  max-width: 36ch;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
+}
+.panel.boundary .btn.pri {
+  margin-top: 8px;
+}

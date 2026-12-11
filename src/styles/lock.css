@@ -1,13 +1,15 @@
-/* The PIN screen, in the reference's look: the round photo and the app's name centred over a white glass
-   card that holds "Enter your PIN", a big soft PIN field and the full-width green Unlock button. */
+/* The PIN screen in the glass look: the themed H logo, the greeting in grey and "Harmony OS" in white as a
+   two-line title, then a glass card that holds "Enter your PIN", a big pill PIN field and the full-width light
+   pill Unlock button. The page behind it is the app's own page (the same haze); nothing of the app shows
+   through (the app is hidden underneath), so no blur is needed. */
 .lock {
   min-height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   justify-items: center;
-  padding: calc(24px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px))
-    max(16px, env(safe-area-inset-left, 0px));
+  padding: calc(24px + env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px))
+    max(var(--gutter), env(safe-area-inset-left, 0px));
 }
 /* Phones: the block sits in the upper part of the screen rather than the middle, so the number pad that
    opens under the PIN field does not cover the Unlock button. */
@@ -19,129 +21,142 @@
 }
 .lock-in {
   width: 100%;
-  max-width: 380px;
+  max-width: 360px;
   display: grid;
-  gap: 24px;
+  gap: 28px;
 }
 .lock-brand {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 0;
   text-align: center;
 }
 .lock-logo.logo {
-  width: 88px;
-  height: 88px;
-  margin-bottom: 12px;
-  box-shadow: var(--shadow-lg);
+  width: 76px;
+  height: 76px;
+  margin-bottom: 18px;
+  border-radius: 24px;
+  box-shadow: var(--highlight), var(--shadow-float);
 }
 .lock-brand small {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--fg-2);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--text-title-1);
 }
 .lock-brand b {
-  font: 800 26px/1.2 var(--f-display);
-  letter-spacing: -0.02em;
-  color: var(--fg);
+  font-size: var(--fs-display);
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 .lock-card {
   display: grid;
-  padding: 26px 22px 22px;
-  border-radius: 28px;
-  background: var(--surface-glass);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--shadow-lg);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  padding: 24px;
+  border-radius: var(--r-card);
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight), var(--shadow-card);
+}
+@media (max-width: 340px) {
+  .lock-card {
+    padding: 20px 18px;
+  }
 }
 .lock-form {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 .lock-form h1 {
   text-align: center;
-  font: 800 22px/1.2 var(--f-display);
-  letter-spacing: -0.015em;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  color: var(--text);
 }
 .lock-field {
   display: grid;
   justify-items: center;
   gap: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--text-3);
 }
 .lock-field input,
 .lock-field input:focus {
   width: 100%;
-  min-height: 64px;
-  padding: 10px 16px;
-  border: 1px solid transparent;
-  border-radius: 20px;
-  background: var(--card);
-  font: 800 26px/1 var(--f-body);
-  letter-spacing: 0.35em;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 1px solid var(--rim-control);
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.3em;
   text-align: center;
-  color: var(--fg);
+  color: var(--text);
 }
 .lock-field input:focus {
-  background: var(--surface);
-  border-color: var(--accent-200);
-  box-shadow: 0 0 0 4px var(--accent-50);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .lock-error {
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: var(--t-red-bg);
-  color: var(--t-red-fg);
-  font-size: 13.5px;
-  font-weight: 600;
+  padding: 12px 16px;
+  border-radius: var(--r-tile);
+  border: 1px solid var(--danger-rim);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
   text-align: center;
 }
 .lock-go {
   width: 100%;
-  min-height: 56px;
+  min-height: 52px;
   justify-content: center;
   margin-top: 2px;
-  font-size: 16px;
-  font-weight: 700;
-  border-radius: 18px;
+  font-size: 15px;
+  font-weight: 500;
 }
 .lock-go:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   filter: var(--off-filter);
   box-shadow: none;
   cursor: default;
 }
-/* stronger than .btn.pri:hover, which would otherwise brighten it back to the accent (a phone keeps :hover
-   on Unlock after a wrong PIN, when the button is disabled again) */
+/* stronger than .btn.pri:hover, which would otherwise brighten it back (a phone keeps :hover on Unlock
+   after a wrong PIN, when the button is disabled again) */
 .btn.pri.lock-go:disabled:hover {
   filter: var(--off-filter-hover);
 }
+/* the optional "download a backup" button: a secondary pill that may wrap */
 .lock-form > .btn:not(.lock-go) {
   justify-content: center;
   white-space: normal;
   text-align: center;
   min-height: 48px;
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: none;
+  padding: 8px 20px;
+  line-height: 20px;
 }
 .lock-note {
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: var(--accent-50);
-  color: var(--fg-2);
-  font-size: 13px;
+  padding: 12px 16px;
+  border-radius: var(--r-tile);
+  border: 1px solid var(--rim);
+  background: var(--info-bg);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
   text-align: center;
 }
 
-/* Lock controls in the side panel. */
+/* Lock controls in the settings sheet. */
 .lock-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  gap: 12px;
 }
 
 /* Hides the PIN as it is typed without making it a password field (see PinField). */

@@ -224,11 +224,25 @@
   font-weight: 500;
   /* a long name ("Communication") breaks only when it cannot fit at all */
   overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
 @media (max-width: 360px) {
   .res .stat-row {
-    gap: 8px 8px;
-    padding-inline: 12px;
+    grid-template-columns: minmax(0, 1fr) 24px 28px;
+    gap: 8px 6px;
+    padding-inline: 10px;
+  }
+  .res-stats.has-delta .stat-row {
+    grid-template-columns: minmax(0, 1fr) 24px 28px 38px;
+  }
+  .res .stat-row .grade {
+    min-width: 28px;
+    padding: 0 4px;
+  }
+  .res .stat-row .delta {
+    min-width: 38px;
+    padding: 0 5px;
   }
   .res-name {
     font-size: 14px;
