@@ -3,6 +3,8 @@ import indexHtml from '../../index.html?raw'
 import viteConfig from '../../vite.config.ts?raw'
 import baseCss from '../styles/base.css?raw'
 import themesCss from '../styles/themes.css?raw'
+import bootJs from '../../public/theme-boot.js?raw'
+import { DEFAULT_THEME } from './theme'
 import { THEMES } from './themes'
 
 /** The variables of one CSS block, e.g. the :root block of base.css or html[data-scheme="dusk"]. */
@@ -78,13 +80,6 @@ function deltaE(a: string, b: string): number {
   return Math.sqrt(((L2 - L1) / SL) ** 2 + ((C2 - C1) / SC) ** 2 + (dH / SH) ** 2 + RT * ((C2 - C1) / SC) * (dH / SH))
 }
 
-/** A scheme's value for a variable, following var(--x) references (e.g. --t-green-bg is var(--accent-100)). */
-const value = (v: Record<string, string>, name: string): string => {
-  const raw = v[name]
-  const ref = /^var\((--[\w-]+)\)$/.exec(raw ?? '')
-  return ref ? value(v, ref[1]) : raw
-}
-
 /** A scheme's value for a variable, following var(--x) references. */
 const resolve = (v: Record<string, string>, name: string): string => {
   const raw = v[name]
@@ -107,6 +102,13 @@ describe('colour schemes', () => {
     expect(baseCss.slice(0, baseCss.indexOf('\n}'))).toMatch(/^\s*color-scheme: dark;/m)
     const allowed = new Set([...ACCENT, '--t-green-bg', '--t-green-fg', '--amber'])
     for (const t of THEMES.slice(1)) for (const name of Object.keys(vars(themesCss, `html[data-scheme="${t.id}"]`))) expect(allowed.has(name), `${t.id} sets ${name}`).toBe(true)
+  })
+
+  it('defaults to Graphite, which has no attribute; every other stored scheme, Sage included, is set before the first paint', () => {
+    expect(DEFAULT_THEME).toBe('graphite')
+    expect(THEMES[0].id).toBe(DEFAULT_THEME)
+    expect(bootJs).toContain("scheme !== 'graphite'")
+    expect(bootJs).not.toContain("'sage'")
   })
 
   it('has a logo for every scheme (public/img/logo-<scheme>.jpg)', () => {
