@@ -5,7 +5,7 @@ import { addDaysYmd, pad, parseYmd, startOfWeek, today, WD, ymd } from '../../li
 import { resetForTests } from '../../lib/store'
 import type { Habit } from '../../lib/types'
 import { HabitsView } from './HabitsView'
-import { dayName, days, doneCount, heatLevel, longDate, monthGrid, shiftWeek, tickRate, weekDays, weekRange, weekStartOf } from './week'
+import { dayName, days, doneCount, heatLevel, longDate, monthGrid, shiftWeek, tickRate, titleDate, weekDays, weekRange, weekStartOf } from './week'
 
 /** The view as static HTML, with React's escaped apostrophes turned back into plain ones. */
 const render = (): string => renderToStaticMarkup(createElement(HabitsView)).replaceAll('&#x27;', "'")
@@ -33,6 +33,8 @@ describe('week helpers', () => {
 
   it('writes days and weeks out', () => {
     expect(longDate('2026-12-01')).toBe('Tuesday, 1 December 2026')
+    expect(titleDate('2026-12-01', 2026)).toBe('Tuesday, 1 Dec')
+    expect(titleDate('2025-12-29', 2026)).toBe('Monday, 29 Dec 2025')
     expect(dayName('2026-11-29')).toBe('Sunday 29 November')
     expect(weekRange('2026-11-23', 2026)).toBe('23 – 29 Nov')
     expect(weekRange('2026-11-30', 2026)).toBe('30 Nov – 6 Dec')
@@ -77,8 +79,10 @@ describe('HabitsView', () => {
     const html = render()
     expect(html).toContain('<header class="screen-head">')
     expect(html).toContain('<h1>Habits</h1>')
-    expect(html).toContain(`<h2>${longDate(today())}</h2>`)
-    expect(html).not.toContain('class="hb-note')
+    // the title's grey first line names the selected day (today); the done count joins it once there are habits
+    expect(html).toContain(`<p class="title-1">${titleDate(today())}</p><div class="tb-row"><h1>Habits</h1>`)
+    expect(html).not.toContain('hb-note')
+    expect(html).toContain('<section class="card hb-day" id="hb-day" aria-label="Week">')
     for (const title of ['Morning routine', 'Calendar', 'Consistency']) expect(html).toContain(`<h2>${title}</h2>`)
     expect(html).toContain('No habits yet. Add one below, then tick it off each day you do it. Streaks and the calendar fill in from there.')
     expect(html).toContain('A short checklist that resets every morning. Add the steps that start your day.')
@@ -118,7 +122,7 @@ describe('HabitsView', () => {
     resetForTests({ habits: [habit('h2', [], { name: 'Stretch', color: 'sky', createdAt: 2 }), habit('h1', [td], { name: 'Read 20 pages', color: 'violet' })] })
     const html = render()
 
-    expect(html).toContain(`<span class="hb-note num">1 of 2 done</span>`)
+    expect(html).toContain(`<p class="title-1">${titleDate(td)}<span class="t-date hb-note num"> · 1 of 2 done</span></p>`)
     expect(html).toContain(`<small>This week · ${Math.round((1 / (2 * elapsed)) * 100)}% done so far</small>`)
     expect(html).toContain(`aria-label="${dayName(td)}, today: 1 of 2 done"`)
 
@@ -155,6 +159,9 @@ describe('HabitsView', () => {
       /<li class="c-moss"><div class="hb-rate-top"><span class="dotc"><\/span><span class="hb-rate-name">Read 20 pages<\/span><b class="num">100%<\/b><\/div><div class="bar moss" aria-hidden="true"><i style="width:100%"><\/i><\/div><div class="meta"><span><svg[^>]*>.*?<\/svg>Best streak 1 day<\/span><span><svg[^>]*>.*?<\/svg>Now 1 day<\/span><\/div><\/li>/,
     )
     expect(html).toContain('<span class="hb-rate-name">Stretch</span><b class="num">0%</b>')
+    expect(html).toContain(
+      '<dl class="hb-tiles"><div><dt>Average rate</dt><dd class="num">50%</dd></div><div><dt>Best streak</dt><dd class="num">1 day</dd></div></dl>',
+    )
   })
 
   it('leaves days to come in the calendar unpickable', () => {

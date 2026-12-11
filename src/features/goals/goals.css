@@ -399,3 +399,15 @@
 .slider input[type="range"]:focus-visible {
   outline: none;
 }
+/* small phones: the radar is drawn smaller than its 340-unit box, so its labels grow to stay legible */
+@media (max-width: 400px) {
+  .wheel-well {
+    padding-inline: 0;
+  }
+  .wheel-card .radar text {
+    font-size: 14.5px;
+  }
+  .wheel-card .radar .v {
+    font-size: 13px;
+  }
+}

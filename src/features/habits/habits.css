@@ -282,8 +282,10 @@
   color: var(--text);
 }
 
-/* the add row: one glass pill holding the field and the Add pill, like the reference's search pill */
-.hb-add .add {
+/* the add rows: one pill holding the field and the Add pill, like the reference's search pill (a glass card of
+   its own under the habits, a plain fill inside the routine card) */
+.hb-add .add,
+.hb-routine .add {
   margin: 0;
   gap: 6px;
   min-height: 60px;
@@ -295,12 +297,24 @@
   flex-wrap: nowrap;
   color: var(--text-2);
 }
+.hb-routine .add {
+  min-height: 56px;
+  padding: 4px 4px 4px 16px;
+  background: var(--fill-1);
+  box-shadow: none;
+}
 .hb-add .add:focus-within {
   border-color: var(--accent);
   box-shadow: var(--highlight), var(--shadow-card), 0 0 0 3px var(--accent-soft);
 }
+.hb-routine .add:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
 .hb-add .add input[type="text"],
-.hb-add .add input[type="text"]:focus {
+.hb-add .add input[type="text"]:focus,
+.hb-routine .add input[type="text"],
+.hb-routine .add input[type="text"]:focus {
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -309,7 +323,7 @@
   text-overflow: ellipsis;
 }
 .hb-add .add .btn,
-.hb-card-sec .add .btn {
+.hb-routine .add .btn {
   flex: none;
   min-height: 46px;
   padding: 0 22px;
@@ -373,14 +387,9 @@
 .hb-routine .rowlist .iconbtn {
   margin: -6px 0;
 }
-.hb-routine .add,
+.hb-routine .rowlist + .add,
 .hb-routine .empty + .add {
   margin-top: 14px;
-}
-.hb-card-sec .add {
-  flex-wrap: nowrap;
-  gap: 8px;
-  padding-left: 4px;
 }
 
 /* calendar */
