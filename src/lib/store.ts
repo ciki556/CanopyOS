@@ -218,11 +218,11 @@ export function importData(json: string): string | null {
   try {
     parsed = JSON.parse(json)
   } catch {
-    return 'That file is not a Harmony OS backup (it is not valid JSON).'
+    return 'That file is not a Havoc backup (it is not valid JSON).'
   }
-  if (!isObj(parsed) || parsed.kind !== BACKUP_KIND || !isObj(parsed.data)) return 'That file is not a Harmony OS backup.'
+  if (!isObj(parsed) || parsed.kind !== BACKUP_KIND || !isObj(parsed.data)) return 'That file is not a Havoc backup.'
   if (typeof parsed.version === 'number' && parsed.version > BACKUP_VERSION) {
-    return 'That backup was made by a newer version of Harmony OS. Update the app, then import it.'
+    return 'That backup was made by a newer version of Havoc. Update the app, then import it.'
   }
   const data = toSnapshot(parsed.data)
   for (const c of COLLECTIONS) {

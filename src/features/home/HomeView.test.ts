@@ -32,12 +32,12 @@ describe('HomeView', () => {
   it('shows the header row, the title, the chips and every tool card on a fresh workspace', () => {
     const html = render()
     // header row: the logo with the app's name for screen readers, then bell, add and settings
-    expect(html).toMatch(/<header class="app-head">.*<span class="sr-only">Harmony OS<\/span>/)
+    expect(html).toMatch(/<header class="app-head">.*<span class="sr-only">Havoc<\/span>/)
     expect(html).toContain('href="#home-reminders" aria-label="Reminders"')
     expect(html).toContain('aria-label="Add"')
     expect(html).toContain('class="avatar-btn" aria-label="Settings"')
     // title block
-    expect(html).toMatch(/<div class="title-block big">.*<h1>Harmony OS<\/h1>/)
+    expect(html).toMatch(/<div class="title-block big">.*<h1>Havoc<\/h1>/)
     expect(html).toMatch(/Good (morning|afternoon|evening)|Late night/)
     // no search on Home
     expect(html).not.toContain('home-search')

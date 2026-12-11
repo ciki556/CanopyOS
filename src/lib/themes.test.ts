@@ -120,9 +120,10 @@ describe('colour schemes', () => {
     expect(bootJs).not.toContain("'sage'")
   })
 
-  it('has a logo for every scheme (public/img/logo-<scheme>.jpg)', () => {
-    const logos = Object.keys(import.meta.glob('../../public/img/logo-*.jpg')).map((p) => p.match(/logo-([a-z]+)\.jpg$/)![1])
-    expect(logos.sort()).toEqual(THEMES.map((t) => t.id).sort())
+  it('has one logo for every scheme (public/img/logo.png), with no per-scheme copies left', () => {
+    expect(Object.keys(import.meta.glob('../../public/img/logo.png'))).toHaveLength(1)
+    expect(Object.keys(import.meta.glob('../../public/img/logo-*')))
+      .toEqual([])
   })
 
   it('has names the start-up script accepts (public/theme-boot.js) and previews taken from the scheme itself', () => {

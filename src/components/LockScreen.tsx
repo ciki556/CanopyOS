@@ -116,7 +116,7 @@ export function LockScreen() {
         <div className="lock-brand">
           <AppLogo className="lock-logo" />
           <small>{greeting()}</small>
-          <b>Harmony OS</b>
+          <b>Havoc</b>
         </div>
         <div className="lock-card">
           <Unlock />

@@ -59,8 +59,8 @@ describe('backup', () => {
 
   it('rejects files that are not backups and changes nothing', () => {
     add('habits', { name: 'Keep me', color: 'moss', createdAt: 1, log: {} })
-    expect(importData('not json')).toMatch(/not a Harmony OS backup/)
-    expect(importData('{"kind":"something-else","data":{}}')).toMatch(/not a Harmony OS backup/)
+    expect(importData('not json')).toMatch(/not a Havoc backup/)
+    expect(importData('{"kind":"something-else","data":{}}')).toMatch(/not a Havoc backup/)
     expect(getState().habits).toHaveLength(1)
   })
 })

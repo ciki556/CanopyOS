@@ -1,4 +1,4 @@
-// Loaded by the service worker. Tapping the daily reminder opens Harmony OS on today's quests.
+// Loaded by the service worker. Tapping the daily reminder opens Havoc on today's quests.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const url = new URL('./#stats-training', self.registration.scope).href

@@ -18,7 +18,7 @@ import type { ReminderSettingsProps } from './contracts'
 
 /** What a web app cannot do, said plainly. Always on screen, whatever the settings are. */
 const LIMIT =
-  'A website can only notify you while Harmony OS is open or was used recently. For a reminder that always arrives, add it to your calendar.'
+  'A website can only notify you while Havoc is open or was used recently. For a reminder that always arrives, add it to your calendar.'
 
 const STATE: Record<NotificationState, { text: string; tone: 'ok' | 'warn' | 'plain' }> = {
   granted: { text: 'Notifications are on for this device.', tone: 'ok' },
@@ -40,7 +40,7 @@ export function ReminderSettings(props: ReminderSettingsProps) {
     return (
       <Panel label="Daily reminder">
         <p className="rem-limit">
-          Reminders are not available inside Claude. Open Harmony OS as the web app (ideally added to your home screen) to get a daily
+          Reminders are not available inside Claude. Open Havoc as the web app (ideally added to your home screen) to get a daily
           notification or a calendar reminder.
         </p>
       </Panel>

@@ -25,7 +25,7 @@ const css = read('.css')
 // A literal "</script" inside the bundle would end the inline script early.
 const js = read('.js').replaceAll('</script', '<\\/script')
 
-const html = `<title>Harmony OS</title>
+const html = `<title>Havoc</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>

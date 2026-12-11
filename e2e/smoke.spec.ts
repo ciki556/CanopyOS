@@ -33,7 +33,7 @@ test.describe('bottom bar', () => {
       await noSidewaysScroll(page)
     }
     await bar.getByRole('link', { name: 'Home' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Harmony OS' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Havoc' })).toBeVisible()
     await noSidewaysScroll(page)
   })
 
@@ -426,7 +426,7 @@ test.describe('PIN lock', () => {
 test.describe('layout', () => {
   test('the greeting header and clock are only on Home, and there is no search; other tabs get a back button', async ({ page }) => {
     await open(page)
-    await expect(page.locator('.app-head')).toContainText('Harmony OS')
+    await expect(page.locator('.app-head')).toContainText('Havoc')
     await expect(page.getByRole('searchbox')).toHaveCount(0)
     await expect(page.getByRole('img', { name: /^Clock showing/ })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Back to Home' })).toHaveCount(0)
@@ -563,26 +563,26 @@ test.describe('layout', () => {
     expect(await look()).toEqual({ attr: null, dock: '2.4px', header: '2.4px', stored: null })
   })
 
-  test('the logo next to the name follows the colour scheme, on Home and on the PIN screen', async ({ page }) => {
+  test('the logo next to the name is the shattered H in every colour scheme, on Home and on the PIN screen', async ({ page }) => {
     const logo = (sel: string) =>
       page.locator(`${sel} .logo img`).evaluate(async (img: HTMLImageElement) => {
         await img.decode()
         return `${img.getAttribute('src')} ${img.naturalWidth}`
       })
     await open(page)
-    expect(await logo('.app-head')).toBe('img/logo-graphite.jpg 240')
+    expect(await logo('.app-head')).toBe('img/logo.png 240')
     for (const [name, id] of [['Sage', 'sage'], ['Dusk', 'dusk'], ['Lagoon', 'lagoon'], ['Mist', 'mist'], ['Volt', 'volt']] as const) {
       await page.getByRole('button', { name: 'Settings' }).click()
       await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
       await page.keyboard.press('Escape')
-      expect(await logo('.app-head')).toBe(`img/logo-${id}.jpg 240`)
+      expect(await logo('.app-head'), id).toBe('img/logo.png 240')
     }
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
-    expect(await logo('.lock-brand')).toBe('img/logo-volt.jpg 240')
+    expect(await logo('.lock-brand')).toBe('img/logo.png 240')
   })
 
-  test('the icon on the phone and in the browser tab is the purple H', async ({ page }) => {
+  test('the icon on the phone and in the browser tab is the white H on black', async ({ page }) => {
     await open(page)
     const icons = await page.evaluate(async () => {
       const look = async (href: string) => {
@@ -597,12 +597,17 @@ test.describe('layout', () => {
         const d = ctx.getImageData(0, 0, c.width, c.height).data
         let r = 0, g = 0, b = 0
         for (let i = 0; i < d.length; i += 4) [r, g, b] = [r + d[i], g + d[i + 1], b + d[i + 2]]
-        return { size: img.naturalWidth, purple: r > g * 1.3 && b > g * 1.3 }
+        const n = d.length / 4
+        // mostly black, with a white mark: no colour, low average brightness, some bright pixels
+        let white = 0
+        for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) white++
+        const grey = Math.abs(r - g) / n < 4 && Math.abs(g - b) / n < 4
+        return { size: img.naturalWidth, blackAndWhite: grey && (r + g + b) / 3 / n < 90 && white / n > 0.05 }
       }
       const link = (rel: string) => document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)!.getAttribute('href')!
       return { phone: await look(link('apple-touch-icon')), tab: await look(link('icon')) }
     })
-    expect(icons).toEqual({ phone: { size: 180, purple: true }, tab: { size: 64, purple: true } })
+    expect(icons).toEqual({ phone: { size: 180, blackAndWhite: true }, tab: { size: 64, blackAndWhite: true } })
   })
 
   test('an unknown icon style is ignored', async ({ page }) => {

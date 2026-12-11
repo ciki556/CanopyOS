@@ -56,7 +56,7 @@ function HomeMain({ initial }: { initial?: HomeChip }) {
       <HomeHeader />
       <TitleBlock
         big
-        title="Harmony OS"
+        title="Havoc"
         sub={
           <>
             {greeting(now.getHours())}

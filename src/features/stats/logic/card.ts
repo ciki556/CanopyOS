@@ -425,7 +425,7 @@ function drawPage(ctx: Ctx): void {
   glow(ctx, CARD_W * 0.2, CARD_H, CARD_W * 0.78, C.glowMint)
 }
 
-/** As the app's header: the round photo, then "Stat Check · date" over "Harmony OS". */
+/** As the app's header: the round photo, then "Stat Check · date" over "Havoc". */
 function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): void {
   const C = colors
   const L = LAYOUT
@@ -460,9 +460,9 @@ function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): voi
   fitFont(ctx, line, 400, 26, DISPLAY, textW)
   ctx.fillStyle = C.fg2
   ctx.fillText(line, textX, cy - 22)
-  fitFont(ctx, 'Harmony OS', 500, 44, DISPLAY, textW)
+  fitFont(ctx, 'Havoc', 500, 44, DISPLAY, textW)
   ctx.fillStyle = C.fg
-  ctx.fillText('Harmony OS', textX, cy + 20)
+  ctx.fillText('Havoc', textX, cy + 20)
 }
 
 /** The glass sheet: the opaque card colour with a deep soft shadow, then the light-to-dark sheen, the thin

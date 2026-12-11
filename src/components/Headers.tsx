@@ -2,21 +2,18 @@
 import type { ReactNode } from 'react'
 import { clockText } from '../lib/dates'
 import { openModal } from '../lib/store'
-import { THEMES, useTheme } from '../lib/theme'
 import { MODES, remaining, useTimer } from '../lib/timer'
 import { Icon } from './Icon'
 import { NoticeSlot } from './NoticeSlot'
 
 /**
- * The app's logo, the H, in the colours of the scheme in use (public/img/logo-<scheme>.jpg). The icon on the
- * phone's home screen is always the purple one (public/icons).
+ * The app's logo: the white shattered H on black (public/img/logo.png), the same in every colour scheme and
+ * the same as the icon on the phone's home screen (public/icons).
  */
 export function AppLogo({ className }: { className?: string }) {
-  const current = useTheme()
-  const scheme = THEMES.some((t) => t.id === current) ? current : 'graphite'
   return (
     <span className={className ? `logo ${className}` : 'logo'}>
-      <img src={`img/logo-${scheme}.jpg`} alt="" />
+      <img src="img/logo.png" alt="" />
     </span>
   )
 }

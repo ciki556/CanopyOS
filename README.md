@@ -1,13 +1,13 @@
-# Harmony OS
+# Havoc
 
 A personal dashboard that runs in the browser: habits, projects and tasks, quarterly goals, a focus
 timer, and **Stat Check**, an RPG-style self-assessment with a training mode. It works on a phone
 like an app (add it to the home screen) and keeps working offline.
 
-(It used to be called Canopy OS. The web address, the saved data and old backup files are unchanged and still work.
-An icon already on an iPhone home screen keeps its old name, because iOS cannot rename one. To get the new name:
-export a backup in the old icon and check the file was saved, add the site to the home screen again from Safari,
-open the new icon and import the backup, and only then remove the old icon. Removing an icon erases everything
+(It used to be called Canopy OS, then Harmony OS. The web address, the saved data and old backup files are unchanged and
+still work. An icon already on an iPhone home screen keeps its old name and picture, because iOS cannot change them. To get
+the new name and icon: export a backup in the old icon and check the file was saved, add the site to the home screen again
+from Safari, open the new icon and import the backup, and only then remove the old icon. Removing an icon erases everything
 saved in it.)
 
 Everything you enter is stored **on your device, in the browser**, encrypted and locked with a PIN.

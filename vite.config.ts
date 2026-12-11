@@ -43,10 +43,10 @@ export default defineConfig(({ mode }) => ({
       disable: mode === 'artifact',
       registerType: 'autoUpdate',
       injectRegister: false,
-      includeAssets: ['favicon.png', 'icons/*.png', 'img/*.jpg'],
+      includeAssets: ['favicon.png', 'icons/*.png', 'img/*.jpg', 'img/*.png'],
       manifest: {
-        name: 'Harmony OS',
-        short_name: 'Harmony',
+        name: 'Havoc',
+        short_name: 'Havoc',
         description: 'Habits, projects, goals, a focus timer and Stat Check in one personal dashboard.',
         theme_color: '#101010',
         background_color: '#0f0f0f',
