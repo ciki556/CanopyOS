@@ -1,39 +1,35 @@
-/* Projects & Tasks, in the reference's style: a screen header with a green "+" button, chip tabs, then
-   task cards on the pale page. Only design tokens from base.css are used for colours. */
+/* Projects & Tasks in the glass style: the summary as the title's first line, chip tabs that run to the
+   screen's edges, then each way of seeing the tasks in glass cards. Colours come only from the tokens in
+   base.css / themes.css. */
 
 /* ---------- top of the screen ---------- */
-.pv-sum {
-  margin-top: -8px;
-  /* left, under the title, in the glass type: regular weight, secondary grey */
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-2);
-}
 .pv-sum .late {
-  color: var(--t-red-fg);
+  color: var(--danger);
+  white-space: nowrap;
 }
-/* the chip tabs run to the screen edges and scroll sideways inside themselves; the deep bottom padding
-   (cancelled by the negative margin) lets the chips' shadow and glow fade out before the strip clips them,
-   so no hard line shows under the strip */
+/* the chip tabs run to the screen's edges and scroll sideways inside themselves (no scroll snapping: it
+   would pull the chip that revealSelected just scrolled into view back off the edge); the bottom padding
+   (cancelled by the negative margin) lets the selected chip's glow fade out before the strip clips it */
 .pv-tabs.tabs {
-  margin: -6px -16px -28px;
-  padding: 6px 16px 28px;
-  scroll-padding-inline: 16px;
+  margin: 14px calc(-1 * var(--gutter)) -18px;
+  padding: 6px var(--gutter) 18px;
+  scroll-padding-inline: var(--gutter);
 }
 .pv-tabs .tab {
-  min-height: 44px;
-  border-radius: 16px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
 }
 .pv-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  margin-top: -4px;
+  gap: 8px;
+  margin-top: 2px;
 }
 .pv-tools .btn {
-  min-height: 44px;
+  padding: 0 16px;
 }
 .pv-toggle {
   margin-left: auto;
@@ -41,128 +37,122 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--fg-2);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
   cursor: pointer;
-}
-/* an iOS-style switch; still a plain checkbox underneath */
-.pv-switch {
-  appearance: none;
-  -webkit-appearance: none;
-  position: relative;
-  flex: none;
-  width: 46px;
-  height: 28px;
-  margin: 0;
-  border-radius: 999px;
-  background: var(--line-2);
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-.pv-switch::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  transition: transform 0.2s;
-}
-.pv-switch:checked {
-  background: var(--accent-grad);
-  box-shadow: var(--glow);
-}
-.pv-switch:checked::after {
-  transform: translateX(18px);
-}
-.pv-switch:focus-visible {
-  outline: 2px solid var(--accent-600);
-  outline-offset: 2px;
-  border-radius: 999px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-/* an empty tab: a white card with a round icon and the hint */
+/* an empty tab: a glass card with a round icon and the hint */
 .pv-empty {
   display: grid;
   justify-items: center;
-  gap: 12px;
-  padding: 28px 20px;
-  border-radius: var(--r);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  gap: 14px;
+  padding: 32px 22px;
+  border-radius: var(--r-card);
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight), var(--shadow-card);
   text-align: center;
 }
 .pv-empty .empty {
-  max-width: 34ch;
+  max-width: 30ch;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-2);
 }
 .pv-empty-ic {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: var(--glow);
+  background: var(--fill-2);
+  border: 1px solid var(--rim-2);
+  color: var(--text);
+}
+.pv-empty-ic svg {
+  width: 26px;
+  height: 26px;
 }
 
-/* ---------- By project ---------- */
+/* ---------- By project and All: one glass card per group ---------- */
 .pv-groups {
   display: grid;
-  gap: 30px;
+  gap: 16px;
   min-width: 0;
 }
-.pg {
+.pg,
+.pv-all {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
+  padding: 16px 14px 14px;
+  border-radius: var(--r-card);
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight), var(--shadow-card);
 }
 /* everything lines up with the first line of the name, so a long, wrapping name keeps its dot, count and
    fold button beside its first line */
+@media (max-width: 359px) {
+  .pg,
+  .pv-all {
+    padding-inline: 10px;
+  }
+}
 .pg-head {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   min-height: 44px;
+  padding-left: 6px;
 }
 .pg-head .dotc {
-  width: 10px;
-  height: 10px;
-  margin: 17px 2px 0 4px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent);
+  width: 8px;
+  height: 8px;
+  margin: 18px 2px 0 0;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 18%, transparent);
 }
 .pg-name {
   flex: 1;
   min-width: 0;
-  font: 700 18px/1.25 var(--f-display);
-  letter-spacing: -0.01em;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 .pg-name .linkish {
   font: inherit;
-  letter-spacing: inherit;
-  padding: 11px 0;
+  color: inherit;
+  text-align: left;
+  padding: 10px 0;
   overflow-wrap: anywhere;
 }
-.pg-count {
+.pg-name:not(:has(.linkish)) {
+  padding: 10px 0;
+}
+.pg-count,
+.lane-n {
   flex: none;
   display: inline-grid;
   place-items: center;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  border: 1px solid var(--rim-2);
   font-size: 12.5px;
-  font-weight: 700;
-  color: var(--fg-2);
-  margin-top: 8px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.pg-count {
+  margin-top: 9px;
 }
 .pg-fold {
   flex: none;
@@ -170,22 +160,26 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -6px;
+  margin-right: -2px;
   padding: 0;
   border: 0;
   background: none;
   border-radius: 50%;
 }
 .pg-fold .round-btn {
-  color: var(--fg-2);
-  transition: transform 0.2s;
+  color: var(--text-2);
+  transition: transform var(--t-med) var(--ease);
 }
 /* hover only where there is a mouse, so the button does not stay tinted after a tap on a phone */
 @media (hover: hover) {
   .pg-fold:hover .round-btn {
-    background: var(--accent-50);
-    color: var(--fg);
+    background: var(--fill-3);
+    color: var(--text);
   }
+}
+.pg-fold:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
 }
 .pg-fold .round-btn.shut {
   transform: rotate(-90deg);
@@ -194,81 +188,90 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: -8px;
-  padding-left: 26px;
+  margin-top: -6px;
+  padding: 0 4px 4px 24px;
 }
 .pg-progress .bar {
   flex: 1;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
+  height: 6px;
 }
 .pg-progress span {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-3);
+  font-size: 13px;
+  color: var(--text-3);
   white-space: nowrap;
 }
 .pg-empty {
   max-width: none;
   padding: 16px;
-  border-radius: 20px;
-  background: var(--surface-glass);
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
   text-align: center;
-  font-size: 13.5px;
+  font-size: 14px;
+  color: var(--text-3);
 }
-/* the add row, shaped like the reference's search field */
+/* the add row: a pill field with the light Add pill inside it */
 .pg .add {
   margin-top: 0;
-  gap: 10px;
-  padding: 6px 6px 6px 16px;
-  min-height: 58px;
-  border-radius: 20px;
-  border: 1px solid var(--surface);
-  background: var(--surface-glass);
-  box-shadow: var(--shadow);
+  gap: 8px;
+  padding: 4px 4px 4px 18px;
+  min-height: 52px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rim-control);
+  background: var(--fill-1);
   flex-wrap: nowrap;
 }
 .pg .add:focus-within {
-  box-shadow: var(--shadow), 0 0 0 2px var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .pg .add input[type='text'],
 .pg .add input[type='text']:focus {
   min-height: 44px;
-  padding: 10px 0;
+  padding: 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
-  font-size: 15px;
+  box-shadow: none;
+  outline: none;
 }
 .pg .add .btn {
   min-height: 44px;
-  padding: 0 18px;
-  border-radius: 15px;
-  font-size: 13.5px;
+  padding: 0 20px;
 }
-
-/* ---------- All ---------- */
-.pv-all {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
+.pv-all .sec-head {
+  padding: 2px 6px 0;
+}
+.pv-all .sec-head .link {
+  min-width: 26px;
+  min-height: 26px;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  border: 1px solid var(--rim-2);
+  color: var(--text-2);
+  font-size: 12.5px;
 }
 
 /* ---------- Board ---------- */
-/* On a phone: lanes about 80% of the screen wide in a strip that scrolls sideways and snaps lane by lane. */
+/* On a phone: glass lanes 280px wide in a strip that runs to the screen's edges, scrolls sideways and
+   snaps lane by lane. */
 .board {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: min(84%, 340px);
+  grid-auto-columns: min(280px, calc(100% - 2 * var(--gutter) - 40px));
   gap: 12px;
   align-items: start;
+  max-width: none;
   overflow-x: auto;
-  overscroll-behavior-x: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 16px;
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
-  /* deep bottom padding so the lanes' shadow fades out before the strip clips it (no hard line under the board) */
-  margin: -6px -16px -34px;
-  padding: 6px 16px 34px;
+  /* bottom padding so the lanes' shadow fades out before the strip clips it */
+  margin: -6px calc(-1 * var(--gutter)) -34px;
+  padding: 6px var(--gutter) 34px;
 }
 .board::-webkit-scrollbar {
   display: none;
@@ -280,17 +283,17 @@
   gap: 10px;
   align-content: start;
   min-width: 0;
-  min-height: 160px;
-  padding: 12px;
-  border-radius: var(--r);
-  border: 1px solid var(--surface);
-  background: var(--surface-glass);
-  box-shadow: var(--shadow);
-  transition: background-color 0.15s, box-shadow 0.15s;
+  min-height: 180px;
+  padding: 14px 12px 12px;
+  border-radius: 28px;
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight), var(--shadow-card);
+  transition: border-color var(--t-fast);
 }
 .lane.over {
-  background: var(--accent-50);
-  box-shadow: var(--shadow), 0 0 0 2px var(--accent-200);
+  border-color: var(--accent);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass);
 }
 .lane-h {
   display: flex;
@@ -298,53 +301,41 @@
   justify-content: space-between;
   gap: 8px;
   min-height: 30px;
-  padding: 0 2px 2px 4px;
+  padding: 0 2px 2px 2px;
 }
 .lane-h .pill {
-  padding: 4px 11px;
-  font-size: 12.5px;
-}
-.lane-n {
-  display: inline-grid;
-  place-items: center;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--fg-2);
+  min-height: 30px;
+  padding: 0 12px;
 }
 .lane-empty {
   max-width: none;
   padding: 22px 10px;
-  border: 1.5px dashed var(--line-2);
-  border-radius: 18px;
+  border: 1.5px dashed var(--rim-2);
+  border-radius: var(--r-tile);
   text-align: center;
   font-size: 13px;
-  color: var(--fg-3);
+  color: var(--text-3);
 }
 /* a compact task card */
 .kard {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
-  padding: 12px 12px 12px 24px;
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  padding: 12px 12px 4px 24px;
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight);
   cursor: grab;
 }
 .kard:active {
   cursor: grabbing;
 }
 .kard.bar-l::before {
-  left: 12px;
-  top: 15px;
-  bottom: 15px;
+  left: 11px;
+  top: 16px;
+  bottom: 16px;
 }
 .kard-top {
   display: flex;
@@ -356,15 +347,17 @@
   flex: 1;
   min-width: 0;
   min-height: 44px;
-  margin: -12px 0 -8px;
-  padding: 12px 0 8px;
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.35;
+  margin: -12px 0 -10px;
+  padding: 12px 0 10px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--text);
+  text-align: left;
   overflow-wrap: anywhere;
 }
 .kard.done .kard-title {
-  color: var(--fg-3);
+  color: var(--text-3);
   text-decoration: line-through;
 }
 .kard .iconbtn {
@@ -372,7 +365,6 @@
   width: 44px;
   height: 44px;
   margin: -12px -10px -10px 0;
-  border-radius: 14px;
 }
 .kard-chips {
   display: flex;
@@ -383,6 +375,9 @@
 .kard-proj {
   min-width: 0;
   max-width: 100%;
+  background: var(--fill-1);
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--rim-2);
 }
 .kard-proj span {
   min-width: 0;
@@ -398,20 +393,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 10px;
-  padding-top: 9px;
-  border-top: 1px solid var(--line);
+  gap: 0 10px;
 }
 .kard-foot .meta {
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
-/* the status menu: a small pill with a 44px tall tap area (the transparent border) */
-.kard-foot .pillsel {
-  border: 9px solid transparent;
-  background-clip: padding-box;
-  margin: -9px -9px -9px auto;
-  padding: 4px 12px;
+.kard-foot .tagmenu {
+  margin-left: auto;
 }
 
 /* On wider screens the board steps out of the page column so the three lanes fit side by side. */
@@ -432,7 +421,7 @@
 /* ---------- Throughput ---------- */
 .pv-ins {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 .pv-kpis {
@@ -450,70 +439,68 @@
   align-content: start;
   gap: 2px;
   min-width: 0;
-  padding: 14px;
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  padding: 16px;
+  border-radius: var(--r-visual);
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight), var(--shadow-card);
 }
 .kpi-ic {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-bottom: 10px;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 12px;
   border-radius: 50%;
-  background: var(--accent-50);
-  color: var(--accent-700);
+  background: var(--fill-2);
+  border: 1px solid var(--rim-2);
+  color: var(--text);
 }
 .kpi b {
-  font: 800 28px/1.1 var(--f-display);
-  letter-spacing: -0.02em;
-  color: var(--fg);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 500;
+  color: var(--text);
 }
 .kpi-l {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--fg-2);
-  line-height: 1.35;
+  line-height: 18px;
+  color: var(--text-2);
 }
 .kpi small {
   font-size: 12px;
-  font-weight: 500;
-  color: var(--fg-3);
+  line-height: 16px;
+  color: var(--text-3);
 }
-.kpi.on {
-  background: var(--accent-grad);
-  box-shadow: var(--glow);
-}
-.kpi.on b,
-.kpi.on .kpi-l,
-.kpi.on small {
-  color: var(--moss-ink);
-}
+/* the highlighted tile: its icon is the light pill */
 .kpi.on .kpi-ic {
-  background: var(--surface-glass);
+  border: 0;
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
 }
 .kpi.warn b {
-  color: var(--t-red-fg);
+  color: var(--danger);
 }
 .kpi.warn .kpi-ic {
-  background: var(--t-red-bg);
-  color: var(--t-red-fg);
+  background: var(--danger-bg);
+  border-color: var(--danger-rim);
+  color: var(--danger);
 }
 .pv-chart {
-  padding: 18px;
+  padding: 20px 18px 18px;
 }
 .chart-h {
-  font: 800 20px/1.2 var(--f-display);
-  letter-spacing: -0.02em;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  color: var(--text);
 }
 .chart-s {
-  margin: 4px 0 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  color: var(--fg-3);
+  margin: 2px 0 18px;
+  color: var(--text-3);
   font-size: 13px;
-  font-weight: 500;
+  line-height: 18px;
 }
 .bars {
   display: grid;
@@ -525,9 +512,9 @@
   flex-direction: column;
   justify-content: space-between;
   height: 170px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--fg-3);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -545,7 +532,7 @@
   grid-auto-columns: minmax(0, 1fr);
   gap: 4px;
   align-items: end;
-  background: repeating-linear-gradient(180deg, var(--line) 0 1px, transparent 1px 100%);
+  background: repeating-linear-gradient(180deg, var(--divider) 0 1px, transparent 1px 100%);
   background-size: 100% var(--step);
 }
 .bcol {
@@ -560,45 +547,47 @@
   padding: 0;
   cursor: default;
 }
-/* each week sits on a pale capsule track */
+/* each week sits on a faint capsule track */
 .bcol::before {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
   left: 50%;
-  width: min(26px, 78%);
+  width: min(24px, 78%);
   transform: translateX(-50%);
-  border-radius: 999px;
-  background: var(--accent-50);
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
 }
 .bcol i {
   position: relative;
   display: block;
-  width: min(26px, 78%);
-  border-radius: 999px;
-  background: var(--accent-200);
+  width: min(24px, 78%);
+  border-radius: var(--r-pill);
+  background: var(--visual-faint);
 }
 .bcol:hover i,
 .bcol:focus-visible i {
   background: var(--accent);
 }
 .bcol.cur i {
-  background: var(--accent-grad);
-  box-shadow: var(--glow);
+  background: var(--pill);
+  box-shadow: var(--shadow-pill);
 }
 .bcol b {
   position: absolute;
   z-index: 1;
   left: 50%;
-  transform: translate(-50%, -6px);
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  transform: translate(-50%, -8px);
+  min-width: 26px;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--float-solid);
+  border: 1px solid var(--rim-2);
   font-size: 12px;
-  font-weight: 700;
-  color: var(--fg);
+  font-weight: 500;
+  color: var(--text);
+  text-align: center;
   white-space: nowrap;
   visibility: hidden;
 }
@@ -607,7 +596,7 @@
 .bcol:focus-visible b {
   visibility: visible;
 }
-/* week labels drawn like the reference's day pills: month over date, this week filled green */
+/* week labels drawn like day pills: month over date, this week the light pill */
 .bars-x {
   grid-column: 2;
   display: grid;
@@ -620,36 +609,43 @@
 .bars-x span {
   display: grid;
   justify-items: center;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
-  padding: 7px 0;
-  border-radius: 13px;
-  background: var(--card);
-  color: var(--fg-3);
+  padding: 8px 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
+  color: var(--text-3);
 }
 .bars-x small {
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .bars-x b {
-  font: 700 13px/1 var(--f-display);
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-2);
   font-variant-numeric: tabular-nums;
 }
 .bars-x .cur {
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: var(--glow);
+  background: var(--pill);
+  border-color: transparent;
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
+}
+.bars-x .cur b {
+  color: var(--on-accent);
 }
 .keys {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
   margin-bottom: 16px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-2);
+  font-size: 13px;
+  color: var(--text-2);
 }
 .keys span {
   display: inline-flex;
@@ -664,22 +660,25 @@
 }
 .load {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 .load-row {
   display: grid;
-  gap: 7px;
+  gap: 8px;
 }
 .load-top {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
 }
 .load-top .muted {
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
 }
 /* the dot stays beside the first line of a long, wrapping project name */
 .load-top .proj {
@@ -691,26 +690,25 @@
 .stack {
   display: flex;
   gap: 3px;
-  height: 12px;
+  height: 10px;
 }
 .stack i {
   display: block;
   min-width: 6px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
 }
 .s-done {
-  background: var(--accent-grad);
+  background: var(--pill);
 }
 .s-doing {
-  background: var(--accent-200);
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 .s-todo {
-  background: var(--line-2);
+  background: var(--fill-3);
+  box-shadow: inset 0 0 0 1px var(--rim-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pv-switch,
-  .pv-switch::after,
   .pg-fold .round-btn,
   .lane {
     transition: none;

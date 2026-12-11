@@ -119,6 +119,20 @@
 .hs-delta.down {
   color: var(--t-red-fg);
 }
+/* Narrow tiles (320px phones): a touch smaller so "Communication" fits on one line. */
+@container (max-width: 300px) {
+  .hs-cell {
+    padding-inline: 9px;
+  }
+  .hs-name {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+}
+.hs-nowrap {
+  white-space: nowrap;
+}
 .hs-cell .trend {
   grid-column: 1 / -1;
   margin-top: 4px;
@@ -200,7 +214,7 @@
 }
 .hs-run-foot {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px 12px;
@@ -227,6 +241,25 @@
 }
 .hs-act .btn.danger {
   padding-inline: 14px;
+  white-space: nowrap;
+}
+/* Armed delete: the wide "Click again to delete" takes the strongest-stat line's place, so the tile keeps its
+   height and a tap on the next run (which blurs and disarms this one) does not land on a moving target. */
+.hs-run.armed .hs-run-foot > .meta {
+  display: none;
+}
+@media (max-width: 359px) {
+  .hs-run.armed .hs-open {
+    display: none;
+  }
+}
+/* One line on every phone: the strongest stat gives way (ellipsis) before the buttons wrap. */
+.hs-run-foot > .meta {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .hs-act .iconbtn {
   width: 44px;

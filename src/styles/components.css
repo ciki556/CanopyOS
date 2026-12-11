@@ -401,24 +401,63 @@ input[type="range"]::-moz-range-thumb {
   background: var(--t-gray-bg);
   color: var(--t-gray-fg);
 }
-/* status and priority pickers drawn as tags (16px text, so iOS never zooms in on them) */
-select.pillsel {
-  appearance: none;
-  -webkit-appearance: none;
-  border: 0;
-  border-radius: 999px;
-  min-height: 32px;
-  padding: 0 12px;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  cursor: pointer;
+/* status and priority menus (TaskBits TagMenu): a small tag with a chevron, and the real <select> lying
+   invisibly over it and its 44px tall tap area. The select keeps 16px text, so iOS never zooms in. */
+.tagmenu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   max-width: 100%;
+  min-width: 0;
 }
-select.pillsel.t-none {
-  background: transparent;
+.tagmenu-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  min-width: 0;
+  padding: 0 10px 0 12px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: filter var(--t-fast);
+}
+.tagmenu-face svg {
+  flex: none;
+  opacity: 0.8;
+}
+.tagmenu-face.t-none {
+  background: var(--fill-1);
   color: var(--text-3);
   box-shadow: inset 0 0 0 1px var(--rim-2);
+}
+.tagmenu select.pillsel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .tagmenu:hover .tagmenu-face {
+    filter: brightness(1.18);
+  }
+}
+.tagmenu:has(select:focus-visible) .tagmenu-face {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .c-moss {
   --c: var(--c-moss);
@@ -556,6 +595,10 @@ select.pillsel.t-none {
 }
 .due {
   white-space: nowrap;
+}
+.due-cell {
+  font-size: 13px;
+  font-weight: 400;
 }
 .due.late {
   color: var(--t-red-fg);
@@ -808,31 +851,40 @@ body:has(.shell:not([hidden]) .veil) {
 }
 
 /* ---------- task card (components/TaskCard.tsx) ---------- */
+/* a tile of its own: faint fill and rim, the project's colour as a short bar at the left, the title beside
+   the round tick, its tags under it, then the due date and the two tag menus */
 .task-card {
   display: grid;
-  gap: 10px;
-  padding: 16px 16px 16px 28px;
+  gap: 6px;
+  padding: 14px 14px 10px 26px;
   border-radius: var(--r-visual);
   background: var(--fill-1);
   border: 1px solid var(--rim);
+  box-shadow: var(--highlight);
   min-width: 0;
 }
 .task-card.bar-l::before {
-  left: 13px;
-  top: 18px;
-  bottom: 18px;
+  left: 12px;
+  top: 20px;
+  bottom: 20px;
+  opacity: 0.9;
 }
 .tc-top {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+  min-height: 34px;
+}
+.tc-top .hit {
+  margin-top: -6px;
 }
 .tc-title {
   flex: 1;
   min-width: 0;
   font-weight: 500;
   font-size: 16px;
-  line-height: 1.35;
+  line-height: 22px;
+  color: var(--text);
   overflow-wrap: anywhere;
   padding-top: 2px;
 }
@@ -844,27 +896,44 @@ body:has(.shell:not([hidden]) .veil) {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding-left: 38px;
+  padding: 2px 0 2px 38px;
+  min-width: 0;
+}
+.tc-chips .pill {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .tc-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  padding: 10px 0 0 38px;
-  border-top: 1px solid var(--divider);
+  gap: 0 12px;
+  padding-left: 38px;
+  min-width: 0;
+}
+.tc-foot .meta {
+  min-width: 0;
+}
+.tc-foot .meta > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .tc-sel {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+/* on the smallest phones the tags and footer use the full width of the card, under the tick */
+@media (max-width: 359px) {
+  .tc-chips,
+  .tc-foot {
+    padding-left: 0;
+  }
 }
 /* 44px tap areas on the card's small controls, without changing how they look */
-.task-card select.pillsel {
-  border-block: 6px solid transparent;
-  background-clip: padding-box;
-  margin-block: -6px;
-}
 .task-card .tc-title {
   position: relative;
 }

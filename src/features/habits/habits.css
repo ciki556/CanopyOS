@@ -38,6 +38,8 @@
   color: var(--text);
 }
 .hb-range small {
+  /* at 320px the line takes two rows: keep them even rather than leave one word alone on the second */
+  text-wrap: balance;
   font-size: 13px;
   line-height: 18px;
   font-weight: 400;
@@ -363,6 +365,10 @@
   box-shadow: var(--highlight);
   color: var(--text);
 }
+.hb-card-sec .label .aside {
+  flex: none;
+  white-space: nowrap;
+}
 .hb-card-sec .empty {
   font-size: 14px;
   line-height: 20px;
@@ -400,23 +406,30 @@
 .hb-cal .hb-title {
   flex: 1 0 auto;
 }
+/* from 360 to 374px only the calendar's icon makes way, so its month buttons stay beside the title */
+@media (max-width: 374px) {
+  .hb-cal .hb-ico {
+    display: none;
+  }
+}
 @media (max-width: 359px) {
   .hb-card-sec {
     padding: 16px 14px;
   }
-  /* decorative; leaves room for the month buttons beside the title at 320px */
-  .hb-cal .hb-ico {
+  /* decorative; leaves room for the counts and month buttons beside the titles at 320px, so "Morning routine"
+     and "0 of 1 done" stay on one line each */
+  .hb-card-sec .hb-ico {
     display: none;
   }
 }
 .hb-monthnav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex: none;
 }
 .hb-monthnav .num {
-  min-width: 66px;
+  min-width: 60px;
   text-align: center;
   font-size: 13px;
   font-weight: 500;

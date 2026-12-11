@@ -9,6 +9,7 @@ import { ModalHost } from './features/modals/ModalHost'
 import { ProjectsView } from './features/projects/ProjectsView'
 import { StatsView } from './features/stats/StatsView'
 import { ReminderWatcher } from './features/stats/ui/ReminderWatcher'
+import { AppNotices } from './components/NoticeSlot'
 import { useIsMinimalChrome } from './lib/chrome'
 import { useAutoLock } from './lib/lock/useAutoLock'
 import { useRoute, type Route } from './lib/router'
@@ -100,22 +101,25 @@ export default function App() {
       {locked ? <LockScreen /> : null}
       <div className={'shell' + (minimal ? ' minimal' : '') + (home ? ' home' : ' inner')} hidden={locked} inert={locked}>
         {/* Every screen draws its own header row and title (components/Headers.tsx); a running focus timer shows in it. */}
-        {s.slow ? <Notice warn>Your saved data can't be reached yet. Still trying; anything shown may be out of date.</Notice> : null}
-        {s.failed ? <Notice warn>Your saved data didn't load. Reload the page to try again.</Notice> : null}
-        {s.saveFailed ? (
-          <Notice warn alert>
-            Changes are not being saved: this browser's storage is full or blocked. Export a backup from Settings so nothing is lost.
-          </Notice>
-        ) : null}
-        {s.unreadable ? (
-          <Notice warn>
-            The data saved in this browser could not be read, so the app started empty. A copy of the old data was kept; importing a backup
-            will restore your workspace.
-          </Notice>
-        ) : null}
-        {s.readOnly ? <Notice>This workspace is private to its owner, so it shows up empty for you and changes won't be saved.</Notice> : null}
+        {/* rendered under the open screen's header row (components/NoticeSlot.tsx) */}
+        <AppNotices>
+          {s.slow ? <Notice warn>Your saved data can't be reached yet. Still trying; anything shown may be out of date.</Notice> : null}
+          {s.failed ? <Notice warn>Your saved data didn't load. Reload the page to try again.</Notice> : null}
+          {s.saveFailed ? (
+            <Notice warn alert>
+              Changes are not being saved: this browser's storage is full or blocked. Export a backup from Settings so nothing is lost.
+            </Notice>
+          ) : null}
+          {s.unreadable ? (
+            <Notice warn>
+              The data saved in this browser could not be read, so the app started empty. A copy of the old data was kept; importing a backup will
+              restore your workspace.
+            </Notice>
+          ) : null}
+          {s.readOnly ? <Notice>This workspace is private to its owner, so it shows up empty for you and changes won't be saved.</Notice> : null}
 
-        <ReminderWatcher />
+          <ReminderWatcher />
+        </AppNotices>
 
         <main className="main">
           <ScreenBoundary resetKey={route}>

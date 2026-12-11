@@ -73,7 +73,7 @@ function RunsList({ runs, onOpenRun }: { runs: readonly StatRun[]; onOpenRun: (i
           const top = ranked(run.values)[0]
           const sure = armed === run.id
           return (
-            <li key={run.id} className="hs-run">
+            <li key={run.id} className={sure ? 'hs-run armed' : 'hs-run'}>
               <div className="hs-run-top">
                 <h3 className="hs-date">
                   <span>{date}</span>
@@ -151,7 +151,7 @@ export function HistoryScreen({ onOpenRun, onRetake }: HistoryScreenProps) {
         ) : null}
       </Panel>
 
-      <Panel label="Stats over time" aside="Each chart runs 0–100">
+      <Panel label="Stats over time" aside={<span>Each chart runs <span className="hs-nowrap">0–100</span></span>}>
         <div className="hs-stats">
           <ul className="hs-grid">
             {STATS.map((stat) => (

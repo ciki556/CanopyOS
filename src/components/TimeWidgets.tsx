@@ -49,7 +49,7 @@ export function Clock() {
         <Hand deg={m * 6} len={52} w={1.8} col={INK} />
         <Hand deg={s * 6} len={58} w={1} col="var(--accent)" />
         {/* Drawn after the hands: the CSS gives the text a halo, so the hands pass behind it. */}
-        <text x={80} y={104} textAnchor="middle" style={{ fill: INK, font: '700 13px var(--f-body)' }}>
+        <text x={80} y={104} textAnchor="middle" style={{ fill: INK, font: '600 13px var(--f-body)' }}>
           {`${hhmm}:${pad(s)}`}
         </text>
         <text x={80} y={119} textAnchor="middle" style={{ fill: 'var(--fg-2)', font: '11px var(--f-body)' }}>

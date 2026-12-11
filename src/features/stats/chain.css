@@ -131,6 +131,21 @@
 .tq-full {
   gap: 8px;
 }
+/* a grey tag on a filled row needs its own fill and rim, or it melts into the row */
+.tq-full .pill.t-gray {
+  background: var(--fill-2);
+  box-shadow: inset 0 0 0 1px var(--rim-2);
+  color: var(--text-2);
+}
+/* narrow phones: the counter's title gets the full width, the stepper goes under it */
+@media (max-width: 380px) {
+  .tq-full .tq-count {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tq-full .tq-count .qstep {
+    justify-self: start;
+  }
+}
 .tq-full .tq-row,
 .tq-full .tq-row:first-child,
 .tq-full .tq-row:last-child {
@@ -309,7 +324,11 @@ label.tq-title {
 /* The cell is the tap target (44px or more, no gaps between cells); the box inside is what shows. */
 .chain-cell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
   width: 100%;
+  /* without this the aspect-ratio turns min-height into a 44px min-width and the cells overlap at 320px */
+  min-width: 0;
   min-height: 44px;
   aspect-ratio: 1;
   padding: 3px;
@@ -318,9 +337,13 @@ label.tq-title {
   color: var(--text-3);
   -webkit-tap-highlight-color: transparent;
 }
+/* Square, and never wider than its cell, so neighbouring boxes keep a gap even at 320px. */
 .chain-box {
   display: grid;
   place-items: center;
+  width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
   min-width: 0;
   border: 1.5px solid transparent;
   border-radius: 12px;
@@ -409,6 +432,10 @@ button.chain-cell:focus-visible .chain-box {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* today's checked-in box already wears a ring at 2-4px, so the focus ring goes outside it */
+button.chain-cell.today:focus-visible .chain-box.m-done {
+  outline-offset: 6px;
+}
 .chain-range {
   margin-top: 8px;
   padding-inline: 3px;
@@ -458,10 +485,9 @@ button.chain-cell:focus-visible .chain-box {
   font-size: 11.5px;
 }
 .chain-rule {
-  color: var(--text);
+  color: var(--text-2);
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
 }
 .chain-hint {
   font-size: 13px;
@@ -477,6 +503,9 @@ button.chain-cell:focus-visible .chain-box {
   }
   .chain-range {
     padding-inline: 10px;
+  }
+  .chain-cell {
+    padding: 2px;
   }
 }
 
@@ -590,7 +619,7 @@ button.chain-cell:focus-visible .chain-box {
     gap: 3px;
   }
   .qc-days .wd {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0;
   }
 }

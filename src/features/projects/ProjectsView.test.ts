@@ -39,7 +39,7 @@ describe('ProjectsView', () => {
     expect(out).toContain('<h1>Projects</h1>')
     expect(out).toContain('aria-label="Back to Home"')
     expect(out).toMatch(/<button type="button" class="round-btn green" aria-label="New task" title="New task">/)
-    expect(out).toContain('<p class="pv-sum">2 projects · 5 open tasks<span class="late"> · 1 overdue</span></p>')
+    expect(out).toContain('<p class="title-1"><span class="pv-sum">2 projects · 5 open tasks<span class="late"> · 1 overdue</span></span></p>')
     expect(out).toContain('New project</button>')
     expect(out).toContain('<div class="tabs pv-tabs" role="tablist"')
     expect([...out.matchAll(/role="tab" aria-selected="(true|false)"><svg[^>]*>.*?<\/svg>([^<]+)</g)].map((m) => [m[2], m[1]])).toEqual([
@@ -48,14 +48,14 @@ describe('ProjectsView', () => {
       ['All', 'false'],
       ['Throughput', 'false'],
     ])
-    expect(out).toContain('<label class="pv-toggle">Hide done<input id="hide-done" type="checkbox" class="pv-switch"/></label>')
+    expect(out).toContain('<label class="pv-toggle">Hide done<input id="hide-done" type="checkbox" class="switch pv-switch"/></label>')
     // the old table layout is gone
     expect(out).not.toContain('<table')
   })
 
   it('leaves out "overdue" when nothing is late', () => {
     resetForTests({ projects, tasks: tasks.filter((t) => t.id !== 't4') })
-    expect(html(ProjectsView, {})).toContain('<p class="pv-sum">2 projects · 4 open tasks</p>')
+    expect(html(ProjectsView, {})).toContain('<p class="title-1"><span class="pv-sum">2 projects · 4 open tasks</span></p>')
   })
 })
 

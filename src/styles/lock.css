@@ -96,6 +96,8 @@
   line-height: 1;
   font-weight: 500;
   letter-spacing: 0.3em;
+  /* balances the spacing after the last dot, so the PIN sits truly centred */
+  text-indent: 0.3em;
   text-align: center;
   color: var(--text);
 }

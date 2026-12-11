@@ -32,6 +32,21 @@ in every day.
 - Quests about volume ("conversations started", "hours studied") are counters with a weekly target.
 - After 30 days the app asks you to retake the test, then shows before and after.
 
+## The look
+
+A dark "glass" design: frosted cards with a thin rim and a bright top edge, pill-shaped chips and buttons, and a
+floating bottom bar (Home, Habits, Projects, Goals, Stats). It is tuned for an iPhone added to the home screen.
+
+- **Colour schemes:** **Graphite** (monochrome, the default) plus five accent schemes, Sage, Lagoon, Dusk, Mist and
+  Volt. All six are dark; the accent tints the light pill buttons, the open tab and the page haze. Pick one in
+  Settings (the H button on Home, or the gear on any other tab). An unknown saved value falls back to Graphite.
+- **Icon style:** Rounded Bold (default) or Soft Line, also in Settings.
+- **Font:** Poppins (weights 300 to 600), bundled with the site, so nothing is loaded from Google or any other
+  server and it works offline.
+- The design rules (tokens, components, the Safari/iOS rules) are in `docs/design/glass-spec.md`. All colours
+  are CSS variables in `src/styles/base.css`, with the accent schemes in `src/styles/themes.css`.
+- Moving to a native app later: see `docs/design/native-migration.md`.
+
 ## The PIN lock
 
 The app has one PIN, and it asks for it every time the app is opened from scratch (and after *Lock now*,
@@ -131,8 +146,8 @@ original Stat Check and are locked by tests that compare them with outputs recor
 
 ```
 src/
-  App.tsx              the shell: notices, the current tab, dialogs, the bottom bar (Home is the raised button in the middle)
-  components/          shared pieces (icons, panels, forms, task table, dialogs, radar chart)
+  App.tsx              the shell: notices (shown under each screen's header row), the current tab, dialogs, the bottom bar
+  components/          shared pieces (headers, icons, panels, forms, task cards, dialogs, radar chart)
   lib/                 dates, data types, the store, storage adapters, the PIN lock (lock/), timer, router
   features/
     home/ habits/ projects/ goals/ modals/

@@ -36,6 +36,8 @@ export const CARD_COLORS = {
   sheet: '#ffffff',
   tint: '#f2f7ed',
   tint2: '#e5efdc',
+  /** the letter on the A chip (the green tag's text) */
+  tint2Ink: '#537138',
   line: '#e5eae1',
   line2: '#d6dcd1',
   fg: '#1c2117',
@@ -72,6 +74,7 @@ export const CARD_VARS: { [K in keyof typeof CARD_COLORS]: string } = {
   sheet: '--glass-solid',
   tint: '--accent-50',
   tint2: '--t-green-bg',
+  tint2Ink: '--t-green-fg',
   line: '--line',
   line2: '--line-2',
   fg: '--text',
@@ -243,7 +246,7 @@ export interface ChipColors {
 export function gradeColors(g: Grade, c: CardColors = colors): ChipColors {
   const chips: Record<Grade, ChipColors> = {
     S: { bg: c.moss700, fg: c.onAccent },
-    A: { bg: c.tint2, fg: c.moss700 },
+    A: { bg: c.tint2, fg: c.tint2Ink },
     B: { bg: c.gray, fg: c.grayInk },
     C: { bg: c.card2, fg: c.fg2 },
     D: { bg: c.card, fg: c.fg2 },

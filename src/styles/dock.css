@@ -126,7 +126,10 @@
 /* Minimal chrome (the Stat Check quiz): the view owns the screen. */
 .shell.minimal .app-head,
 .shell.minimal .credits,
-.shell.minimal > .notice {
+.shell.minimal > .notice,
+.shell.minimal .head-notices,
+.shell.minimal .dock,
+.shell.minimal::after {
   display: none;
 }
 

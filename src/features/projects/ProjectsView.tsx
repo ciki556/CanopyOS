@@ -58,22 +58,24 @@ export function ProjectsView() {
     <>
       <ScreenHeader
         title="Projects"
+        sub={
+          <span className="pv-sum">
+            {s.ready ? (
+              <>
+                {`${plural(s.projects.length, 'project')} · ${plural(open.length, 'open task')}`}
+                {late ? <span className="late">{` · ${late} overdue`}</span> : null}
+              </>
+            ) : (
+              'Loading…'
+            )}
+          </span>
+        }
         right={
           <button type="button" className="round-btn green" aria-label="New task" title="New task" onClick={() => openModal({ type: 'task' })}>
             <Icon n="plus" s={22} />
           </button>
         }
       />
-      <p className="pv-sum">
-        {s.ready ? (
-          <>
-            {`${plural(s.projects.length, 'project')} · ${plural(open.length, 'open task')}`}
-            {late ? <span className="late">{` · ${late} overdue`}</span> : null}
-          </>
-        ) : (
-          'Loading…'
-        )}
-      </p>
       <div className="tabs pv-tabs" role="tablist" aria-label="Ways to see your tasks" ref={tabs}>
         {TABS.map((t) => (
           <button key={t.key} type="button" className="tab" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}>
@@ -90,7 +92,7 @@ export function ProjectsView() {
         {tab !== 'ins' ? (
           <label className="pv-toggle">
             Hide done
-            <input id="hide-done" type="checkbox" className="pv-switch" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} />
+            <input id="hide-done" type="checkbox" className="switch pv-switch" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} />
           </label>
         ) : null}
       </div>

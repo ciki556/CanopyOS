@@ -369,6 +369,16 @@
   border-color: var(--warn-rim);
   color: var(--warn);
 }
+/* the app-level notices, under the open screen's header row (components/NoticeSlot.tsx) */
+.head-notices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.head-notices:empty {
+  display: none;
+}
 .main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

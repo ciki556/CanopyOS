@@ -5,6 +5,7 @@ import { openModal } from '../lib/store'
 import { THEMES, useTheme } from '../lib/theme'
 import { MODES, remaining, useTimer } from '../lib/timer'
 import { Icon } from './Icon'
+import { NoticeSlot } from './NoticeSlot'
 
 /**
  * The app's logo, the H, in the colours of the scheme in use (public/img/logo-<scheme>.jpg). The icon on the
@@ -86,6 +87,7 @@ export function ScreenHeader({
         <div className="head-mid">{timer ? <TimerChip /> : null}</div>
         {right ?? <SettingsButton />}
       </header>
+      <NoticeSlot />
       <TitleBlock title={title} sub={sub} />
     </>
   )
