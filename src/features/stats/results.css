@@ -1,13 +1,18 @@
-/* Stat Check results: one run as a character sheet (a hero card with the level, the stat web, the ten
-   stats, quest cards and money-path cards), and the share-card dialog. */
+/* Stat Check results: one run as a character sheet (a hero card with the class and level, the stat web, the
+   ten stats, quest cards and money-path cards), and the share-card sheet. Glass design. */
 .res {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 .res .notice {
   margin-bottom: 0;
+  justify-content: space-between;
+}
+.res .notice > span {
+  flex: 1 1 14em;
+  min-width: 0;
 }
 .res .notice .btn {
   min-height: 44px;
@@ -24,14 +29,12 @@
   white-space: nowrap;
 }
 
-/* ---------- hero: level, class and the actions ---------- */
+/* ---------- hero: class, level, a line of copy and the actions ---------- */
 .res-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
   padding: 22px 18px 18px;
-  border-radius: 26px;
-  box-shadow: var(--shadow-lg);
 }
 .res-top {
   display: flex;
@@ -39,65 +42,102 @@
   justify-content: space-between;
   gap: 14px;
 }
-/* the round green badge beside the level, as on the share card */
+/* the round light-pill badge beside the class, as on the share card */
 .res-badge {
   flex: none;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-top: 26px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: var(--glow);
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
 }
 .res-id {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
-  gap: 2px;
+  gap: 6px;
   min-width: 0;
 }
 .res-eyebrow {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-3);
-  margin-bottom: 4px;
-}
-.res-lv {
-  font: 800 clamp(52px, 15vw, 68px) / 1 var(--f-display);
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 .res-class {
-  margin-top: 4px;
-  font: 700 clamp(19px, 5vw, 22px) / 1.25 var(--f-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 500;
   letter-spacing: -0.01em;
-  color: var(--accent-600);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+/* "Lv. N" as a light tag, then how far it is to 100 */
+.res-level {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.res-lv {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.res-lv-bar {
+  flex: 1;
+  min-width: 0;
+}
+.res-lv-max {
+  flex: none;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.res-copy-text {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-2);
+  max-width: 60ch;
   overflow-wrap: anywhere;
 }
-.res-when {
-  margin-top: 10px;
+.res-copy-text b {
+  font-weight: 500;
+  color: var(--text);
 }
 .res-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   padding-top: 16px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--divider);
 }
 .res-actions .btn {
-  min-height: 46px;
-  padding: 10px 16px;
-  border-radius: 16px;
+  min-height: 48px;
+  padding: 0 18px;
   justify-content: center;
 }
 .res-actions .btn.pri {
   flex: 1 1 100%;
+  min-height: 52px;
 }
-.res-actions .btn:not(.pri):not(.ghost) {
-  flex: 1 1 auto;
+.res-actions .btn:not(.pri) {
+  flex: 1 1 0;
 }
 /* wide enough for "Copy my stats", so the row holds still while it reads "Copied" */
 .res-copy {
@@ -105,20 +145,20 @@
 }
 .res-out {
   margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--r-sm);
-  background: var(--card);
-  color: var(--fg-2);
-  font: 12.5px/1.6 var(--f-mono);
+  padding: 14px 16px;
+  border-radius: var(--r-field);
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
+  color: var(--text-2);
+  font: 13px/1.6 var(--font);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  -webkit-user-select: all;
   user-select: all;
 }
 @media (min-width: 520px) {
-  .res-actions .btn.pri {
-    flex: 0 1 auto;
-  }
-  .res-actions .btn:not(.pri):not(.ghost) {
+  .res-actions .btn.pri,
+  .res-actions .btn:not(.pri) {
     flex: 0 1 auto;
   }
 }
@@ -133,21 +173,24 @@
 
 /* ---------- headings and notes ---------- */
 .res-h {
-  font: 800 19px/1.25 var(--f-display);
-  letter-spacing: -0.015em;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 .res-note {
   margin: 4px 0 14px;
   max-width: 64ch;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--text-3);
 }
 .res-sec {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
+  margin-top: 8px;
 }
 .res-sec > .res-note {
   margin: 0 0 12px;
@@ -158,46 +201,44 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  gap: 6px;
   container-type: inline-size;
 }
 .res .stat-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 30px 30px;
+  grid-template-columns: minmax(0, 1fr) 30px 32px;
   gap: 8px 10px;
   align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.res .stat-row:first-of-type {
-  border-top: 0;
-  padding-top: 2px;
-}
-.res .stat-row:last-of-type {
-  padding-bottom: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
 }
 .res-stats.has-delta .stat-row {
-  grid-template-columns: minmax(0, 1fr) 30px 30px 38px;
+  grid-template-columns: minmax(0, 1fr) 30px 32px 46px;
 }
 .res-name {
   min-width: 0;
-  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 .res-track {
   grid-column: 1 / -1;
   grid-row: 2;
   display: block;
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--card-2);
+  background: var(--fill-2);
   overflow: hidden;
 }
 .res-track i {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--accent-grad);
-  animation: res-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  background: var(--pill);
+  animation: res-grow 0.7s var(--ease) both;
 }
 @keyframes res-grow {
   from {
@@ -216,27 +257,31 @@
 }
 .res-val {
   text-align: right;
-  font: 700 14px/1 var(--f-display);
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-/* grade chips: S filled green, A pale green, B, C and D stepping back into the greys */
+/* grade chips: S the light pill, A the green tag, B, C and D stepping back into the greys */
 .res .grade,
 .hs-grade {
   display: inline-grid;
   place-items: center;
-  min-width: 30px;
-  height: 24px;
+  min-width: 32px;
+  height: 26px;
   padding: 0 6px;
   border-radius: 999px;
-  font: 700 12px/1 var(--f-display);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
   background: var(--t-gray-bg);
   color: var(--t-gray-fg);
 }
 .res .grade.g-S,
 .hs-grade.g-S {
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--accent-600) 80%, transparent);
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
 }
 .res .grade.g-A,
 .hs-grade.g-A {
@@ -245,36 +290,50 @@
 }
 .res .grade.g-C,
 .hs-grade.g-C {
-  background: var(--card-2);
-  color: var(--fg-2);
+  background: var(--fill-3);
+  color: var(--text-2);
 }
 .res .grade.g-D,
 .hs-grade.g-D {
-  background: var(--card);
-  color: var(--fg-3);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--rim-2);
+  color: var(--text-3);
 }
+/* the change since the previous run, as a small tag */
 .res .delta {
-  text-align: right;
+  justify-self: end;
+  display: inline-grid;
+  place-items: center;
+  min-width: 42px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
   white-space: nowrap;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--fg-3);
+  background: var(--fill-2);
+  color: var(--text-3);
+}
+.res .delta:empty {
+  background: none;
 }
 .res .delta.up {
+  background: var(--t-green-bg);
   color: var(--t-green-fg);
 }
 .res .delta.down {
+  background: var(--t-red-bg);
   color: var(--t-red-fg);
 }
-@container (min-width: 420px) {
+@container (min-width: 440px) {
   .res .stat-row {
-    grid-template-columns: 128px minmax(0, 1fr) 30px 30px;
+    grid-template-columns: 130px minmax(0, 1fr) 30px 32px;
     gap: 12px;
-    padding: 9px 0;
   }
   .res-stats.has-delta .stat-row {
-    grid-template-columns: 128px minmax(0, 1fr) 30px 30px 38px;
+    grid-template-columns: 130px minmax(0, 1fr) 30px 32px 46px;
   }
   .res-track {
     grid-column: auto;
@@ -282,16 +341,17 @@
   }
 }
 
-/* ---------- quests for the three weakest stats: white cards with an amber bar ---------- */
+/* ---------- quests for the three weakest stats: glass tiles with an amber bar ---------- */
 .res-quests {
   display: grid;
   gap: 12px;
 }
 .res-quest {
-  padding: 16px 16px 16px 18px;
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  padding: 18px 18px 16px;
+  border-radius: var(--r-visual);
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight), var(--shadow-card);
   min-width: 0;
 }
 /* the quest's side bar is the "to train" colour, the same one as the low stats above it */
@@ -303,45 +363,51 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 0 0 10px;
-  font: 700 15.5px/1.35 var(--f-display);
-  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
 }
 .res-quest h4 > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.res-quest h4 .pill {
+  min-height: 30px;
+  padding: 0 12px;
+}
 .res-quest ul {
   margin: 0;
-  padding: 10px 0 0;
+  padding: 0;
   list-style: none;
   display: grid;
-  gap: 8px;
-  border-top: 1px solid var(--line);
-  color: var(--fg-2);
-  font-size: 13.5px;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
   overflow-wrap: anywhere;
 }
 .res-quest li {
   position: relative;
-  padding-left: 18px;
+  padding: 10px 12px 10px 30px;
+  border-radius: 16px;
+  background: var(--fill-1);
 }
 .res-quest li::before {
   content: '';
   position: absolute;
-  left: 3px;
-  top: 0.55em;
+  left: 13px;
+  top: 18px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--line-2);
+  background: var(--text-3);
 }
 .res-train {
   justify-self: start;
-  margin-top: 14px;
-  min-height: 46px;
-  padding: 10px 18px;
-  border-radius: 16px;
+  margin-top: 16px;
+  min-height: 52px;
+  padding: 0 24px;
 }
 @media (max-width: 480px) {
   .res-train {
@@ -350,7 +416,7 @@
   }
 }
 
-/* ---------- money paths: white cards with a big green fit ---------- */
+/* ---------- money paths: glass tiles with a big light fit ---------- */
 .res-paths {
   list-style: none;
   margin: 0;
@@ -363,11 +429,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 10px;
-  padding: 16px 16px 16px 18px;
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  gap: 12px;
+  padding: 18px 18px 16px;
+  border-radius: var(--r-visual);
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight), var(--shadow-card);
   min-width: 0;
 }
 .res-path-h {
@@ -378,51 +445,59 @@
 }
 .res-path-h h4 {
   margin: 0;
-  font: 700 16px/1.3 var(--f-display);
-  letter-spacing: -0.01em;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .res-fit {
   flex: none;
-  font: 800 26px/1 var(--f-display);
-  letter-spacing: -0.03em;
-  color: var(--accent-600);
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
 }
 .res .path p {
-  font-size: 13.5px;
-  color: var(--fg-2);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
   overflow-wrap: anywhere;
 }
 .res .path b {
-  font-weight: 700;
-  color: var(--fg);
+  font-weight: 500;
+  color: var(--text);
 }
 .res .path .res-step,
 .res .path .res-hold {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
 }
 .res .path .res-step {
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--fill-1);
 }
 .res .path .res-step .ic,
 .res .path .res-hold .ic {
+  flex: none;
   margin-top: 2px;
-  color: var(--fg-3);
+  color: var(--text-3);
 }
 .res .path .res-hold {
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
   color: var(--t-amber-fg);
 }
 .res .path .res-hold .ic {
   color: var(--amber);
 }
 
-/* ---------- share card dialog: the picture, with its actions beside it (below it on a phone) ---------- */
+/* ---------- share card sheet: the picture, with its actions beside it (below it on a phone) ---------- */
 .sc {
   --sc-chrome: 300px;
   display: grid;
@@ -438,9 +513,10 @@
   width: min(100%, 360px, max(170px, (100vh - var(--sc-chrome)) * 0.8));
   width: min(100%, 360px, max(170px, (100dvh - var(--sc-chrome)) * 0.8));
   aspect-ratio: 1080 / 1350;
-  border-radius: var(--r);
-  background: var(--bg);
-  box-shadow: var(--shadow);
+  border-radius: var(--r-visual);
+  background: var(--visual-bg);
+  border: 1px solid var(--rim-2);
+  box-shadow: var(--highlight), var(--shadow-card);
   overflow: hidden;
 }
 .sc-frame img {
@@ -452,23 +528,31 @@
 .sc-status {
   padding: 16px;
   text-align: center;
-  color: var(--fg-3);
+  font-size: 14px;
+  color: var(--visual-text-2);
 }
 .sc-status[role="alert"] {
-  color: var(--t-red-fg);
+  color: var(--danger);
 }
 .sc-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   width: 100%;
 }
 .sc-meta {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg-3);
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  border: 1px solid var(--rim-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
 }
 .sc-actions {
   display: flex;
@@ -478,21 +562,21 @@
   width: 100%;
 }
 .sc-actions .btn {
-  min-height: 46px;
-  padding: 10px 18px;
-  border-radius: 16px;
+  min-height: 48px;
+  padding: 0 18px;
   justify-content: center;
   flex: 1 1 0;
 }
 .sc .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   filter: var(--off-filter);
+  box-shadow: none;
   cursor: default;
 }
 .sc-hint {
   max-width: 30ch;
-  font-size: 12.5px;
-  color: var(--t-amber-fg);
+  font-size: 13px;
+  color: var(--warn);
   text-align: center;
 }
 @media (min-width: 620px) {

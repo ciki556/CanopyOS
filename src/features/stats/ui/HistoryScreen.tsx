@@ -75,8 +75,8 @@ function RunsList({ runs, onOpenRun }: { runs: readonly StatRun[]; onOpenRun: (i
           return (
             <li key={run.id} className="hs-run">
               <div className="hs-run-top">
-                <h3 className={'bar-l' + (i === 0 ? '' : ' c-stone')}>
-                  <span className="hs-date">{date}</span>
+                <h3 className="hs-date">
+                  <span>{date}</span>
                   {i === 0 ? <Pill tone="green">Latest</Pill> : null}
                 </h3>
                 <span className="hs-run-lv num">{`Lv. ${level(run.values)}`}</span>
@@ -91,9 +91,9 @@ function RunsList({ runs, onOpenRun }: { runs: readonly StatRun[]; onOpenRun: (i
                   </span>
                 </p>
                 <span className="hs-act">
-                  <button type="button" className="btn sm" aria-label={`Open the run from ${date}`} onClick={() => onOpenRun(run.id)}>
+                  <button type="button" className="btn sm hs-open" aria-label={`Open the run from ${date}`} onClick={() => onOpenRun(run.id)}>
                     Open
-                    <Icon n="right" s={14} />
+                    <Icon n="right" s={16} />
                   </button>
                   <button
                     type="button"

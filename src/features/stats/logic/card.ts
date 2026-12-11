@@ -1,9 +1,10 @@
 /**
  * The shareable character card: one Stat Check result drawn as a 1080x1350 PNG.
  *
- * It is drawn in the app's light look: a pale sage page with soft glows, the app's header (round photo,
- * a small grey line over a bold name), and one white sheet with the level, the class in green beside a
- * round green badge, the stat web in green and the ten stats with their grade chips.
+ * It is drawn in the app's glass look, in the colours of the scheme in use: a near-black page with a soft
+ * haze, the app's header (round photo, a small grey line over the name), and one glass sheet (a light-to-dark
+ * sheen, a thin rim and a bright top edge) with the level, the class beside a round light-pill badge, the
+ * stat web in the accent and the ten stats with their grade chips.
  *
  * The first half of this file is geometry and colour: small pure functions, covered by card.test.ts.
  * The second half paints with them on a canvas, so it only runs in a browser.
@@ -17,15 +18,15 @@ import { className, grade, level, weakest, type Grade } from './scoring'
 
 export const CARD_W = 1080
 export const CARD_H = 1350
-/** The header on the page keeps this far from the edges; the white sheet comes a little closer. */
+/** The header on the page keeps this far from the edges; the sheet comes a little closer. */
 export const SAFE = 64
-/** Left and right edge of everything drawn on the white sheet. */
+/** Left and right edge of everything drawn on the sheet. */
 export const INSET = 88
 
 /**
- * The card's colours, as the app's default (sage) scheme in src/styles/base.css: the pale page and its glows,
- * the white sheet, text greys, and the accent with its darker shades. When the card is drawn, each one is
- * replaced by the value of its CSS variable (CARD_VARS), so the card matches the colour scheme in use.
+ * The card's fallback colours (a light page with a white sheet), used only for a value the page's style
+ * sheet cannot give. When the card is drawn, each one is replaced by the value of its CSS variable
+ * (CARD_VARS, the glass tokens of src/styles/base.css and themes.css), so the card matches the scheme in use.
  */
 export const CARD_COLORS = {
   ground: '#f6f8f4',
@@ -63,24 +64,26 @@ export type CardColors = { -readonly [K in keyof typeof CARD_COLORS]: string }
 /** The CSS variable each card colour follows. */
 export const CARD_VARS: { [K in keyof typeof CARD_COLORS]: string } = {
   ground: '--bg',
-  glowSage: '--glow-1',
-  glowLime: '--glow-2',
-  glowMint: '--glow-3',
-  sheet: '--surface',
+  // the soft haze on the page: the scheme's darkest accent tints
+  glowSage: '--accent-100',
+  glowLime: '--accent-50',
+  glowMint: '--accent-50',
+  // the opaque glass card; the sheen, rim and top edge are drawn over it
+  sheet: '--glass-solid',
   tint: '--accent-50',
-  tint2: '--accent-100',
+  tint2: '--t-green-bg',
   line: '--line',
   line2: '--line-2',
-  fg: '--fg',
-  fg2: '--fg-2',
-  fg3: '--fg-3',
+  fg: '--text',
+  fg2: '--text-2',
+  fg3: '--text-3',
   moss: '--accent',
-  moss600: '--accent-600',
-  moss700: '--accent-700',
+  moss600: '--accent-text',
+  moss700: '--pill-mid',
   amber: '--amber',
   amberInk: '--t-amber-fg',
-  gradFrom: '--grad-from',
-  gradTo: '--grad-to',
+  gradFrom: '--pill-from',
+  gradTo: '--pill-to',
   onAccent: '--on-accent',
   glowRgb: '--glow-rgb',
   shadowRgb: '--shadow-rgb',
@@ -109,8 +112,29 @@ export function schemeColors(read: (name: string) => string = cssVar): CardColor
   return out
 }
 
+/**
+ * A CSS variable of the page. The built style sheet writes colours in their shortest form (#eee, a colour
+ * name), so a colour is handed to the browser to read and comes back as #rrggbb; anything it cannot read
+ * as an opaque colour is returned as written (and schemeColors keeps the default for it).
+ */
 function cssVar(name: string): string {
-  return typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name)
+  if (typeof document === 'undefined') return ''
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  if (!raw || HEX.test(raw) || RGB.test(raw) || SHARE.test(raw)) return raw
+  return opaqueHex(raw) ?? raw
+}
+
+function opaqueHex(color: string): string | null {
+  const probe = document.createElement('span')
+  probe.style.color = color
+  if (!probe.style.color) return null
+  probe.hidden = true
+  document.documentElement.append(probe)
+  const read = getComputedStyle(probe).color
+  probe.remove()
+  const m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/.exec(read)
+  if (!m || (m[4] !== undefined && Number(m[4]) < 1)) return null
+  return '#' + [m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('')
 }
 
 /** The colours the card is being drawn with (set by renderCard). */
@@ -121,7 +145,7 @@ export const LAYOUT = {
   /** the round photo of the header, on the page above the sheet */
   markTop: SAFE,
   markSize: 104,
-  /** the white sheet that holds everything else */
+  /** the glass sheet that holds everything else */
   sheet: { x: 40, top: 204, bottom: CARD_H - 40, r: 56 },
   /** baseline and size of "Lv. N" */
   levelBase: 358,
@@ -129,7 +153,7 @@ export const LAYOUT = {
   /** baseline and size of the class */
   classBase: 416,
   classSize: 42,
-  /** the round green badge beside the level */
+  /** the round light-pill badge beside the level */
   badge: { cx: CARD_W - INSET - 52, cy: 338, r: 52 },
   /** the line under the level and class */
   ruleY: 452,
@@ -215,7 +239,7 @@ export interface ChipColors {
   fg: string
 }
 
-/** Grade chip colours, as in the app: S filled with the accent, A pale accent, B, C and D stepping back into the greys. */
+/** Grade chip colours, as in the app: S the light pill, A the tinted tag, B, C and D stepping back into the greys. */
 export function gradeColors(g: Grade, c: CardColors = colors): ChipColors {
   const chips: Record<Grade, ChipColors> = {
     S: { bg: c.moss700, fg: c.onAccent },
@@ -271,9 +295,9 @@ export function cardDate(ms: number): string {
 
 /** The app's header photo (components/Headers.tsx). */
 const PHOTO = 'img/avatar.jpg'
-const DISPLAY = '"Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-/** The weights the card draws with. They are the ones the page already loads. */
-const FONTS = ['800 136px "Plus Jakarta Sans"', '700 42px "Plus Jakarta Sans"', '600 26px "Plus Jakarta Sans"']
+const DISPLAY = 'Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+/** The weights the card draws with. They are the ones the page bundles (300 to 600). */
+const FONTS = ['300 136px Poppins', '400 26px Poppins', '500 42px Poppins', '600 26px Poppins']
 /** The app's "stats" icon (components/Icon), drawn on a 24x24 grid. */
 const MARK_ICON = 'M12 3 20 7.5v9L12 21l-8-4.5v-9Z'
 const MARK_ICON_FILL = 'm12 8 3.5 2.2-.6 4.3-5.4.9-1.4-4.6Z'
