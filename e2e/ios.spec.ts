@@ -67,39 +67,20 @@ test('safe areas: the header clears the status bar, the bottom bar clears the ho
   await ctx.close()
 })
 
-test('safe areas: the status-bar shade covers the system blur band, stays fixed, and the header buttons start below it', async ({ browser }) => {
+test('safe areas: no shade or blur layer of our own at the top, and the header buttons clear the status bar', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   const page = await notchedPhone(ctx, { top: 59, bottom: 34, left: 0, right: 0 })
   await open(page)
   for (const hash of ['#home', '#habits', '#goals']) {
     await go(page, hash)
-    const shade = () =>
-      page.evaluate(() => {
-        const el = document.getElementById('status-shade')!
-        const cs = getComputedStyle(el)
-        const btn = document.querySelector('.app-head .round-btn, .screen-head .round-btn')!.getBoundingClientRect()
-        return {
-          position: cs.position,
-          top: cs.top,
-          height: parseFloat(cs.height),
-          opacity: cs.opacity,
-          mask: cs.maskImage || 'none',
-          opaque: /^rgb\(/.test(cs.backgroundColor),
-          hit: document.elementFromPoint(195, 20)?.id ?? '',
-          btnTop: btn.top,
-        }
-      })
-    // the status bar (59) plus the 28px under it where iOS draws its own blur
-    const want = { position: 'fixed', top: '0px', height: 59 + 28, opacity: '1', mask: 'none', opaque: true, hit: 'status-shade' }
-    const atRest = await shade()
-    expect(atRest, hash).toMatchObject(want)
-    expect(atRest.btnTop, hash).toBeGreaterThanOrEqual(59 + 28)
-    // scrolled: the bar has not moved and still clears the buttons
-    await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 200))
-    const scrolled = await shade()
-    expect(scrolled, hash).toMatchObject(want)
-    await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 0))
-    expect((await shade()).btnTop, hash).toBeGreaterThanOrEqual(59 + 28)
+    const top = await page.evaluate(() => {
+      const before = getComputedStyle(document.body, '::before').content
+      const btn = document.querySelector('.app-head .round-btn, .screen-head .round-btn')!.getBoundingClientRect()
+      return { shade: !!document.getElementById('status-shade'), before, btnTop: btn.top }
+    })
+    expect(top.shade, hash).toBe(false)
+    expect(top.before, hash).toBe('none')
+    expect(top.btnTop, hash).toBeGreaterThanOrEqual(59)
   }
   await ctx.close()
 })

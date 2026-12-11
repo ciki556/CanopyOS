@@ -8,7 +8,7 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   justify-items: center;
-  padding: calc(24px + var(--shade-h)) max(var(--gutter), env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px))
+  padding: calc(24px + env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px))
     max(var(--gutter), env(safe-area-inset-left, 0px));
 }
 /* Phones: the block sits in the upper part of the screen rather than the middle, so the number pad that
@@ -16,7 +16,7 @@
 @media (max-width: 560px) {
   .lock {
     align-items: start;
-    padding-top: calc(var(--shade-h) + clamp(16px, 8vh, 72px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + clamp(24px, 8vh, 72px));
   }
 }
 .lock-in {
