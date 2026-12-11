@@ -67,6 +67,32 @@ test('safe areas: the header clears the status bar, the bottom bar clears the ho
   await ctx.close()
 })
 
+test('safe areas: the status-bar band stays fixed at the top and never covers the header buttons', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await notchedPhone(ctx, { top: 59, bottom: 34, left: 0, right: 0 })
+  await open(page)
+  for (const hash of ['#home', '#habits', '#goals']) {
+    await go(page, hash)
+    const band = () =>
+      page.evaluate(() => {
+        const cs = getComputedStyle(document.body, '::before')
+        const btn = document.querySelector('.app-head .round-btn, .screen-head .round-btn')!.getBoundingClientRect()
+        return { position: cs.position, top: cs.top, height: parseFloat(cs.height), opacity: cs.opacity, btnTop: btn.top }
+      })
+    // at rest: shown, pinned to the top, exactly the status bar's height, clear of the buttons
+    const atRest = await band()
+    expect(atRest, hash).toMatchObject({ position: 'fixed', top: '0px', height: 59, opacity: '1' })
+    expect(atRest.btnTop, hash).toBeGreaterThanOrEqual(59)
+    // scrolled a little (not yet under the clock): the band has not moved and still clears the buttons
+    await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 6))
+    const scrolled = await band()
+    expect(scrolled, hash).toMatchObject({ position: 'fixed', top: '0px', height: 59, opacity: '1' })
+    expect(scrolled.btnTop, hash).toBeGreaterThanOrEqual(59)
+    await page.evaluate(() => document.getElementById('root')!.scrollTo(0, 0))
+  }
+  await ctx.close()
+})
+
 test('safe areas: in landscape the side insets push the content in', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true })
   const page = await notchedPhone(ctx, { top: 0, bottom: 21, left: 47, right: 47 })

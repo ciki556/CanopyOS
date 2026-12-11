@@ -12,26 +12,10 @@ const sideways = (page: Page) =>
   })
 
 test.describe('Home', () => {
-  test('search finds tasks, habits, goals and projects, and a hit opens its item', async ({ page }) => {
+  test('Home has no search field', async ({ page }) => {
     await open(page)
-    const search = page.getByRole('searchbox', { name: 'Search tasks, habits, goals and more' })
-    const results = page.getByRole('region', { name: 'Search results' })
-    await search.fill('portfolio')
-    // the project and the goal both match; the cards make way for the results
-    await expect(results.getByText('Portfolio website').first()).toBeVisible()
-    await expect(results.getByText('Launch portfolio website')).toBeVisible()
-    await expect(page.getByRole('list', { name: 'Tools' })).toBeHidden()
-    await search.fill('read 20')
-    await expect(results.getByText('Read 20 pages')).toBeVisible()
-    await search.fill('zzzz')
-    await expect(results.getByText('No matches for “zzzz”.')).toBeVisible()
-    await search.fill('case study')
-    await results.getByText('Write case study').click()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: 'Clear search' }).click()
-    await expect(search).toHaveValue('')
     await expect(page.getByRole('list', { name: 'Tools' })).toBeVisible()
+    await expect(page.getByRole('searchbox')).toHaveCount(0)
   })
 
   test('the chips filter the tool cards, and each card opens its tool', async ({ page }) => {

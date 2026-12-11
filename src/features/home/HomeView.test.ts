@@ -29,7 +29,7 @@ const event = (id: string, title: string, date: string): EventItem => ({ id, tit
 beforeEach(() => resetForTests())
 
 describe('HomeView', () => {
-  it('shows the header row, the title with the search pill, the chips and every tool card on a fresh workspace', () => {
+  it('shows the header row, the title, the chips and every tool card on a fresh workspace', () => {
     const html = render()
     // header row: the logo with the app's name for screen readers, then bell, add and settings
     expect(html).toMatch(/<header class="app-head">.*<span class="sr-only">Harmony OS<\/span>/)
@@ -39,9 +39,9 @@ describe('HomeView', () => {
     // title block
     expect(html).toMatch(/<div class="title-block big">.*<h1>Harmony OS<\/h1>/)
     expect(html).toMatch(/Good (morning|afternoon|evening)|Late night/)
-    // the search pill is the real field
-    expect(html).toContain('id="home-search"')
-    expect(html).toContain('placeholder="Search"')
+    // no search on Home
+    expect(html).not.toContain('home-search')
+    expect(html).not.toContain('type="search"')
     const chips = [...html.matchAll(/<button type="button" class="chip-tab" aria-pressed="(true|false)">([^<]+)<\/button>/g)]
     expect(chips.map((m) => [m[2], m[1]])).toEqual([
       ['All', 'true'],

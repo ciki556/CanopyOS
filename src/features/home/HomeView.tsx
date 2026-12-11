@@ -1,6 +1,6 @@
 /**
  * The Home tab, laid out like the reference: the header row (logo; bell, add and settings buttons), the
- * two-line title with the search pill, a row of chips picking which tools show, then one glass card per
+ * two-line title, a row of chips picking which tools show, then one glass card per
  * tool with a live picture of its data. Each card's pill opens the tool: a tab, or one of Home's detail
  * screens (#home-today, #home-focus, ...), where the full lists, the timer and the add rows live.
  */
@@ -14,7 +14,6 @@ import { useToday } from '../../lib/useToday'
 import { FocusTimer } from './FocusTimer'
 import { HabitsToday, QuestsToday, QuickList, Reminders, WeekTasks } from './HomePanels'
 import { HomeHeader } from './HomeHeader'
-import { SearchPill, SearchResults } from './HomeSearch'
 import { ExampleNotice, ProjectsRow, ScheduleCard, TimeCard } from './HomeToday'
 import { ToolCards } from './ToolCards'
 import { greeting, HOME_CHIPS, homeDetail, longDate, remindersInfo, shortDate, tasksInfo, toolsFor, type HomeChip, type HomeDetail } from './tools'
@@ -31,8 +30,6 @@ const root = (): HTMLElement | null => (typeof document === 'undefined' ? null :
 /** `initial` picks the first chip (tests); otherwise the last one picked, or All. */
 function HomeMain({ initial }: { initial?: HomeChip }) {
   const [chip, setChipState] = useState<HomeChip>(() => initial ?? lastChip ?? 'all')
-  const [q, setQ] = useState('')
-  const [focused, setFocused] = useState(false)
   const t = useTimer()
   const day = useToday()
   const [enter] = useState(() => !entered)
@@ -53,7 +50,6 @@ function HomeMain({ initial }: { initial?: HomeChip }) {
     return () => el.removeEventListener('scroll', keep)
   }, [])
 
-  const typed = q.trim() !== ''
   const now = new Date()
   return (
     <div className="home">
@@ -67,29 +63,16 @@ function HomeMain({ initial }: { initial?: HomeChip }) {
             <span className="t-date"> · {shortDate(day)}</span>
           </>
         }
-        aside={<SearchPill q={q} setQ={setQ} expanded={focused || q !== ''} setFocused={setFocused} />}
       />
-      {typed ? (
-        <SearchResults
-          q={q}
-          onReminder={() => {
-            setQ('')
-            window.location.hash = 'home-reminders'
-          }}
-        />
-      ) : (
-        <>
-          <div className="chip-row home-chips" role="group" aria-label="Show on Home">
-            {HOME_CHIPS.map((c) => (
-              <button key={c.id} type="button" className="chip-tab" aria-pressed={chip === c.id} onClick={() => setChip(c.id)}>
-                {c.label}
-              </button>
-            ))}
-          </div>
-          <ToolCards ids={toolsFor(chip, t.running || getTimer().running)} enter={enter} />
-          <ExampleNotice />
-        </>
-      )}
+      <div className="chip-row home-chips" role="group" aria-label="Show on Home">
+        {HOME_CHIPS.map((c) => (
+          <button key={c.id} type="button" className="chip-tab" aria-pressed={chip === c.id} onClick={() => setChip(c.id)}>
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <ToolCards ids={toolsFor(chip, t.running || getTimer().running)} enter={enter} />
+      <ExampleNotice />
     </div>
   )
 }

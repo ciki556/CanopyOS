@@ -424,10 +424,10 @@ test.describe('PIN lock', () => {
 })
 
 test.describe('layout', () => {
-  test('the greeting header, search and clock are only on Home; other tabs get a back button', async ({ page }) => {
+  test('the greeting header and clock are only on Home, and there is no search; other tabs get a back button', async ({ page }) => {
     await open(page)
     await expect(page.locator('.app-head')).toContainText('Harmony OS')
-    await expect(page.getByRole('searchbox')).toBeVisible()
+    await expect(page.getByRole('searchbox')).toHaveCount(0)
     await expect(page.getByRole('img', { name: /^Clock showing/ })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Back to Home' })).toHaveCount(0)
 

@@ -358,33 +358,29 @@ a {
   display: none !important;
 }
 
-/* The phone's status bar sits over the top of the page. While the page is at the top nothing is behind
-   it; once the page scrolls, a band fades in so the clock and battery stay readable over the content. The
-   band is a copy of the page background itself (same picture, same size, same corner), so it only hides
-   the content passing underneath and the scheme's colour still runs to the top of the screen. Zero height
-   outside an installed app. */
+/* The phone's status bar sits over the top of the page. A band behind it stays fixed to the top of the
+   screen at all times (it never moves or fades with scrolling), so content scrolling up passes under it and
+   the clock and battery stay readable. The band is a copy of the page background itself (same picture, same
+   size, same corner), so the scheme's colour still runs to the top of the screen without a seam. It is
+   exactly as tall as the status bar, so it never covers the header's buttons. Zero height outside an
+   installed app. */
 body::before {
   content: '';
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: calc(env(safe-area-inset-top, 0px) * 1.35);
+  height: env(safe-area-inset-top, 0px);
   background-color: var(--top);
   background-image: var(--page-art), linear-gradient(var(--bg), var(--bg));
   background-size: var(--page-art-size);
   background-repeat: no-repeat;
   background-position: 0 0;
-  /* fades out below the status bar, so it reads as shade rather than a bar */
-  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
-  mask-image: linear-gradient(180deg, #000 70%, transparent);
-  opacity: 0;
-  transition: opacity 0.2s;
+  /* solid behind the clock, softening over its last 6px so it reads as shade rather than a bar */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 6px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 6px), transparent);
   pointer-events: none;
   z-index: 45;
-}
-html.scrolled body::before {
-  opacity: 1;
 }
 
 /* Installed app (home screen). Current iOS (26 and 27) starts an installed app that draws under the status

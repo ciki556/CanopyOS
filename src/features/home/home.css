@@ -1,4 +1,4 @@
-/* Home (features/home): the header row, the title with the search pill, the chips, and the tool cards in
+/* Home (features/home): the header row, the title, the chips, and the tool cards in
    the reference's property-card layout; then the detail screens' panels (#home-today, #home-focus, ...).
    Every colour is a token from styles/base.css. */
 /* (.main > .home: the page column itself also carries the class "home" while Home is open) */
@@ -55,109 +55,6 @@
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-}
-
-/* ---------- search ---------- */
-/* collapsed: a small pill on the title's row; open (focused or typed in): its own full-width row */
-.home-search {
-  flex: 0 0 auto;
-  width: 124px;
-  margin-bottom: 2px;
-  transition: width var(--t-med) var(--ease);
-}
-.home-search .ic {
-  flex: none;
-  color: var(--text-2);
-}
-.home-search.open {
-  flex: 1 1 100%;
-  width: 100%;
-  min-height: 52px;
-}
-.hs-clear {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-.hs-cancel {
-  flex: none;
-  min-height: 40px;
-  padding: 0 12px;
-}
-.hs-card {
-  display: grid;
-  gap: 6px;
-  padding: 14px;
-}
-.hs-count {
-  padding: 2px 6px 4px;
-  font-size: 13px;
-  color: var(--text-3);
-}
-.hs-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.hs-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 8px 14px 8px 8px;
-  border: 1px solid var(--rim);
-  border-radius: var(--r-tile);
-  background: var(--fill-1);
-  color: var(--text-3);
-  text-align: left;
-  text-decoration: none;
-  transition: background-color var(--t-fast);
-}
-.hs-row:hover {
-  background: var(--fill-2);
-}
-.hs-ic {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--fill-2);
-  border: 1px solid var(--rim-2);
-  color: var(--text);
-}
-.hs-txt {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-}
-.hs-txt b,
-.hs-txt small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.hs-txt b {
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 500;
-}
-.hs-txt small {
-  color: var(--text-3);
-  font-size: 13px;
-}
-.hs-card .empty,
-.hs-more {
-  padding: 0 6px 4px;
-}
-.hs-more {
-  font-size: 13px;
-  color: var(--text-3);
 }
 
 /* ---------- tool cards ---------- */
