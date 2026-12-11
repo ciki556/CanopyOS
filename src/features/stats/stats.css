@@ -193,11 +193,9 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 11px;
-  line-height: 14px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
   color: var(--text-3);
 }
 .st-facts b {
@@ -210,6 +208,10 @@
 .st-facts .on small,
 .st-facts .on b {
   color: var(--on-accent);
+}
+/* the number first, its label under it */
+.st-facts b {
+  order: -1;
 }
 
 /* what the test gives you: icon circles and text */
@@ -244,6 +246,21 @@
   background: var(--fill-2);
   border: 1px solid var(--rim-2);
   color: var(--text);
+}
+
+/* A section's count or note on the right of its heading: a quiet tag, not a link */
+.st-view .sec-head .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  border: 1px solid var(--rim-2);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 /* A row of full-size buttons (44px tall or more, comfortable to tap). */
@@ -336,9 +353,11 @@
   .st-facts {
     gap: 6px;
   }
+  .st-facts li {
+    padding-inline: 2px;
+  }
   .st-facts small {
-    font-size: 10px;
-    letter-spacing: 0.02em;
+    font-size: 10.5px;
   }
   .st-facts b {
     font-size: 20px;

@@ -222,7 +222,17 @@
   font-size: 15px;
   line-height: 20px;
   font-weight: 500;
-  overflow-wrap: anywhere;
+  /* a long name ("Communication") breaks only when it cannot fit at all */
+  overflow-wrap: break-word;
+}
+@media (max-width: 360px) {
+  .res .stat-row {
+    gap: 8px 8px;
+    padding-inline: 12px;
+  }
+  .res-name {
+    font-size: 14px;
+  }
 }
 .res-track {
   grid-column: 1 / -1;
@@ -288,9 +298,14 @@
   background: var(--t-green-bg);
   color: var(--t-green-fg);
 }
+.res .grade.g-B,
+.hs-grade.g-B {
+  background: var(--fill-3);
+  color: var(--text);
+}
 .res .grade.g-C,
 .hs-grade.g-C {
-  background: var(--fill-3);
+  background: var(--fill-2);
   color: var(--text-2);
 }
 .res .grade.g-D,

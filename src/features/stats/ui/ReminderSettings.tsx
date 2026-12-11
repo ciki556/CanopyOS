@@ -106,7 +106,8 @@ function ReminderControls({ pendingCount }: ReminderSettingsProps) {
               <input
                 id="reminder-on"
                 type="checkbox"
-                className="ck lg"
+                role="switch"
+                className="switch"
                 checked={prefs.enabled}
                 aria-describedby="reminder-hint"
                 onChange={(e) => turn(e.target.checked)}

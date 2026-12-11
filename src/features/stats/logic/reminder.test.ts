@@ -479,8 +479,8 @@ describe('ReminderWatcher', () => {
     const html = render()
     expect(html).toContain('class="notice rem-notice"')
     expect(html).toContain('You have 2 quests to check in today.')
-    expect(html).toContain('<a class="btn pri" href="#stats-training">Check in</a>')
-    expect(html).toContain('<button type="button" class="btn ghost">Dismiss</button>')
+    expect(html).toContain('<a class="btn pri sm" href="#stats-training">Check in</a>')
+    expect(html).toMatch(/<button type="button" class="iconbtn rem-notice-x" aria-label="Dismiss">/)
   })
 
   it('renders nothing before the reminder time', () => {
@@ -529,7 +529,7 @@ describe('ReminderSettings', () => {
     saveReminder({ ...DEFAULT_REMINDER })
     const html = render()
     expect(html).toContain('<span>Daily reminder</span>')
-    expect(html).toMatch(/<input id="reminder-on" type="checkbox" class="ck lg"[^>]*\/><span>Remind me every day<\/span>/)
+    expect(html).toMatch(/<input id="reminder-on" type="checkbox" role="switch" class="switch"[^>]*\/><span>Remind me every day<\/span>/)
     expect(html).not.toMatch(/<input id="reminder-on"[^>]*checked/)
     expect(html).toContain('<label for="reminder-time">Time</label>')
     expect(html).toMatch(/<input id="reminder-time" type="time"[^>]*value="20:00"\/>/)

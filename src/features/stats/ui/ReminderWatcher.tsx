@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon } from '../../../components/Icon'
 import { ymd } from '../../../lib/dates'
 import { getState, useStore } from '../../../lib/store'
 import {
@@ -80,13 +81,16 @@ export function ReminderWatcher() {
 
   return (
     <div className="notice rem-notice" role="status">
-      <span>{noticeText(pending)}</span>
+      <span className="rem-notice-ic" aria-hidden="true">
+        <Icon n="bell" s={18} />
+      </span>
+      <span className="rem-notice-text">{noticeText(pending)}</span>
       <span className="rem-notice-acts">
-        <a className="btn pri" href="#stats-training">
+        <a className="btn pri sm" href="#stats-training">
           Check in
         </a>
-        <button type="button" className="btn ghost" onClick={dismiss}>
-          Dismiss
+        <button type="button" className="iconbtn rem-notice-x" aria-label="Dismiss" onClick={dismiss}>
+          <Icon n="x" s={18} />
         </button>
       </span>
     </div>

@@ -1,4 +1,5 @@
-/* Training tab: the cycle hero card, quest cards, the add form, past quests, and the before/after comparison. */
+/* Training tab in the glass style: the cycle hero card, one glass card per quest, the add-quest card,
+   past quests as list rows, and the before/after comparison. Colours come from the shared tokens. */
 
 .tr-sr {
   position: absolute;
@@ -9,19 +10,31 @@
   white-space: nowrap;
 }
 
+/* the round icon circle at the top left of a card, as on Home's tool cards */
+.tr-badge,
+.tr-quest-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--fill-2);
+  border: 1px solid var(--rim-2);
+  box-shadow: var(--highlight);
+  color: var(--text);
+}
+
 /* ---------- cycle hero card ---------- */
 .tr-cycle {
   display: grid;
-  gap: 12px;
-  padding: 22px 18px 18px;
-  border-radius: 26px;
-  box-shadow: var(--shadow-lg);
+  gap: 16px;
 }
 .tr-cycle-top {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: 14px;
+  min-width: 0;
 }
 .tr-cycle-text {
   display: grid;
@@ -29,178 +42,223 @@
   min-width: 0;
 }
 .tr-eyebrow {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-3);
-}
-.tr-day {
-  font: 800 clamp(32px, 9vw, 40px) / 1.08 var(--f-display);
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 .tr-sub {
-  margin-top: 4px;
-  color: var(--fg-2);
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
 }
-.tr-badge {
-  flex: none;
+/* two-tone like the screen titles: the day in white, "of 30" in the softer title grey */
+.tr-day {
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tr-of {
+  color: var(--text-title-1);
+  font-weight: 300;
+}
+.tr-progress {
   display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: var(--glow);
-}
-.tr-bar {
-  height: 10px;
-  margin-top: 6px;
-  background: var(--accent-50);
+  gap: 8px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .tr-bar i {
-    transition: width 0.3s ease;
+    transition: width var(--t-med) var(--ease);
   }
 }
 .tr-bar-text {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-top: -4px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
 }
 .tr-bar-text .num {
-  color: var(--accent-700);
+  color: var(--text);
+  font-weight: 500;
 }
 .tr-cycle .tr-rule {
-  /* the line above runs the full width of the card, like the other separators */
   max-width: none;
   margin-top: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
 }
 .tr-cycle .st-actions {
   margin-top: 0;
 }
-.tr-retake .btn {
-  min-height: 44px;
+.tr-retake {
+  justify-content: space-between;
+}
+.tr-retake .chips {
+  gap: 8px;
 }
 
 /* ---------- one card per quest ---------- */
 .tr-quest {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding: 18px 16px 14px;
 }
 .tr-quest-head {
-  display: grid;
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
 }
-.tr-quest-head h3 {
-  font: 700 16.5px/1.35 var(--f-display);
-  letter-spacing: -0.01em;
+.tr-quest-tt {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.tr-quest-tt h3 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 .tr-meta {
   gap: 6px 12px;
 }
-.tr-quest-head .tr-meta {
-  padding-left: 12px;
+.tr-meta .ic {
+  flex: none;
 }
 .tr-quest-foot {
   display: flex;
   justify-content: flex-end;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
 }
-.tr-quest-foot .btn,
-.tr-past .btn {
-  min-height: 44px;
-  border-radius: 13px;
-  box-shadow: none;
-  background: var(--card);
-  color: var(--fg-2);
-}
-.tr-quest-foot .btn.danger,
-.tr-past .btn.danger {
-  background: var(--t-red-bg);
-  color: var(--t-red-fg);
-}
+
+/* "Day-by-day calendar" and "Add another quest": a row that opens */
 .tr-more > summary,
 .tr-add > summary {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 12px;
+  min-height: 48px;
   cursor: pointer;
-  color: var(--fg-2);
-  font-weight: 600;
   list-style: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .tr-more > summary::-webkit-details-marker,
 .tr-add > summary::-webkit-details-marker {
   display: none;
 }
-.tr-more > summary::before {
+.tr-more > summary {
+  justify-content: space-between;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  border: 1px solid var(--rim-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color var(--t-fast);
+}
+.tr-more > summary:hover {
+  background: var(--fill-2);
+}
+/* a chevron that turns when the row opens */
+.tr-more > summary::after,
+.tr-add > summary::after {
   content: '';
+  flex: none;
   width: 7px;
   height: 7px;
-  margin: 0 4px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tr-more > summary::before {
-    transition: transform 0.15s;
-  }
-}
-.tr-more[open] > summary::before {
+  margin: 0 4px 3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  color: var(--text-3);
   transform: rotate(45deg);
 }
+.tr-more[open] > summary::after,
+.tr-add[open] > summary::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tr-more > summary::after,
+  .tr-add > summary::after {
+    transition: transform var(--t-fast) var(--ease);
+  }
+}
 .tr-more[open] > summary {
-  margin-bottom: 10px;
+  margin-bottom: 16px;
+}
+.tr-more > summary:focus-visible,
+.tr-add > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 /* ---------- add another quest: a card that opens into a form ---------- */
 .tr-add {
-  padding: 10px 16px;
+  padding-block: 14px;
 }
 .tr-add[open] {
   padding-bottom: 18px;
 }
 .tr-add[open] > summary {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 .tr-add > summary {
-  color: var(--fg);
-  font-weight: 700;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
 }
+.tr-add-t {
+  flex: 1;
+  min-width: 0;
+}
+/* the plus: a light pill circle, like the Projects "New task" button */
 .tr-add-ic {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: var(--glow);
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
+}
+.tr-add .form {
+  gap: 14px;
+}
+.tr-add .form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-2);
 }
 .tr-add input[type='text'],
 .tr-add input[type='number'],
 .tr-add select.field {
-  min-height: 46px;
   font-size: 16px;
 }
+/* how to track it: a segmented capsule, the chosen half a light pill */
 .tr-kind {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  min-width: 0;
   border: 0;
   margin: 0;
   padding: 0;
@@ -208,36 +266,56 @@
 .tr-kind legend {
   padding: 0;
   margin-bottom: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+/* the capsule behind the two halves */
+.tr-kind-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
 }
 .form .tr-kind label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 14px;
-  border-radius: 14px;
-  background: var(--card);
-  color: var(--fg);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  color: var(--text-2);
   font-size: 14px;
+  font-weight: 500;
+  text-align: center;
   cursor: pointer;
+  transition: background-color var(--t-fast), color var(--t-fast);
 }
 .form .tr-kind label:has(input:checked) {
-  background: var(--accent-50);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
 }
+/* the real radio covers its half, invisible, so a tap anywhere on it picks it */
 .tr-kind input[type='radio'] {
-  width: 18px;
-  height: 18px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  accent-color: var(--accent-600);
+  opacity: 0;
+  cursor: pointer;
 }
-/* The shared `input:focus { outline: none }` outranks the app's :focus-visible ring; put it back. */
-.tr-kind input[type='radio']:focus-visible {
-  outline: 2px solid var(--accent-700);
+.form .tr-kind label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+.form .tr-kind label:has(input:checked:focus-visible) {
+  outline-color: var(--text);
 }
 /* On a phone the two halves of the form stack, so the quest text gets the full width. */
 @media (max-width: 480px) {
@@ -245,47 +323,82 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.tr-add .st-actions {
+  margin-top: 4px;
+}
 .tr-error {
-  color: var(--t-red-fg);
+  color: var(--danger);
   font-size: 13px;
-  font-weight: 600;
+  line-height: 18px;
+  font-weight: 500;
 }
 
-/* ---------- past quests ---------- */
+/* ---------- pick your quests: a section head, then the picker's cards ---------- */
+.tr-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.tr-pick-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-inline: 4px;
+}
+.tr-pick-head h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  color: var(--text);
+}
+.tr-pick-head .pill {
+  min-height: 30px;
+  padding: 0 12px;
+  background: var(--fill-1);
+  border: 1px solid var(--rim-2);
+  color: var(--text-2);
+}
+
+/* ---------- past quests: list rows inside the card ---------- */
 .tr-past {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
+  gap: 8px;
 }
 .tr-past li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-}
-.tr-past li:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-.tr-past li:last-child {
-  padding-bottom: 0;
+  gap: 10px 14px;
+  min-height: 56px;
+  padding: 12px 14px;
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
 }
 .tr-past-main {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  flex: 1 1 220px;
+  flex: 1 1 200px;
+}
+/* "Click again to delete": the armed delete turns red */
+.tr-past .btn.ghost.danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-rim);
+  color: var(--danger);
 }
 .tr-past-title {
-  font-weight: 600;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--text);
   overflow-wrap: anywhere;
-}
-.tr-past .tr-meta {
-  padding-left: 12px;
 }
 
 /* ---------- before / after ---------- */
@@ -298,39 +411,70 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 10px 24px;
+  gap: 12px 24px;
+}
+.ba-lead {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 .ba-lv {
-  font: 800 28px/1.15 var(--f-display);
-  letter-spacing: -0.025em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
 .ba-lv .was {
-  color: var(--fg-3);
+  color: var(--text-title-1);
+  font-weight: 300;
 }
 .ba-lv .to {
-  font: 500 14px var(--f-body);
-  color: var(--fg-3);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-3);
   letter-spacing: 0;
 }
 .ba-class {
-  color: var(--accent-600);
-  font-weight: 700;
-  margin-top: 2px;
+  color: var(--accent-text);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
 }
+/* a change: a small tag, green when up, red when down */
 .ba-d {
-  font-size: 13px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--t-gray-bg);
+  color: var(--t-gray-fg);
+  font-size: 12.5px;
+  line-height: 1;
+  font-weight: 500;
   white-space: nowrap;
-  color: var(--fg-3);
+  letter-spacing: 0;
 }
 .ba-lv .ba-d {
-  font-size: 16px;
+  align-self: center;
+  font-size: 14px;
+  min-height: 30px;
+  padding: 0 12px;
 }
 .ba-d.up {
+  background: var(--t-green-bg);
   color: var(--t-green-fg);
 }
 .ba-d.down {
+  background: var(--t-red-bg);
   color: var(--t-red-fg);
 }
 .ba-key {
@@ -339,10 +483,11 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 6px 16px;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--fg-2);
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--text-2);
 }
 .ba-key li {
   display: inline-flex;
@@ -354,38 +499,40 @@
   width: 14px;
   height: 6px;
   border-radius: 3px;
-  background: var(--fg-3);
+  background: var(--text-3);
 }
 .ba-key .now i {
-  background: var(--accent-grad);
+  background: var(--pill);
 }
 .ba-rows {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
+  gap: 8px;
 }
 .ba-row {
   display: grid;
-  grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 42px;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 14px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.ba-row:first-child {
-  border-top: 0;
+  gap: 8px 14px;
+  padding: 12px 14px;
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
 }
 .ba-name {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  font-weight: 600;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--text);
 }
 .ba-pair {
   display: grid;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 .ba-line {
@@ -394,27 +541,28 @@
   align-items: center;
   gap: 10px;
 }
+.ba-line .bar {
+  height: 6px;
+}
 .ba-line.was .bar i {
-  background: var(--fg-3);
+  background: var(--text-3);
 }
 .ba-v {
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
   white-space: nowrap;
-  color: var(--fg);
+  color: var(--text);
 }
 .ba-line.was .ba-v {
-  color: var(--fg-3);
+  color: var(--text-3);
 }
 .ba-v .g {
-  color: var(--fg-3);
-  font-weight: 600;
-}
-.ba-row > .ba-d {
-  text-align: right;
+  color: var(--text-3);
+  font-weight: 400;
 }
 .ba-sum {
-  color: var(--fg-2);
+  color: var(--text-2);
   max-width: 62ch;
 }
 @media (max-width: 560px) {
@@ -424,5 +572,11 @@
   .ba-pair {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .form .tr-kind label,
+  .tr-more > summary {
+    transition: none;
   }
 }

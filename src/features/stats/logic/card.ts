@@ -304,6 +304,18 @@ const MARK_ICON_FILL = 'm12 8 3.5 2.2-.6 4.3-5.4.9-1.4-4.6Z'
 
 type Ctx = CanvasRenderingContext2D
 
+/* The glass recipe of the app's cards (--glass-1/--glass-2, --rim, --rim-2, --highlight in base.css): white at
+   low opacity, the same in every scheme. */
+const SHEEN: readonly (readonly [number, string])[] = [
+  [0, 'rgba(255, 255, 255, 0.10)'],
+  [0.55, 'rgba(255, 255, 255, 0.035)'],
+  [1, 'rgba(255, 255, 255, 0.03)'],
+]
+const RIM = 'rgba(255, 255, 255, 0.08)'
+const RIM_2 = 'rgba(255, 255, 255, 0.12)'
+const HIGHLIGHT = 'rgba(255, 255, 255, 0.12)'
+const DIVIDER = 'rgba(255, 255, 255, 0.08)'
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Waits for the page's web fonts, but never for long: the card is still fine in system fonts. */
@@ -418,9 +430,12 @@ function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): voi
   const cx = SAFE + d / 2
   const cy = L.markTop + d / 2
 
-  // the photo in a white ring
+  // the photo in a thin glass ring, as the app's round header buttons
   dot(ctx, cx, cy, d / 2 + 6)
-  fillWithShadow(ctx, C.sheet, `rgba(${C.shadowRgb}, 0.22)`, 30, 10)
+  fillWithShadow(ctx, C.sheet, `rgba(${C.shadowRgb}, 0.5)`, 30, 10)
+  ctx.lineWidth = 2
+  ctx.strokeStyle = RIM_2
+  ctx.stroke()
   ctx.save()
   dot(ctx, cx, cy, d / 2)
   ctx.clip()
@@ -428,7 +443,7 @@ function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): voi
     const src = coverRect(photo.naturalWidth, photo.naturalHeight, d, d)
     ctx.drawImage(photo, src.sx, src.sy, src.sw, src.sh, SAFE, L.markTop, d, d)
   } else {
-    ctx.fillStyle = C.tint2
+    ctx.fillStyle = C.tint
     ctx.fillRect(SAFE, L.markTop, d, d)
     markIcon(ctx, cx, cy, 52, C.moss700)
   }
@@ -439,25 +454,42 @@ function drawHeader(ctx: Ctx, run: StatRun, photo: HTMLImageElement | null): voi
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
   const line = `Stat Check · ${cardDate(run.date)}`
-  fitFont(ctx, line, 600, 26, DISPLAY, textW)
+  fitFont(ctx, line, 400, 26, DISPLAY, textW)
   ctx.fillStyle = C.fg2
   ctx.fillText(line, textX, cy - 22)
-  fitFont(ctx, 'Harmony OS', 800, 44, DISPLAY, textW)
+  fitFont(ctx, 'Harmony OS', 500, 44, DISPLAY, textW)
   ctx.fillStyle = C.fg
   ctx.fillText('Harmony OS', textX, cy + 20)
 }
 
-/** The white sheet with its soft shadow. */
+/** The glass sheet: the opaque card colour with a deep soft shadow, then the light-to-dark sheen, the thin
+    rim and the bright top edge of the app's glass cards. */
 function drawSheet(ctx: Ctx): void {
   const S = LAYOUT.sheet
-  // two shadows, as the app's --shadow: a wide soft one and a tight one at the edge
-  roundedRect(ctx, S.x, S.top, CARD_W - 2 * S.x, S.bottom - S.top, S.r)
-  fillWithShadow(ctx, colors.sheet, `rgba(${colors.shadowRgb}, 0.2)`, 90, 30)
-  roundedRect(ctx, S.x, S.top, CARD_W - 2 * S.x, S.bottom - S.top, S.r)
-  fillWithShadow(ctx, colors.sheet, `rgba(${colors.shadowRgb}, 0.06)`, 6, 2)
+  const w = CARD_W - 2 * S.x
+  const h = S.bottom - S.top
+  roundedRect(ctx, S.x, S.top, w, h, S.r)
+  fillWithShadow(ctx, colors.sheet, `rgba(${colors.shadowRgb}, 0.6)`, 90, 30)
+  roundedRect(ctx, S.x, S.top, w, h, S.r)
+  const sheen = ctx.createLinearGradient(S.x, S.top, S.x + w * 0.42, S.top + h * 0.9)
+  SHEEN.forEach(([at, color]) => sheen.addColorStop(at, color))
+  ctx.fillStyle = sheen
+  ctx.fill()
+  ctx.lineWidth = 2
+  ctx.strokeStyle = RIM
+  ctx.stroke()
+  // the bright top edge
+  ctx.save()
+  roundedRect(ctx, S.x, S.top, w, h, S.r)
+  ctx.clip()
+  roundedRect(ctx, S.x, S.top + 2, w, h, S.r)
+  ctx.lineWidth = 2
+  ctx.strokeStyle = HIGHLIGHT
+  ctx.stroke()
+  ctx.restore()
 }
 
-/** "Lv. N" in bold, the class in green, the round green badge, and the line under them. */
+/** "Lv. N" in light figures, the class in the accent, the round light-pill badge, and the line under them. */
 function drawLevel(ctx: Ctx, run: StatRun): void {
   const C = colors
   const L = LAYOUT
@@ -466,16 +498,16 @@ function drawLevel(ctx: Ctx, run: StatRun): void {
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
   const lv = `Lv. ${level(run.values)}`
-  fitFont(ctx, lv, 800, L.levelSize, DISPLAY, width)
+  fitFont(ctx, lv, 300, L.levelSize, DISPLAY, width)
   ctx.fillStyle = C.fg
   ctx.fillText(lv, INSET - 4, L.levelBase)
 
   const cls = className(run.values)
-  fitFont(ctx, cls, 700, L.classSize, DISPLAY, width)
+  fitFont(ctx, cls, 500, L.classSize, DISPLAY, width)
   ctx.fillStyle = C.moss600
   ctx.fillText(cls, INSET, L.classBase)
 
-  // the round green badge, glowing like the app's filled buttons
+  // the round light-pill badge, as the app's primary buttons
   const { cx, cy, r } = L.badge
   const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r)
   grad.addColorStop(0, C.gradFrom)
@@ -483,7 +515,7 @@ function drawLevel(ctx: Ctx, run: StatRun): void {
   grad.addColorStop(1, C.gradTo)
   dot(ctx, cx, cy, r)
   ctx.save()
-  ctx.shadowColor = `rgba(${C.glowRgb}, 0.6)`
+  ctx.shadowColor = `rgba(${C.glowRgb}, 0.55)`
   ctx.shadowBlur = 36
   ctx.shadowOffsetY = 16
   ctx.fillStyle = grad
@@ -491,7 +523,7 @@ function drawLevel(ctx: Ctx, run: StatRun): void {
   ctx.restore()
   markIcon(ctx, cx, cy, 52, C.onAccent)
 
-  ctx.fillStyle = C.line
+  ctx.fillStyle = DIVIDER
   ctx.fillRect(INSET, L.ruleY, CARD_W - 2 * INSET, 2)
 }
 
@@ -500,7 +532,7 @@ function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
   const { cx, cy, r } = LAYOUT.web
   const n = STATS.length
 
-  // a pale green ground inside the outer ring, then the guide rings and spokes
+  // a faint tinted ground inside the outer ring, then the guide rings and spokes
   polygon(ctx, ringPoints(n, cx, cy, r))
   ctx.fillStyle = C.tint
   ctx.fill()
@@ -540,10 +572,10 @@ function drawWeb(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
   STATS.forEach((s, i) => {
     const spot = labelSpot(i, n, cx, cy, r)
     ctx.textAlign = spot.align
-    ctx.font = `600 25px ${DISPLAY}`
+    ctx.font = `500 25px ${DISPLAY}`
     ctx.fillStyle = C.fg2
     ctx.fillText(s.short, spot.x, spot.y - LABEL_LINE)
-    ctx.font = `800 27px ${DISPLAY}`
+    ctx.font = `600 27px ${DISPLAY}`
     ctx.fillStyle = weak.has(s.key) ? C.amberInk : C.fg
     ctx.fillText(String(run.values[s.key]), spot.x, spot.y + LABEL_LINE)
   })
@@ -559,11 +591,11 @@ function drawRows(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
   // "Stats" on the left, what the amber dots mean on the right
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'left'
-  ctx.font = `700 30px ${DISPLAY}`
+  ctx.font = `500 30px ${DISPLAY}`
   ctx.fillStyle = C.fg
   ctx.fillText('Stats', INSET, L.legendMid)
   ctx.textAlign = 'right'
-  ctx.font = `600 23px ${DISPLAY}`
+  ctx.font = `500 23px ${DISPLAY}`
   ctx.fillStyle = C.fg2
   const legend = 'to train'
   ctx.fillText(legend, CARD_W - INSET, L.legendMid + 1)
@@ -578,7 +610,7 @@ function drawRows(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
       const value = run.values[s.key]
       const low = weak.has(s.key)
 
-      ctx.fillStyle = C.line
+      ctx.fillStyle = DIVIDER
       ctx.fillRect(x, top, colW, 2)
 
       dot(ctx, x + 8, mid, 7)
@@ -591,18 +623,18 @@ function drawRows(ctx: Ctx, run: StatRun, weak: ReadonlySet<StatKey>): void {
       ctx.fillStyle = chip.bg
       ctx.fill()
       ctx.textAlign = 'center'
-      ctx.font = `700 21px ${DISPLAY}`
+      ctx.font = `600 21px ${DISPLAY}`
       ctx.fillStyle = chip.fg
       ctx.fillText(g, x + colW - chipW / 2, mid + 1)
 
       ctx.textAlign = 'right'
-      ctx.font = `800 28px ${DISPLAY}`
+      ctx.font = `600 28px ${DISPLAY}`
       ctx.fillStyle = low ? C.amberInk : C.fg
       const valueRight = x + colW - chipW - 16
       ctx.fillText(String(value), valueRight, mid + 1)
 
       ctx.textAlign = 'left'
-      fitFont(ctx, s.name, 600, 28, DISPLAY, valueRight - 60 - (x + 28))
+      fitFont(ctx, s.name, 500, 28, DISPLAY, valueRight - 60 - (x + 28))
       ctx.fillStyle = C.fg
       ctx.fillText(s.name, x + 28, mid + 1)
     })

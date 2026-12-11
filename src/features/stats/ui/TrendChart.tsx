@@ -90,7 +90,7 @@ export function TrendChart({ points, max = 100, label = 'Value', compact = false
   const everyDot = dotsFit(placed, DOT_SPAN)
   const grid = gridLines(box, max)
   const path = linePath(placed)
-  // The line closed down to the bottom of the plot: a soft green area under it.
+  // The line closed down to the bottom of the plot: a soft accent area under it.
   const baseline = box.top + box.height
   const area = path && first && last ? `${path} L${last.x.toFixed(1)},${baseline.toFixed(1)} L${first.x.toFixed(1)},${baseline.toFixed(1)} Z` : ''
   // Grid lines reach a dot's width past the first and last point so the end dots do not hang off them.

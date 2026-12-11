@@ -118,12 +118,12 @@ export function QuizScreen({ onPause, onFinished }: QuizScreenProps) {
         <div className="st-actions qz-row">
           {index > 0 ? (
             <button type="button" className="btn ghost" onClick={() => goBack()}>
-              <Icon n="left" s={15} />
+              <Icon n="left" s={16} />
               Back
             </button>
           ) : null}
           <button type="button" className="btn ghost" onClick={() => onPause()}>
-            <Icon n="pause" s={15} />
+            <Icon n="pause" s={16} />
             Pause
           </button>
         </div>

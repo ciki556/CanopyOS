@@ -65,33 +65,38 @@ function CycleHeader({ showFinish }: { showFinish: boolean }) {
   return (
     <section className="panel tr-cycle" aria-label="Training cycle">
       <div className="tr-cycle-top">
+        <span className="tr-badge" aria-hidden="true">
+          <Icon n="flame" s={22} />
+        </span>
         <div className="tr-cycle-text">
           <p className="tr-eyebrow">Training cycle</p>
-          <p className="tr-day">{done ? `Day ${day}` : `Day ${day} of ${CYCLE_DAYS}`}</p>
           <p className="tr-sub">
             {done ? 'The 30 days are done. ' : ''}
             Started {fmtDay(s.training.cycleStart)}
             {baseline ? ` from Lv. ${level(baseline.values)}` : ''}
           </p>
         </div>
-        <span className="tr-badge" aria-hidden="true">
-          <Icon n="flame" s={24} />
-        </span>
       </div>
-      <div
-        className="bar tr-bar"
-        role="progressbar"
-        aria-label="Days of the cycle done"
-        aria-valuemin={0}
-        aria-valuemax={CYCLE_DAYS}
-        aria-valuenow={Math.min(day, CYCLE_DAYS)}
-      >
-        <i style={{ width: `${pct}%` }} />
-      </div>
-      <p className="tr-bar-text" aria-hidden="true">
-        <span className="num">{`${pct}%`}</span>
-        <span>{left > 0 ? `${left} ${left === 1 ? 'day' : 'days'} left` : left === 0 ? 'Last day' : 'Cycle complete'}</span>
+      <p className="tr-day">
+        {`Day ${day}`}
+        {done ? null : <span className="tr-of">{` of ${CYCLE_DAYS}`}</span>}
       </p>
+      <div className="tr-progress">
+        <div
+          className="bar tr-bar"
+          role="progressbar"
+          aria-label="Days of the cycle done"
+          aria-valuemin={0}
+          aria-valuemax={CYCLE_DAYS}
+          aria-valuenow={Math.min(day, CYCLE_DAYS)}
+        >
+          <i style={{ width: `${pct}%` }} />
+        </div>
+        <p className="tr-bar-text" aria-hidden="true">
+          <span className="num">{`${pct}%`}</span>
+          <span>{left > 0 ? `${left} ${left === 1 ? 'day' : 'days'} left` : left === 0 ? 'Last day' : 'Cycle complete'}</span>
+        </p>
+      </div>
       <p className="st-note tr-rule">Missing one day is fine. Missing two in a row breaks the chain.</p>
       {done && showFinish ? (
         <div className="st-actions">
@@ -115,14 +120,19 @@ function QuestPanel({ q }: { q: Quest }) {
   return (
     <section className="panel tr-quest" aria-label={q.title}>
       <div className="tr-quest-head">
-        <h3 className="bar-l">{q.title}</h3>
-        <p className="meta tr-meta">
-          <Pill tone="green">{stat.name}</Pill>
-          <span>
-            <Icon n="cal" s={14} />
-            since {fmtDay(q.startedAt)}
-          </span>
-        </p>
+        <span className="tr-quest-ic" aria-hidden="true">
+          <Icon n={q.kind === 'count' ? 'chart' : 'flame'} s={22} />
+        </span>
+        <div className="tr-quest-tt">
+          <h3>{q.title}</h3>
+          <p className="meta tr-meta">
+            <Pill tone="green">{stat.name}</Pill>
+            <span>
+              <Icon n="cal" s={14} />
+              since {fmtDay(q.startedAt)}
+            </span>
+          </p>
+        </div>
       </div>
       {q.kind === 'count' ? (
         <>
@@ -177,9 +187,9 @@ function AddQuest() {
     <details className="panel tr-add">
       <summary>
         <span className="tr-add-ic" aria-hidden="true">
-          <Icon n="plus" s={18} />
+          <Icon n="plus" s={20} />
         </span>
-        Add another quest
+        <span className="tr-add-t">Add another quest</span>
       </summary>
       <form className="form" onSubmit={submit} noValidate>
         <div className="two">
@@ -200,14 +210,16 @@ function AddQuest() {
         </div>
         <fieldset className="tr-kind">
           <legend>How to track it</legend>
-          <label>
-            <input id="extra-kind-daily" type="radio" name="extra-kind" checked={kind === 'daily'} onChange={() => setKind('daily')} />
-            Daily check-in
-          </label>
-          <label>
-            <input id="extra-kind-count" type="radio" name="extra-kind" checked={kind === 'count'} onChange={() => setKind('count')} />
-            Counter
-          </label>
+          <div className="tr-kind-seg">
+            <label>
+              <input id="extra-kind-daily" type="radio" name="extra-kind" checked={kind === 'daily'} onChange={() => setKind('daily')} />
+              Daily check-in
+            </label>
+            <label>
+              <input id="extra-kind-count" type="radio" name="extra-kind" checked={kind === 'count'} onChange={() => setKind('count')} />
+              Counter
+            </label>
+          </div>
         </fieldset>
         {kind === 'count' ? (
           <div className="two">
@@ -246,7 +258,7 @@ function PastQuests({ quests }: { quests: Quest[] }) {
           return (
             <li key={q.id}>
               <div className="tr-past-main">
-                <span className="tr-past-title bar-l c-stone">{q.title}</span>
+                <span className="tr-past-title">{q.title}</span>
                 <span className="meta tr-meta">
                   <Pill tone="gray">{statByKey(q.stat).name}</Pill>
                   <span>
@@ -259,7 +271,7 @@ function PastQuests({ quests }: { quests: Quest[] }) {
                   </span>
                 </span>
               </div>
-              <ConfirmButton label="Delete" confirmLabel="Click again to delete" onConfirm={() => deleteQuest(q.id)} />
+              <ConfirmButton className="btn sm ghost" label="Delete" confirmLabel="Click again to delete" onConfirm={() => deleteQuest(q.id)} />
             </li>
           )
         })}
@@ -310,9 +322,13 @@ export function TrainingScreen({ onRetake, onSeeResults }: TrainingScreenProps) 
       <>
         {beforeAfter}
         {latest ? (
-          <Panel label="Pick your quests" aside={`from Lv. ${level(latest.values)}`}>
+          <section className="tr-pick" aria-labelledby="tr-pick-h">
+            <div className="tr-pick-head">
+              <h2 id="tr-pick-h">Pick your quests</h2>
+              <span className="pill">{`from Lv. ${level(latest.values)}`}</span>
+            </div>
             <QuestPicker run={latest} onDone={() => toast('Training started. Check in every day.')} />
-          </Panel>
+          </section>
         ) : (
           <section className="panel st-empty">
             <span className="st-empty-ic" aria-hidden="true">

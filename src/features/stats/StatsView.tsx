@@ -102,7 +102,7 @@ export function StatsView() {
   if (quizOpen && s.statQuiz.active) {
     return (
       <div className="st-view">
-        <ScreenHeader title="Stat Check" sub="Answer with what you actually did." />
+        <ScreenHeader title="Stat Check" />
         <QuizScreen
           onPause={leaveQuiz}
           onFinished={(id) => {

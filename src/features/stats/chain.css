@@ -1,12 +1,12 @@
-/* Training mode pieces: today's quest rows (.tq), the chain calendar (.chain) and the counter for
-   count quests (.qc), plus the two bits they share: the "- n +" stepper (.qstep) and the
+/* Training mode pieces in the glass style: today's quest rows (.tq), the chain calendar (.chain) and the
+   counter for count quests (.qc), plus the two bits they share: the "- n +" stepper (.qstep) and the
    "n / target unit this week" line (.qweek). Every control here is at least 44px to tap. */
 
-/* ---------- shared: stepper, two big round buttons around the number ---------- */
+/* ---------- shared: stepper, two 44px round buttons around the number ---------- */
 .qstep {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex: none;
 }
 .qstep button {
@@ -15,79 +15,91 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 0;
   border-radius: 50%;
-  background: var(--accent-100);
-  color: var(--accent-700);
+  border: 1px solid var(--rim-2);
+  background: var(--fill-round);
+  color: var(--text);
   touch-action: manipulation;
-  transition: filter 0.15s, background-color 0.15s;
+  transition: background-color var(--t-fast), transform 120ms, filter var(--t-fast);
 }
+.qstep button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+/* plus: the light pill circle */
 .qstep button.qstep-plus {
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: var(--glow);
+  border: 0;
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
 }
-.qstep button:hover:not(:disabled) {
-  filter: brightness(1.04);
+.qstep button.qstep-plus:hover:not(:disabled) {
+  filter: brightness(1.05);
 }
 .qstep button.qstep-minus:hover:not(:disabled) {
-  background: var(--accent-200);
+  background: var(--fill-2);
 }
 .qstep button:disabled {
-  background: var(--surface);
-  color: var(--fg-3);
-  box-shadow: inset 0 0 0 1.5px var(--line);
+  border-color: var(--rim);
+  background: transparent;
+  color: var(--text-off);
+  box-shadow: none;
   cursor: default;
 }
 .qstep button:focus-visible {
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
   border-radius: 50%;
+}
+.qstep button.qstep-plus:focus-visible {
+  outline-color: var(--text);
 }
 .qstep output {
   min-width: 2.4ch;
   text-align: center;
-  font: 800 20px/1 var(--f-display);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
 /* ---------- shared: this week against the target ---------- */
 .qweek {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 .qweek p {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
   overflow-wrap: anywhere;
 }
 .qweek .num {
-  color: var(--fg);
-  font-weight: 700;
+  color: var(--text);
+  font-weight: 500;
 }
 .qweek.met .num {
-  color: var(--accent-700);
+  color: var(--accent-text);
 }
 .qweek.big {
-  gap: 10px;
+  gap: 12px;
 }
 .qweek.big p {
   font-size: 14px;
+  line-height: 20px;
 }
 .qweek.big .num {
-  margin-right: 4px;
-  font: 800 34px/1.05 var(--f-display);
+  margin-right: 6px;
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-}
-.qweek.big .bar {
-  height: 10px;
-  background: var(--accent-50);
 }
 @media (prefers-reduced-motion: no-preference) {
   .qweek .bar i {
-    transition: width 0.25s ease;
+    transition: width var(--t-med) var(--ease);
   }
 }
 
@@ -106,7 +118,7 @@
   align-items: start;
   min-width: 0;
   padding: 12px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--divider);
 }
 .tq-row:first-child {
   border-top: 0;
@@ -114,6 +126,19 @@
 }
 .tq-row:last-child {
   padding-bottom: 2px;
+}
+/* On the Training tab the rows are list rows inside the card: filled, rounded, no dividers. */
+.tq-full {
+  gap: 8px;
+}
+.tq-full .tq-row,
+.tq-full .tq-row:first-child,
+.tq-full .tq-row:last-child {
+  min-height: 56px;
+  padding: 12px 14px;
+  border-top: 0;
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
 }
 .tq-compact .tq-row {
   padding-block: 10px;
@@ -131,36 +156,23 @@
 .tq-count .qweek {
   grid-column: 1 / -1;
 }
-.tq-count .qweek .bar {
-  background: var(--accent-50);
-}
-/* A 44px target around a round 28px box. The negative margins line the box up with the card's edge
+/* A 44px target around a round 26px box. The negative margins line the box up with the row's edge
    and keep the row as tall as its text. */
 .tq-check {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: -6px 0 -6px -8px;
+  margin: -8px 0 -8px -9px;
   cursor: pointer;
 }
 .tq-check .ck.lg {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border-width: 2px;
+  width: 26px;
+  height: 26px;
 }
-.tq-check .ck.lg:checked {
-  box-shadow: var(--glow);
-}
-.tq-check .ck.lg:checked::after {
-  width: 12px;
-  height: 6px;
-}
-/* The shared `input:focus { outline: none }` outranks the app's :focus-visible ring; put it back. */
 .tq-check .ck:focus-visible {
-  outline: 2px solid var(--accent-700);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .tq-main {
   display: grid;
@@ -169,36 +181,40 @@
   min-width: 0;
 }
 .tq-daily .tq-main {
-  padding-top: 4px;
+  padding-top: 2px;
 }
 .tq-title {
-  font-weight: 600;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 label.tq-title {
   cursor: pointer;
 }
 .tq-row.done .tq-title {
-  color: var(--fg-3);
+  color: var(--text-3);
   text-decoration: line-through;
 }
 .tq-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 6px 10px;
 }
 .tq-chain {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-2);
   white-space: nowrap;
 }
 .tq-chain.s-new {
-  color: var(--fg-3);
+  color: var(--text-3);
 }
 .tq-chain.s-alive {
-  color: var(--accent-700);
+  color: var(--accent-text);
 }
 .tq-chain.s-at-risk {
   color: var(--t-amber-fg);
@@ -207,9 +223,9 @@ label.tq-title {
   color: var(--t-red-fg);
 }
 .tq-status {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
 }
 .tq-status.warn {
   color: var(--t-amber-fg);
@@ -222,7 +238,7 @@ label.tq-title {
 .chain {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 /* The header is as wide as the calendar under it, so "Best" and the status sit over its right edge. */
@@ -231,7 +247,7 @@ label.tq-title {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 6px 16px;
+  gap: 8px 16px;
   max-width: 392px;
 }
 .chain-len {
@@ -240,14 +256,17 @@ label.tq-title {
   gap: 8px;
 }
 .chain-n {
-  font: 800 46px/0.95 var(--f-display);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
 }
 .chain-unit {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--fg-3);
+  line-height: 18px;
+  color: var(--text-3);
   white-space: nowrap;
 }
 .chain-side {
@@ -255,9 +274,10 @@ label.tq-title {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-2);
 }
 .chain-cal {
   width: 100%;
@@ -269,10 +289,12 @@ label.tq-title {
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .chain-wd span {
-  padding-bottom: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--fg-3);
+  padding-bottom: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
   text-align: center;
 }
 .chain-grid {
@@ -293,7 +315,8 @@ label.tq-title {
   padding: 3px;
   border: 0;
   background: none;
-  color: var(--fg-3);
+  color: var(--text-3);
+  -webkit-tap-highlight-color: transparent;
 }
 .chain-box {
   display: grid;
@@ -301,100 +324,105 @@ label.tq-title {
   min-width: 0;
   border: 1.5px solid transparent;
   border-radius: 12px;
-  background: var(--card);
+  background: var(--fill-1);
 }
 .chain-box svg {
   display: block;
-  width: 50%;
-  height: 50%;
+  width: 46%;
+  height: 46%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 3;
+  stroke-width: 2.6;
   stroke-linecap: round;
 }
-/* checked in: filled green with a white X */
+/* checked in: the light pill with a dark mark */
 .chain-box.m-done {
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: 0 6px 12px -8px color-mix(in srgb, var(--accent-600) 90%, transparent);
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
 }
 .chain-amt {
-  font: 800 13px/1 var(--f-display);
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-/* forgiven: a pale cell with a ring */
+/* forgiven: a quiet cell with a short dash */
 .chain-ring {
-  width: 11px;
-  height: 11px;
-  border: 2px solid currentColor;
-  border-radius: 50%;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
 }
 .chain-box.m-skip {
-  background: var(--accent-50);
-  border-color: var(--accent-200);
-  color: var(--accent-600);
+  background: var(--fill-2);
+  border-color: var(--rim-2);
+  color: var(--text-2);
 }
-/* the chain broke: soft red */
+/* the chain broke: a red ring around a cut line */
 .chain-box.m-break {
-  background: var(--t-red-bg);
-  color: var(--t-red-fg);
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 .chain-box.m-break svg {
-  stroke-width: 2.4;
+  stroke-width: 2.2;
 }
 .chain-box.m-open {
-  background: var(--card);
+  background: var(--fill-1);
+  border-color: var(--rim);
 }
 /* days to come: an empty dashed outline; days outside the quest: barely there */
 .chain-box.m-future {
   background: transparent;
-  border-color: var(--line-2);
+  border-color: var(--rim-2);
   border-style: dashed;
 }
 .chain-box.m-before {
-  background: var(--card);
-  opacity: 0.45;
+  background: var(--fill-1);
+  opacity: 0.5;
 }
+/* today: ringed in the text colour */
 .chain-cell.today .chain-box {
-  border: 2px solid var(--accent-600);
+  border: 2px solid var(--text);
 }
 .chain-cell.today .chain-box.m-done {
-  border-color: var(--ink-on-accent);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+  border-color: transparent;
 }
 @media (hover: hover) {
-  button.chain-cell:hover .chain-box:not(.m-done) {
-    border-color: var(--accent-200);
+  button.chain-cell:hover .chain-box:not(.m-done):not(.m-break) {
+    background: var(--fill-3);
   }
-  button.chain-cell.today:hover .chain-box {
-    border-color: var(--accent-700);
-  }
-  /* today's done day keeps a rim that shows on the plain accent */
-  button.chain-cell.today:hover .chain-box.m-done {
-    border-color: var(--ink-on-accent-hover);
+  button.chain-cell:hover .chain-box.m-done {
+    filter: brightness(1.05);
   }
 }
 button.chain-cell {
+  cursor: pointer;
   touch-action: manipulation;
 }
 button.chain-cell:focus-visible {
   outline: none;
 }
 button.chain-cell:focus-visible .chain-box {
-  outline: 2px solid var(--accent-700);
-  outline-offset: 1px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .chain-range {
-  margin-top: 6px;
+  margin-top: 8px;
   padding-inline: 3px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--fg-3);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--text-3);
 }
 .chain-foot {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
 }
 .chain-legend {
   display: flex;
@@ -403,9 +431,9 @@ button.chain-cell:focus-visible .chain-box {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
 }
 .chain-legend li {
   display: flex;
@@ -424,23 +452,23 @@ button.chain-cell:focus-visible .chain-box {
   box-shadow: none;
 }
 .chain-key .chain-ring {
-  width: 8px;
-  height: 8px;
-  border-width: 1.5px;
+  width: 9px;
 }
 .chain-key .chain-amt {
   font-size: 11.5px;
 }
 .chain-rule {
-  color: var(--fg);
-  font-weight: 600;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
 }
 .chain-hint {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
 }
-/* Seven 44px cells need 308px. A card on a 360px phone leaves 296px, so the grid borrows a few px
+/* Seven 44px cells need 308px. A card on a narrow phone leaves less, so the grid borrows a few px
    of the card's padding on each side. */
 @media (max-width: 380px) {
   .chain-cal {
@@ -461,56 +489,53 @@ button.chain-cell:focus-visible .chain-box {
 }
 .qc-top {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 .qc-run {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--accent-700);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--accent-text);
 }
+/* today: a tile inside the card */
 .qc-today {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 14px 22px;
-  padding: 14px;
-  border-radius: 18px;
-  background: var(--accent-50);
+  gap: 16px 22px;
+  padding: 16px;
+  border-radius: var(--r-visual);
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
 }
 .qc-field {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   justify-items: start;
   min-width: 0;
 }
 .qc-lab {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-2);
 }
 .qc-add {
   display: flex;
   gap: 8px;
 }
 .qc-add input[type="number"] {
-  width: 96px;
-  min-height: 46px;
-  background: var(--surface);
+  width: 104px;
   /* 16px keeps phones from zooming in when the field takes focus */
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
-.qc-add .btn {
-  min-height: 46px;
-  padding-inline: 18px;
-  border-radius: 14px;
-}
-/* this week, day by day, as the reference's day pills */
+/* this week, day by day, as tall day pills */
 .qc-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
+  gap: 6px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -518,18 +543,19 @@ button.chain-cell:focus-visible .chain-box {
 .qc-days li {
   display: grid;
   justify-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  padding: 8px 0;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: var(--card);
-  color: var(--fg-3);
+  padding: 10px 0;
+  border: 1px solid var(--rim);
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--text-3);
 }
 .qc-days .wd {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .qc-days .rule {
@@ -539,38 +565,40 @@ button.chain-cell:focus-visible .chain-box {
   opacity: 0.35;
 }
 .qc-days .num {
-  font: 800 15px/1 var(--f-display);
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 500;
 }
 .qc-days .has {
-  background: var(--accent-100);
-  color: var(--accent-700);
+  background: var(--fill-3);
+  border-color: var(--rim-2);
+  color: var(--text);
 }
 .qc-days .off {
   background: transparent;
-  border-color: var(--line);
+  border-color: var(--rim-2);
   border-style: dashed;
 }
-.qc-days .off .wd,
-.qc-days .off .num {
-  opacity: 0.7;
-}
 .qc-days .today {
-  background: var(--accent-grad);
+  background: var(--pill);
   border-color: transparent;
-  color: var(--moss-ink);
-  box-shadow: var(--glow);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
 }
 @media (max-width: 380px) {
   .qc-days {
     gap: 3px;
   }
   .qc-days .wd {
-    font-size: 9.5px;
+    font-size: 10px;
     letter-spacing: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .qstep button {
     transition: none;
+  }
+  .qstep button:active:not(:disabled) {
+    transform: none;
   }
 }
