@@ -1,20 +1,237 @@
-/* check */
+/* Shared controls: buttons, fields, checkboxes, toggles, tags, progress bars, list rows, tables, the
+   segmented control, sheets (Modal), the toast and the task card. Colours come from base.css. */
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rim-2);
+  background: var(--fill-2);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--t-fast), transform 120ms, filter var(--t-fast);
+}
+.btn:hover {
+  background: var(--fill-3);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+/* primary: the light pill */
+.btn.pri {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
+}
+.btn.pri:hover {
+  background: var(--pill);
+  filter: brightness(1.05);
+}
+.btn.pri:focus-visible {
+  outline-color: var(--text);
+}
+.btn.pri:disabled,
+.btn:disabled {
+  opacity: 0.45;
+  filter: var(--off-filter);
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
+/* small: still a 44px tap area */
+.btn.sm {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+.btn.pri.sm {
+  min-height: 44px;
+}
+.btn.danger {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: var(--danger-rim);
+  box-shadow: none;
+}
+.btn.ghost {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+}
+.btn.ghost:hover {
+  background: var(--fill-1);
+  color: var(--text);
+}
+.iconbtn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+}
+.iconbtn:hover {
+  background: var(--fill-1);
+  color: var(--text);
+}
+.linkish {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: var(--text);
+  font-weight: 500;
+}
+.linkish:hover {
+  color: var(--accent-text);
+}
+
+/* ---------- fields ---------- */
+input[type="text"],
+input[type="search"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+textarea,
+select.field {
+  width: 100%;
+  min-height: 48px;
+  background: var(--fill-1);
+  border: 1px solid var(--rim-control);
+  border-radius: var(--r-pill);
+  padding: 0 18px;
+  font-size: 16px;
+  color: var(--text);
+  color-scheme: dark;
+}
+textarea {
+  border-radius: var(--r-field);
+  padding: 14px 16px;
+}
+select.field {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 40px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 17px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+/* Text fields show focus with an accent border and a soft halo. Checkboxes, radios and sliders keep the ring
+   from :focus-visible in base.css (:where keeps this rule as easy to override as a plain input:focus). */
+input:where([type="text"], [type="password"], [type="date"], [type="time"], [type="number"]):focus,
+textarea:focus,
+select.field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-3);
+}
+select option {
+  background: var(--float-solid);
+  color: var(--text);
+}
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-3);
+  margin-top: 14px;
+}
+.add input[type="text"] {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+.add input[type="date"] {
+  width: auto;
+  flex: none;
+  padding: 0 14px;
+}
+.add .btn {
+  border: 0;
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
+}
+.add .btn:focus-visible {
+  outline-color: var(--text);
+}
+/* range sliders: a thin track and a big round thumb */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  accent-color: var(--accent);
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill-3);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--pill-from);
+  box-shadow: var(--shadow-float);
+}
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill-3);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--pill-from);
+}
+
+/* ---------- checkbox: a ring, filled with the light pill when ticked ---------- */
 .ck {
   appearance: none;
   -webkit-appearance: none;
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   margin: 0;
-  border: 1.5px solid var(--line-2);
-  border-radius: 6px;
-  background: var(--surface);
+  border: 1.5px solid var(--rim-check);
+  border-radius: 50%;
+  background: transparent;
   display: inline-grid;
   place-content: center;
   cursor: pointer;
+  transition: background-color var(--t-fast);
 }
 .ck:checked {
-  background: var(--accent-grad);
+  background: var(--pill);
   border-color: transparent;
   box-shadow: 0 4px 10px -4px rgba(var(--glow-rgb), 0.8);
 }
@@ -22,26 +239,25 @@
   content: "";
   width: 9px;
   height: 5px;
-  border-left: 2px solid var(--moss-ink);
-  border-bottom: 2px solid var(--moss-ink);
+  border-left: 2px solid var(--on-accent);
+  border-bottom: 2px solid var(--on-accent);
   transform: translateY(-1px) rotate(-45deg);
 }
 .ck:focus-visible {
-  outline: 2px solid var(--accent-600);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 50%;
 }
 .ck:disabled {
   opacity: 0.28;
   cursor: default;
 }
 .ck.lg {
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
+  width: 26px;
+  height: 26px;
 }
 .ck.lg:checked::after {
-  width: 12px;
+  width: 11px;
   height: 6px;
 }
 .hit {
@@ -51,9 +267,46 @@
   margin: -10px;
   cursor: pointer;
 }
+
+/* ---------- toggle switch (a checkbox with role="switch" or .switch) ---------- */
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid var(--rim-control);
+  background: var(--fill-3);
+  cursor: pointer;
+  transition: background-color var(--t-med);
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--knob-off);
+  transition: transform 200ms var(--ease), background-color 200ms;
+}
+.switch:checked {
+  border-color: transparent;
+  background: var(--pill);
+}
+.switch:checked::after {
+  transform: translateX(20px);
+  background: var(--on-accent);
+}
+
+/* ---------- list rows ---------- */
 .rowlist {
   display: grid;
-  gap: 2px;
+  gap: 8px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -62,42 +315,44 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 6px;
-  border-radius: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
   min-width: 0;
-}
-.rowlist li:hover {
-  background: var(--card);
 }
 .rowlist .grow {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+  font-weight: 500;
 }
 .rowlist .done .grow {
-  color: var(--fg-3);
+  color: var(--text-3);
   text-decoration: line-through;
 }
 .rowlist .iconbtn {
-  width: 24px;
-  height: 24px;
-  opacity: 0.55;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px -8px 0;
+  opacity: 0.8;
 }
 .rowlist li:hover .iconbtn,
 .rowlist .iconbtn:focus-visible {
   opacity: 1;
 }
 
-/* pills */
+/* ---------- tags ---------- */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 9px;
+  min-height: 26px;
+  padding: 0 10px;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.55;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
   white-space: nowrap;
   background: var(--t-gray-bg);
   color: var(--t-gray-fg);
@@ -146,58 +401,56 @@
   background: var(--t-gray-bg);
   color: var(--t-gray-fg);
 }
+/* status and priority pickers drawn as tags (16px text, so iOS never zooms in on them) */
 select.pillsel {
   appearance: none;
   -webkit-appearance: none;
   border: 0;
   border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 12px;
-  font-weight: 600;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 500;
   line-height: 1.5;
   cursor: pointer;
   max-width: 100%;
 }
-select.pillsel option {
-  background: var(--surface);
-  color: var(--fg);
-}
 select.pillsel.t-none {
   background: transparent;
-  color: var(--fg-3);
-  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-3);
+  box-shadow: inset 0 0 0 1px var(--rim-2);
 }
 .c-moss {
-  --c: #97ba77;
+  --c: var(--c-moss);
 }
 .c-amber {
-  --c: #e3a63e;
+  --c: var(--c-amber);
 }
 .c-orchid {
-  --c: #d9708f;
+  --c: var(--c-orchid);
 }
 .c-sky {
-  --c: #6fa6db;
+  --c: var(--c-sky);
 }
 .c-violet {
-  --c: #9c82d6;
+  --c: var(--c-violet);
 }
 .c-clay {
-  --c: #d78a57;
+  --c: var(--c-clay);
 }
 .c-teal {
-  --c: #4fb3a6;
+  --c: var(--c-teal);
 }
 .c-stone {
-  --c: #9ea397;
+  --c: var(--c-stone);
 }
 .dotc {
   display: inline-block;
   flex: none;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--c, var(--fg-3));
+  background: var(--c, var(--text-3));
 }
 .proj {
   display: inline-flex;
@@ -213,10 +466,10 @@ select.pillsel.t-none {
   align-items: center;
   gap: 3px;
   color: var(--amber);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .streak.zero {
-  color: var(--fg-3);
+  color: var(--text-3);
 }
 
 /* radar chart (components/Radar.tsx) */
@@ -228,35 +481,36 @@ select.pillsel.t-none {
   margin: 0 auto;
 }
 .radar text {
-  font: 11px var(--f-body);
-  fill: var(--fg-2);
+  font: 500 12px var(--font);
+  fill: var(--text-2);
 }
 .radar .v {
-  font: 500 11px var(--f-mono);
-  fill: var(--fg);
+  font: 500 11px var(--font);
+  fill: var(--text);
 }
 
-/* bars */
+/* ---------- progress bars ---------- */
 .bar {
-  height: 6px;
+  height: 8px;
   border-radius: 999px;
-  background: var(--card-2);
+  background: var(--fill-2);
   overflow: hidden;
 }
 .bar i {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--accent-grad);
+  background: var(--pill);
 }
 .bar.moss i {
-  background: var(--accent-grad);
+  background: var(--pill);
 }
 
-/* tables */
+/* ---------- tables ---------- */
 .scroll-x {
   overflow-x: auto;
-  overscroll-behavior-x: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   /* contains visually-hidden (absolutely positioned) text inside wide tables */
   position: relative;
 }
@@ -269,22 +523,24 @@ select.pillsel.t-none {
   min-width: 560px;
 }
 .tbl th {
-  font-weight: 600;
-  color: var(--fg-3);
+  font-weight: 500;
+  color: var(--text-3);
   text-align: left;
-  font-size: 12.5px;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--divider);
   white-space: nowrap;
 }
 .tbl td {
-  padding: 7px 10px;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--divider);
   vertical-align: middle;
 }
 
 .tbl tr.done .linkish {
-  color: var(--fg-3);
+  color: var(--text-3);
   text-decoration: line-through;
 }
 .c-name {
@@ -309,8 +565,8 @@ select.pillsel.t-none {
 }
 .blk {
   display: block;
-  font-size: 12.5px;
-  color: var(--fg-2);
+  font-size: 13px;
+  color: var(--text-2);
   max-width: 170px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -320,40 +576,48 @@ select.pillsel.t-none {
   color: var(--t-red-fg);
 }
 .blk.off {
-  color: var(--fg-3);
+  color: var(--text-3);
   text-decoration: line-through;
 }
+
+/* ---------- segmented control ---------- */
 .seg {
   display: inline-flex;
   gap: 2px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--card);
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
 }
 .seg button {
+  min-height: 40px;
   border: 0;
   background: none;
-  padding: 4px 10px;
-  border-radius: 9px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg-3);
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
   letter-spacing: 0;
-  font-family: var(--f-body);
+  white-space: nowrap;
+  transition: background-color var(--t-fast), color var(--t-fast);
 }
 .seg button[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--fg);
-  box-shadow: var(--shadow);
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
+}
+.seg button[aria-pressed="true"]:focus-visible {
+  outline-color: var(--text);
 }
 
-/* modal + toast */
+/* ---------- sheets (components/Modal.tsx) ---------- */
 .veil {
   position: fixed;
   inset: 0;
   overscroll-behavior: none;
   z-index: 50;
-  background: color-mix(in srgb, var(--scrim-color) var(--scrim-mix), transparent);
+  background: var(--scrim);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   display: grid;
@@ -361,24 +625,34 @@ select.pillsel.t-none {
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
     max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   overflow-y: auto;
+  animation: veil-in var(--t-med) var(--ease);
 }
-/* While a dialog dims the page, the strip behind an iPhone's clock (the page's background-color, see base.css) is
+/* While a sheet dims the page, the strip behind an iPhone's clock (the page's background-color, see base.css) is
    dimmed the same way, so it still meets the page without a seam. Not while locked: the app, and so any open
-   dialog, is hidden then. */
+   sheet, is hidden then. */
 body:has(.shell:not([hidden]) .veil) {
   background-color: color-mix(in srgb, var(--scrim-color) var(--scrim-mix), var(--top));
 }
 .modal {
-  width: min(520px, 100%);
-  background: var(--surface);
-  border-radius: 26px;
+  position: relative;
+  width: min(600px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--sheet);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--rim-2);
+  border-radius: 32px;
   padding: 20px;
   display: grid;
-  gap: 16px;
-  box-shadow: var(--shadow-lg);
+  gap: 18px;
+  box-shadow: var(--highlight), var(--shadow-float);
+  animation: sheet-in var(--t-slow) var(--ease);
 }
-@media (max-width: 560px) {
-  /* the dialog is a sheet from the bottom; a tall one stops short of the top and scrolls inside instead */
+@media (max-width: 599px) {
+  /* a sheet from the bottom; a tall one stops short of the top and scrolls inside instead */
   .veil {
     place-items: end stretch;
     padding: 0;
@@ -386,81 +660,110 @@ body:has(.shell:not([hidden]) .veil) {
   }
   .modal {
     width: 100%;
-    max-height: calc(100% - 48px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: 26px 26px 0 0;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - env(safe-area-inset-top, 0px) - 48px);
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 48px);
+    border-radius: 32px 32px 0 0;
+    border-bottom: 0;
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  /* the grabber (decorative) */
+  .modal::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 5px;
+    margin-left: -18px;
+    border-radius: 3px;
+    background: var(--grabber);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .modal {
+    background: var(--float-solid);
   }
 }
 .modal-h {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 .modal-x {
-  background: var(--card);
-  box-shadow: none;
-  color: var(--fg-2);
+  color: var(--text-2);
 }
 .modal-h h2 {
-  font: 800 20px var(--f-display);
-  letter-spacing: -0.015em;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
 }
 .form {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 .form label,
 .form .lab {
   display: grid;
-  gap: 5px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-2);
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-3);
 }
 .form .two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 12px;
 }
 .form textarea {
-  min-height: 70px;
+  min-height: 88px;
   resize: vertical;
 }
 .picks {
-  max-height: 132px;
+  max-height: 160px;
   overflow: auto;
-  border-radius: 12px;
-  padding: 8px 10px;
+  border-radius: var(--r-tile);
+  padding: 6px 14px;
   display: grid;
-  gap: 6px;
-  background: var(--card);
+  gap: 2px;
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
 }
 .picks label {
   display: flex;
   grid-template-columns: none;
   align-items: center;
-  gap: 8px;
-  color: var(--fg);
-  font-size: 13px;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 14px;
 }
 .swatches {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 .swatch {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 2px solid transparent;
-  background: var(--c);
+  border: 0;
   padding: 0;
+  background: radial-gradient(circle closest-side, var(--c) 0 17px, transparent 18px);
 }
 .swatch[aria-pressed="true"] {
-  border-color: var(--fg);
-  box-shadow: 0 0 0 2px var(--surface) inset;
+  background: radial-gradient(circle closest-side, var(--c) 0 15px, transparent 15.5px 17.5px, var(--text) 18px 20px, transparent 20.5px);
 }
 .modal-f {
   display: flex;
@@ -468,43 +771,56 @@ body:has(.shell:not([hidden]) .veil) {
   gap: 10px;
   flex-wrap: wrap;
 }
+
+/* ---------- toast ---------- */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(112px + max(0px, env(safe-area-inset-bottom, 0px) - 12px));
+  bottom: calc(var(--nav-bottom) + var(--nav-h) + 12px);
   transform: translateX(-50%);
   z-index: 60;
-  background: var(--fg);
-  color: var(--surface);
-  padding: 11px 16px;
-  border-radius: 14px;
-  font-weight: 600;
-  max-width: min(92vw, 460px);
-  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 20px;
+  border-radius: var(--r-pill);
+  background: var(--pill);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 500;
+  max-width: calc(100% - 2 * var(--gutter));
+  box-shadow: var(--shadow-pill), var(--shadow-float);
+  animation: toast-in 220ms var(--ease);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
 }
 .credits {
-  color: var(--fg-3);
-  font-size: 12px;
+  color: var(--text-3);
+  font-size: 13px;
   line-height: 1.7;
 }
 .credits a {
-  color: var(--fg-2);
+  color: var(--accent-text);
 }
 
-/* task card (components/TaskCard.tsx) */
+/* ---------- task card (components/TaskCard.tsx) ---------- */
 .task-card {
   display: grid;
   gap: 10px;
-  padding: 14px 14px 14px 26px;
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  padding: 16px 16px 16px 28px;
+  border-radius: var(--r-visual);
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
   min-width: 0;
 }
 .task-card.bar-l::before {
   left: 13px;
-  top: 16px;
-  bottom: 16px;
+  top: 18px;
+  bottom: 18px;
 }
 .tc-top {
   display: flex;
@@ -514,21 +830,21 @@ body:has(.shell:not([hidden]) .veil) {
 .tc-title {
   flex: 1;
   min-width: 0;
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 500;
+  font-size: 16px;
   line-height: 1.35;
   overflow-wrap: anywhere;
   padding-top: 2px;
 }
 .task-card.done .tc-title {
-  color: var(--fg-3);
+  color: var(--text-3);
   text-decoration: line-through;
 }
 .tc-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding-left: 36px;
+  padding-left: 38px;
 }
 .tc-foot {
   display: flex;
@@ -536,8 +852,8 @@ body:has(.shell:not([hidden]) .veil) {
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding: 10px 0 0 36px;
-  border-top: 1px solid var(--line);
+  padding: 10px 0 0 38px;
+  border-top: 1px solid var(--divider);
 }
 .tc-sel {
   display: flex;
@@ -545,9 +861,9 @@ body:has(.shell:not([hidden]) .veil) {
 }
 /* 44px tap areas on the card's small controls, without changing how they look */
 .task-card select.pillsel {
-  border-block: 10px solid transparent;
+  border-block: 6px solid transparent;
   background-clip: padding-box;
-  margin-block: -10px;
+  margin-block: -6px;
 }
 .task-card .tc-title {
   position: relative;
@@ -560,9 +876,9 @@ body:has(.shell:not([hidden]) .veil) {
 .task-card .tc-top .iconbtn {
   width: 44px;
   height: 44px;
-  margin: -6px -8px -6px 0;
+  margin: -8px -8px -8px 0;
 }
 .task-list {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }

@@ -5,16 +5,16 @@ import { defineConfig } from 'vitest/config'
 
 /**
  * What the built site is allowed to load and run. Scripts only from the site itself (no inline scripts,
- * no eval), so text someone manages to inject cannot execute; fonts from Google; nothing may embed
+ * no eval), so text someone manages to inject cannot execute; fonts are bundled with the site; nothing may embed
  * plugins or post forms elsewhere. Applied to the production build only (the dev server needs inline scripts).
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data: blob:",
-  "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+  "connect-src 'self'",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -48,8 +48,8 @@ export default defineConfig(({ mode }) => ({
         name: 'Harmony OS',
         short_name: 'Harmony',
         description: 'Habits, projects, goals, a focus timer and Stat Check in one personal dashboard.',
-        theme_color: '#e6efdc',
-        background_color: '#f6f8f4',
+        theme_color: '#101010',
+        background_color: '#0f0f0f',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '.',
@@ -61,20 +61,14 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webmanifest}'],
+        // woff2: the Poppins font files (self-hosted, so the app looks right offline)
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,webmanifest}'],
         // sw-notify.js handles taps on the reminder notification; it is imported, not precached as a page asset.
         globIgnores: ['sw-notify.js'],
         importScripts: ['sw-notify.js'],
         // A new version takes over on the next load instead of waiting for every tab to close.
         skipWaiting: true,
         clientsClaim: true,
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'google-fonts', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 } },
-          },
-        ],
       },
     }),
   ],

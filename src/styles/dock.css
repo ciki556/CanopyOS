@@ -1,66 +1,67 @@
-/* The bottom bar: a white bar across the bottom with four icons, and Home as a raised green circle in the
-   middle. It is the last item of the page column and sticks to the bottom of the scrolling area (#root), so a
-   swipe that starts on it still scrolls the page. */
+/* The bottom bar: a floating glass capsule, centred above the bottom of the screen (clear of the home
+   indicator). The open section is a light pill with its icon and name; the others are glass circles. The
+   page scrolls underneath it, softened by a fade (.shell::after). */
 .dock {
-  position: sticky;
-  bottom: 0;
+  position: fixed;
+  left: 50%;
+  bottom: var(--nav-bottom);
+  transform: translateX(-50%);
   z-index: 40;
-  margin-top: auto;
-  /* full width of the page column, past its side padding */
-  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
-  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
-  padding-top: 28px;
-  pointer-events: none;
+  max-width: calc(100% - 20px);
+  /* a swipe that starts on the bar still scrolls the page */
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
 }
 .dock-in {
-  pointer-events: auto;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
   align-items: center;
-  padding: 10px max(14px, env(safe-area-inset-right, 0px)) calc(10px + max(0px, env(safe-area-inset-bottom, 0px) - 6px))
-    max(14px, env(safe-area-inset-left, 0px));
-  background: var(--dock-bg);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border-radius: 28px 28px 0 0;
-  box-shadow: 0 -10px 30px -16px rgba(var(--shadow-rgb), 0.28), 0 -1px 0 var(--glass-edge) inset;
+  gap: 6px;
+  height: var(--nav-h);
+  padding: 6px;
+  border-radius: var(--r-pill);
+  background: var(--float);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--rim-2);
+  box-shadow: var(--highlight), var(--shadow-float);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dock-in {
+    background: var(--float-solid);
+  }
 }
 .dock-item {
-  justify-self: center;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
-  color: color-mix(in srgb, var(--fg-3) 57%, var(--surface));
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rim);
+  background: var(--fill-3);
+  color: var(--text);
   text-decoration: none;
-  transition: color 0.2s, background-color 0.2s;
+  overflow: hidden;
+  transition: width var(--t-med) var(--ease), background-color var(--t-med), color var(--t-med), transform 120ms;
 }
 .dock-item:hover {
-  color: var(--fg-2);
+  background: var(--fill-4);
+}
+.dock-item:active {
+  transform: scale(0.95);
 }
 .dock-item.on {
-  color: var(--accent-600);
-  background: var(--accent-50);
-}
-/* Home: the raised green circle in the middle */
-.dock-item.home {
-  width: 64px;
-  height: 64px;
-  margin-top: -34px;
-  border-radius: 50%;
+  width: auto;
+  padding: 0 18px 0 14px;
+  border-color: transparent;
+  background: var(--pill);
   color: var(--on-accent);
-  background: var(--accent-grad);
-  border: 5px solid var(--bg);
-  box-shadow: var(--glow), 0 2px 0 rgba(255, 255, 255, 0.4) inset;
+  box-shadow: var(--shadow-pill);
 }
-.dock-item.home:hover {
-  color: var(--on-accent);
-  filter: brightness(1.05);
-}
-.dock-item.home.on {
-  box-shadow: 0 12px 26px -6px rgba(var(--glow-rgb), 0.9), 0 0 0 4px var(--accent-100);
+.dock-item.on:focus-visible {
+  outline-color: var(--text);
 }
 .dock-label {
   position: absolute;
@@ -69,6 +70,51 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+.dock-item.on .dock-label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+@media (max-width: 389px) {
+  .dock-item {
+    width: 48px;
+    height: 48px;
+  }
+  .dock-in {
+    height: 60px;
+  }
+}
+/* Below 360px the open section is a light circle too; its name stays the accessible name. */
+@media (max-width: 359px) {
+  .dock-item.on {
+    width: 48px;
+    padding: 0;
+  }
+  .dock-item.on .dock-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* the fade under the bar, so text never collides with it */
+.shell::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--nav-h) + var(--nav-bottom) + 24px);
+  background: linear-gradient(to top, var(--bg) 20%, transparent);
+  pointer-events: none;
+  z-index: 39;
 }
 
 /* Minimal chrome (the Stat Check quiz): the view owns the screen. */
@@ -86,21 +132,4 @@
 }
 .modal.wide {
   width: min(680px, 100%);
-}
-
-/* clear of the phone's status bar */
-.shell {
-  padding-top: calc(12px + env(safe-area-inset-top, 0px));
-}
-/* The running focus timer above the other tabs' header. With no timer it takes no room at all (not even the
-   page's gap), so every tab's header sits at the same height as Home's. */
-.topbar {
-  display: flex;
-  justify-content: center;
-}
-.topbar:empty {
-  display: none;
-}
-.topbar:not(:empty) {
-  margin-bottom: 4px;
 }

@@ -1,0 +1,7 @@
+/* Last on purpose: iOS zooms the page in on a field whose text is smaller than 16px, so every text field,
+   picker and text area is at least that, whatever a feature style sheet sets. (The PIN field is larger.) */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], .lock-field *),
+select,
+textarea {
+  font-size: max(16px, 1em) !important;
+}

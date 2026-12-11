@@ -19,3 +19,4 @@
 @import '../features/stats/picker.css';
 @import '../features/stats/chain.css';
 @import '../features/stats/reminder.css';
+@import './ios.css';

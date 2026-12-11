@@ -1,181 +1,120 @@
-/* Colour schemes other than the default (sage, whose colours are the ones in base.css), switched on with
-   <html data-scheme="...">: see src/lib/theme.ts. Each sets the whole palette: the accent ramp, the filled
-   buttons, the page and its glow, cards and lines, text and the gray tag. --top is the colour of the very top
-   of the screen, which on an iPhone also fills the strip behind the clock (iOS picks a dark or light clock to
-   match it). The light schemes keep the other tag colours, the project colours and the amber marker as they
-   are; the dark scheme (Volt, last) sets everything a light page takes for granted: color-scheme, glass,
-   shadows, the dialog shade, every tag and the marker. */
+/* The colour schemes other than the default (Graphite, whose colours are the :root block of base.css),
+   switched on with <html data-scheme="...">: see src/lib/theme.ts. Every scheme is the same dark glass;
+   each one sets only its accent: the light pill's gradient and its ink, the accent as text and as a tinted
+   fill, the solid accent steps the older style sheets use, a tint of the page and its haze, and the "Done"
+   tag. --top is the colour of the very top of the screen, which on an iPhone also fills the strip behind the
+   clock (dark on every scheme, so iOS draws the clock light). */
 
-/* Lagoon: Clear sea-blue water over warm sand: fresh, bright and calm. */
+/* Sage: soft green light on dark glass. */
+html[data-scheme="sage"] {
+  --accent: #a8cf86;
+  --accent-text: #a8cf86;
+  --accent-soft: rgba(168, 207, 134, 0.16);
+  --pill-from: #c9e6ad;
+  --pill-mid: #a8cf86;
+  --pill-to: #86b35f;
+  --on-accent: #13200b;
+  --glow-rgb: 134, 179, 95;
+  --accent-50: #161c12;
+  --accent-100: #23301a;
+  --accent-200: #3a5228;
+  --accent-600: #bfe0a2;
+  --accent-700: #d4ecbf;
+  --accent-800: #e8f6dc;
+  --bg: #0e100d;
+  --top: #0f110e;
+  --haze-1: rgba(168, 207, 134, 0.12);
+  --t-green-bg: #23301a;
+  --t-green-fg: #b9dc9a;
+}
+
+/* Lagoon: sea-blue light on dark glass. */
 html[data-scheme="lagoon"] {
-  --accent-50: #eff9fd;
-  --accent-100: #d9f2fa;
-  --accent-200: #ace0f1;
-  --accent: #2e95b1;
-  --accent-600: #167e98;
-  --accent-700: #0a6175;
-  --accent-800: #014555;
-  --grad-from: #56adc8;
-  --grad-to: #0b7b95;
-  --on-accent: #ffffff;
-  --glow-rgb: 22, 126, 152;
-  --bg: #f2f9fb;
-  --top: #d4f2f6;
-  --glow-1: #c2f0f5;
-  --glow-2: #ffedd9;
-  --glow-3: #c7f2ed;
-  --surface: #ffffff;
-  --card: #eef6f9;
-  --card-2: #e6f0f3;
-  --line: #dee9ed;
-  --line-2: #ccdbe0;
-  --shadow-rgb: 1, 69, 85;
-  --fg: #122125;
-  --fg-2: #556c74;
-  --fg-3: #728890;
-  /* "Not started" in a plain grey, so it stays clearly apart from "Done", which follows the blue accent */
-  --t-gray-bg: #efefef;
-  --t-gray-fg: #545454;
-  /* "In progress" in royal blue, for the same reason */
-  --t-blue-bg: #e3e8fd;
-  --t-blue-fg: #2a47b8;
+  --accent: #5cc8e0;
+  --accent-text: #5cc8e0;
+  --accent-soft: rgba(92, 200, 224, 0.16);
+  --pill-from: #9fe6f3;
+  --pill-mid: #5cc8e0;
+  --pill-to: #2ea3bf;
+  --on-accent: #03262f;
+  --glow-rgb: 46, 163, 191;
+  --accent-50: #0f1b1f;
+  --accent-100: #132e36;
+  --accent-200: #1d4e5a;
+  --accent-600: #86d8ea;
+  --accent-700: #b0e7f2;
+  --accent-800: #d8f4fa;
+  --bg: #0d1012;
+  --top: #0e1113;
+  --haze-1: rgba(92, 200, 224, 0.12);
+  /* "Done" stays green, apart from "In progress" (blue) */
+  --t-green-bg: #133024;
+  --t-green-fg: #8fdcb0;
 }
 
-/* Dusk: An evening sky: soft lilac and peach light around a deep plum. */
+/* Dusk: lilac evening light on dark glass. */
 html[data-scheme="dusk"] {
-  --accent-50: #fbf3fb;
-  --accent-100: #f8e4f8;
-  --accent-200: #ecc6ed;
-  --accent: #aa5fac;
-  --accent-600: #914b93;
-  --accent-700: #723974;
-  --accent-800: #512853;
-  --grad-from: #c17dc3;
-  --grad-to: #8e4890;
-  --on-accent: #ffffff;
-  --glow-rgb: 145, 75, 147;
-  --bg: #fbf6fb;
-  --top: #eee4ff;
-  --glow-1: #eae1ff;
-  --glow-2: #ffe9e2;
-  --glow-3: #ffddef;
-  --surface: #ffffff;
-  --card: #f8f2f8;
-  --card-2: #f2ebf2;
-  --line: #ece4ec;
-  --line-2: #dfd4df;
-  --shadow-rgb: 81, 40, 83;
-  --fg: #241b24;
-  --fg-2: #716271;
-  --fg-3: #8d7e8d;
-  --t-gray-bg: #f5f0f5;
-  --t-gray-fg: #5e505e;
+  --accent: #c99be0;
+  --accent-text: #c99be0;
+  --accent-soft: rgba(201, 155, 224, 0.16);
+  --pill-from: #e3c6f2;
+  --pill-mid: #c99be0;
+  --pill-to: #b07dcc;
+  --on-accent: #2a1035;
+  --glow-rgb: 176, 125, 204;
+  --accent-50: #1c1520;
+  --accent-100: #2e2136;
+  --accent-200: #4c3559;
+  --accent-600: #d8b6ea;
+  --accent-700: #e6d0f2;
+  --accent-800: #f3e8f9;
+  --bg: #100e11;
+  --top: #110f12;
+  --haze-1: rgba(201, 155, 224, 0.12);
 }
 
-/* Mist: A quiet slate blue on a pale silver page, like early morning mist. */
+/* Mist: quiet slate blue on dark glass. */
 html[data-scheme="mist"] {
-  --accent-50: #f1f8fc;
-  --accent-100: #e0eff8;
-  --accent-200: #c3dceb;
-  --accent: #6c92a8;
-  --accent-600: #557c92;
-  --accent-700: #3a5b6e;
-  --accent-800: #27404d;
-  --grad-from: #80a4b9;
-  --grad-to: #53798e;
-  --on-accent: #ffffff;
-  --glow-rgb: 85, 124, 146;
-  --bg: #f5f8fb;
-  --top: #e3eff8;
-  --glow-1: #d7e9f6;
-  --glow-2: #f1f1ff;
-  --glow-3: #deeff3;
-  --surface: #ffffff;
-  --card: #f1f6f9;
-  --card-2: #e8eff4;
-  --line: #e1eaef;
-  --line-2: #d0dbe2;
-  --shadow-rgb: 39, 64, 77;
-  --fg: #142026;
-  --fg-2: #596a74;
-  --fg-3: #7a8a94;
-  /* "Not started" in a plain grey, so it stays clearly apart from "Done", which follows the blue accent */
-  --t-gray-bg: #efefef;
-  --t-gray-fg: #545454;
-  /* "In progress" in royal blue, for the same reason */
-  --t-blue-bg: #e3e8fd;
-  --t-blue-fg: #2a47b8;
+  --accent: #9db8d0;
+  --accent-text: #9db8d0;
+  --accent-soft: rgba(157, 184, 208, 0.16);
+  --pill-from: #c9dbea;
+  --pill-mid: #9db8d0;
+  --pill-to: #7095b5;
+  --on-accent: #102030;
+  --glow-rgb: 112, 149, 181;
+  --accent-50: #151a1f;
+  --accent-100: #212a33;
+  --accent-200: #36475a;
+  --accent-600: #b8cde0;
+  --accent-700: #d0dfec;
+  --accent-800: #e8eff6;
+  --bg: #0e0f11;
+  --top: #0f1012;
+  --haze-1: rgba(157, 184, 208, 0.12);
 }
 
-/* Volt: Electric yellow on a near-black night. A dark scheme: --top is near-black, so iOS draws the clock light. */
+/* Volt: electric yellow on a near-black night. */
 html[data-scheme="volt"] {
-  color-scheme: dark;
-  /* dark scheme: the soft steps are dark fills (a warm charcoal, then dim gold, kept off the olive side of
-     yellow) and the strong steps are light ink, up to a white-hot pale yellow */
+  --accent: #ffe817;
+  --accent-text: #ffe817;
+  --accent-soft: rgba(255, 232, 23, 0.14);
+  --pill-from: #fff88a;
+  --pill-mid: #ffe817;
+  --pill-to: #ffc400;
+  --on-accent: #141100;
+  --glow-rgb: 255, 210, 0;
   --accent-50: #201d12;
   --accent-100: #342a0d;
   --accent-200: #604e0d;
-  --accent: #ffe817;
   --accent-600: #fff882;
   --accent-700: #fff04d;
   --accent-800: #fffcc8;
-  /* the filled pills: a lit tube, white-hot to lemon to gold, with near-black ink and a tight neon halo */
-  --grad-from: #fff88a;
-  --grad-to: #ffc400;
-  --on-accent: #141100;
-  --glow-rgb: 255, 226, 20;
-  --glow: 0 0 0 1px rgba(var(--glow-rgb), 0.25), 0 0 14px -2px rgba(var(--glow-rgb), 0.5), 0 8px 20px -10px rgba(var(--glow-rgb), 0.6);
-  /* near-black page with a faint warm haze top right, a hint of electric indigo middle left, warm low left */
   --bg: #070706;
   --top: #0b0b09;
-  --glow-1: #30260a;
-  --glow-2: #0c0d26;
-  --glow-3: #1f1806;
-  /* cards are lifted off the black; a faint warm rim and top highlight make them read as raised */
-  --surface: #181816;
-  --surface-glass: rgba(28, 28, 25, 0.84);
-  --glass-edge: rgba(255, 250, 210, 0.09);
-  --dock-bg: rgba(21, 21, 19, 0.94);
-  --card: #10100e;
-  --card-2: #2c2b26;
-  --line: #292924;
-  --line-2: #4c4b43;
-  --shadow-rgb: 0, 0, 0;
-  --shadow: 0 0 0 1px rgba(255, 250, 220, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px -12px rgba(0, 0, 0, 0.9);
-  --shadow-lg: 0 0 0 1px rgba(255, 250, 220, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -16px rgba(0, 0, 0, 0.95);
-  --scrim-color: #000000;
-  --scrim-mix: 62%;
-  --fg: #f5f3e6;
-  --fg-2: #b3b1a2;
-  --fg-3: #8a887b;
-  --ink-on-accent: #1c1800;
-  --ink-on-accent-hover: #1c1800;
-  /* a disabled yellow button would turn mustard on black: grey it out instead, like a switched-off light,
-     and keep it grey under the pointer */
-  --off-filter: grayscale(1) brightness(0.8);
-  --off-filter-hover: grayscale(1) brightness(0.8);
-  /* lighter chart fills: translucent yellow over black reads khaki, so the bright outline carries the shape */
-  --radar-fill: 0.16;
-  --area-fill: 0.16;
-  /* the "to train" marker: a hot orange, far from the yellow accent */
-  --amber: #ff7a2e;
-  /* tags: dark tinted fill, light text. Done and Low follow the yellow accent, Medium is orange, High red */
-  --t-gray-bg: #282824;
-  --t-gray-fg: #cfcdbf;
+  --haze-1: rgba(255, 226, 20, 0.1);
   --t-green-bg: #342a0d;
   --t-green-fg: #fff04d;
-  --t-amber-bg: #3d2208;
-  --t-amber-fg: #ffa95c;
-  --t-red-bg: #40161a;
-  --t-red-fg: #ff8f8a;
-  --t-blue-bg: #112443;
-  --t-blue-fg: #8dc0ff;
-  --t-violet-bg: #261c45;
-  --t-violet-fg: #c3b0ff;
-  --t-pink-bg: #3d1733;
-  --t-pink-fg: #ffa0d5;
-  --t-teal-bg: #0d302c;
-  --t-teal-fg: #7fe0d1;
-  --t-clay-bg: #2e2419;
-  --t-clay-fg: #dbb894;
+  /* the "to train" marker: a hot orange, far from the yellow accent */
+  --amber: #ff7a2e;
 }

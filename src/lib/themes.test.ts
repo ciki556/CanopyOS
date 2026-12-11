@@ -13,30 +13,19 @@ function vars(css: string, selector: string): Record<string, string> {
   return Object.fromEntries([...block.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()]))
 }
 
-const sage = vars(baseCss, ':root')
-const scheme = (id: string) => (id === 'sage' ? sage : { ...sage, ...vars(themesCss, `html[data-scheme="${id}"]`) })
+const graphite = vars(baseCss, ':root')
+const scheme = (id: string) => (id === 'graphite' ? graphite : { ...graphite, ...vars(themesCss, `html[data-scheme="${id}"]`) })
 
-/** Everything a scheme has to set, so no colour of the default scheme leaks into another one. */
-const PALETTE = [
-  '--accent-50', '--accent-100', '--accent-200', '--accent', '--accent-600', '--accent-700', '--accent-800',
-  '--grad-from', '--grad-to', '--on-accent', '--glow-rgb',
-  '--bg', '--top', '--glow-1', '--glow-2', '--glow-3',
-  '--surface', '--card', '--card-2', '--line', '--line-2', '--shadow-rgb',
-  '--fg', '--fg-2', '--fg-3', '--t-gray-bg', '--t-gray-fg',
-]
-
-/** Set by a dark scheme on top of the palette: what the light schemes take from base.css as it is. */
-const DARK_EXTRA = [
-  '--surface-glass', '--glass-edge', '--dock-bg', '--scrim-color', '--scrim-mix', '--shadow', '--shadow-lg', '--glow',
-  '--ink-on-accent', '--ink-on-accent-hover', '--off-filter', '--off-filter-hover', '--radar-fill', '--area-fill', '--amber',
+/** What every scheme sets: its accent (the light pill, the accent as text and fill, the solid steps), a tint of the page and its haze. */
+const ACCENT = [
+  '--accent', '--accent-text', '--accent-soft', '--pill-from', '--pill-mid', '--pill-to', '--on-accent', '--glow-rgb',
+  '--accent-50', '--accent-100', '--accent-200', '--accent-600', '--accent-700', '--accent-800', '--bg', '--top', '--haze-1',
 ]
 const TONES = ['gray', 'green', 'amber', 'red', 'blue', 'violet', 'pink', 'teal', 'clay']
-
-/** Whether a scheme is dark (its block sets color-scheme: dark). */
-const isDark = (id: string): boolean => {
-  const start = themesCss.indexOf(`html[data-scheme="${id}"] {`)
-  return start >= 0 && /^\s*color-scheme: dark;/m.test(themesCss.slice(start, themesCss.indexOf('\n}', start)))
-}
+/** The lightest surface text sits on (a list row on a glass card). */
+const LIGHTEST = '#333333'
+/** A glass card, about. */
+const CARD = '#262626'
 
 const rgb = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 const luminance = (hex: string): number => {
@@ -96,15 +85,28 @@ const value = (v: Record<string, string>, name: string): string => {
   return ref ? value(v, ref[1]) : raw
 }
 
+/** A scheme's value for a variable, following var(--x) references. */
+const resolve = (v: Record<string, string>, name: string): string => {
+  const raw = v[name]
+  const ref = /^var\((--[\w-]+)\)$/.exec(raw ?? '')
+  return ref ? resolve(v, ref[1]) : raw
+}
+
 describe('colour schemes', () => {
-  it('lists the default and four more, each with a CSS block that sets the whole palette', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['sage', 'lagoon', 'dusk', 'mist', 'volt'])
+  it('lists Graphite (the default) and five accent variants, each with a CSS block that sets its whole accent', () => {
+    expect(THEMES.map((t) => t.id)).toEqual(['graphite', 'sage', 'lagoon', 'dusk', 'mist', 'volt'])
     const blocks = [...themesCss.matchAll(/html\[data-scheme="([a-z]+)"\]/g)].map((m) => m[1])
     expect(blocks).toEqual(THEMES.slice(1).map((t) => t.id))
     for (const t of THEMES) {
-      const own = t.id === 'sage' ? sage : vars(themesCss, `html[data-scheme="${t.id}"]`)
-      for (const name of PALETTE) expect(own[name], `${t.id} sets ${name}`).toMatch(/^#[0-9a-f]{6}$|^\d{1,3}, \d{1,3}, \d{1,3}$/)
+      const own = t.id === 'graphite' ? graphite : vars(themesCss, `html[data-scheme="${t.id}"]`)
+      for (const name of ACCENT) expect(own[name], `${t.id} sets ${name}`).toMatch(/^#[0-9a-f]{6}$|^\d{1,3}, \d{1,3}, \d{1,3}$|^rgba\(/)
     }
+  })
+
+  it('is all dark glass: the whole palette is in base.css, and a scheme changes nothing but its accent', () => {
+    expect(baseCss.slice(0, baseCss.indexOf('\n}'))).toMatch(/^\s*color-scheme: dark;/m)
+    const allowed = new Set([...ACCENT, '--t-green-bg', '--t-green-fg', '--amber'])
+    for (const t of THEMES.slice(1)) for (const name of Object.keys(vars(themesCss, `html[data-scheme="${t.id}"]`))) expect(allowed.has(name), `${t.id} sets ${name}`).toBe(true)
   })
 
   it('has a logo for every scheme (public/img/logo-<scheme>.jpg)', () => {
@@ -116,64 +118,40 @@ describe('colour schemes', () => {
     for (const t of THEMES) {
       expect(t.id).toMatch(/^[a-z]{2,24}$/)
       const v = scheme(t.id)
-      // a dark scheme shows its brass tint instead of the page glow, which would not show on black
-      expect(t.swatch, t.id).toEqual([v['--accent'], isDark(t.id) ? v['--accent-200'] : v['--glow-1'], v['--bg']])
+      expect(t.swatch[0], t.id).toBe(v['--accent'])
+      expect(t.swatch[2], t.id).toBe(v['--bg'])
     }
   })
 
-  it('keeps text readable in every scheme', () => {
-    for (const t of THEMES.slice(1)) {
+  it('keeps text readable in every scheme (WCAG AA)', () => {
+    for (const t of THEMES) {
       const v = scheme(t.id)
-      const check = (fg: string, bg: string, min: number) => expect(contrast(v[fg], v[bg]), `${t.id}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(min)
-      check('--fg', '--top', 7) // text over the top of the screen, which also picks the phone's clock colour
-      check('--fg', '--bg', 7)
-      check('--fg-2', '--bg', 4.5)
-      check('--fg-2', '--card-2', 4.5)
-      check('--fg-3', '--surface', 3)
-      check('--on-accent', '--grad-to', 4.5) // the filled buttons
-      check('--on-accent', '--accent', 3)
-      check('--accent-700', '--accent-100', 4.5) // the "Done" tag
-      check('--accent-600', '--surface', 3)
-      check('--t-gray-fg', '--t-gray-bg', 4.5)
-    }
-  })
-
-  it('has one dark scheme, which sets everything a light page takes for granted', () => {
-    expect(THEMES.filter((t) => isDark(t.id)).map((t) => t.id)).toEqual(['volt'])
-    for (const t of THEMES.filter((x) => isDark(x.id))) {
-      const own = vars(themesCss, `html[data-scheme="${t.id}"]`)
-      for (const name of [...PALETTE, ...DARK_EXTRA]) expect(own[name], `${t.id} sets ${name}`).toBeTruthy()
-      for (const tone of TONES) for (const part of ['bg', 'fg']) expect(own[`--t-${tone}-${part}`], `${t.id} sets the ${tone} tag`).toMatch(/^#[0-9a-f]{6}$/)
-      expect(own['--amber']).toMatch(/^#[0-9a-f]{6}$/) // the share card reads it
-      for (const share of ['--radar-fill', '--area-fill']) {
-        expect(Number(own[share]), `${t.id} ${share}`).toBeGreaterThan(0)
-        expect(Number(own[share]), `${t.id} ${share}`).toBeLessThanOrEqual(1)
-      }
-      // a disabled button stays toned down under the pointer
-      expect(own['--off-filter-hover']).toBe(own['--off-filter'])
-      expect(luminance(own['--top']), 'the top of the screen is dark, so the phone draws the clock light').toBeLessThan(0.02)
-
-      const v = scheme(t.id)
-      const check = (fg: string, bg: string, min: number) => expect(contrast(v[fg], v[bg]), `${t.id}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(min)
-      check('--fg', '--surface', 7)
-      check('--fg-2', '--surface', 4.5)
-      for (const fill of ['--grad-from', '--accent', '--grad-to', '--accent-600', '--accent-700']) check('--on-accent', fill, 4.5)
-      check('--ink-on-accent', '--accent', 4.5)
+      const check = (fg: string, bg: string, min: number) => expect(contrast(resolve(v, fg) ?? fg, resolve(v, bg) ?? bg), `${t.id}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(min)
+      check('--text', '--top', 7) // text over the top of the screen, which also picks the phone's clock colour
+      check('--text', '--bg', 7)
+      check('--text', LIGHTEST, 7)
+      check('--text-2', LIGHTEST, 4.5)
+      check('--text-3', LIGHTEST, 4.5)
+      check('--text-title-1', '--bg', 4.5)
+      // ink on the light pill, at both ends of its gradient
+      for (const end of ['--pill-from', '--pill-mid', '--pill-to']) check('--on-accent', end, 4.5)
+      check('--accent-text', CARD, 4.5)
+      check('--accent', CARD, 3)
+      // the solid accent steps the older style sheets use: light ink on the dark tinted fills
       check('--accent-700', '--accent-50', 4.5)
-      check('--accent-700', '--surface', 4.5)
-      check('--accent-800', '--accent-100', 4.5)
+      check('--accent-700', '--accent-100', 4.5)
       check('--accent-800', '--accent-200', 4.5)
-      check('--accent', '--surface', 3)
+      check('--accent-600', '--surface', 4.5)
       check('--amber', '--surface', 3)
-      check('--line-2', '--surface', 1.6)
-      // the "to train" marker sits right next to the accent on the radar
+      check('--badge', '--float-solid', 3)
+      for (const tone of TONES) check(`--t-${tone}-fg`, `--t-${tone}-bg`, 4.5)
+      expect(luminance(v['--top']), `${t.id}: the top of the screen is dark, so the phone draws the clock light`).toBeLessThan(0.02)
+      // the "to train" marker sits right next to the accent on the stat web
       expect(deltaE(v['--amber'], v['--accent']), `${t.id}: marker vs accent`).toBeGreaterThanOrEqual(20)
-      for (const [a, b] of [['--accent-50', '--accent-100'], ['--accent-100', '--accent-200']]) expect(deltaE(v[a], v[b]), `${t.id}: ${a} vs ${b}`).toBeGreaterThanOrEqual(3)
     }
   })
 
   it('keeps the status tags (Not started, In progress, Done) and the priority tags (High, Medium, Low) easy to tell apart', () => {
-    // "Done" and "Low" use the green tone, which follows the scheme's accent; the others are fixed or set per scheme.
     const trios = [
       ['gray', 'blue', 'green'],
       ['red', 'amber', 'green'],
@@ -183,25 +161,34 @@ describe('colour schemes', () => {
       for (const trio of trios)
         for (const [i, x] of trio.entries())
           for (const y of trio.slice(i + 1)) {
-            const fill = deltaE(value(v, `--t-${x}-bg`), value(v, `--t-${y}-bg`))
-            const text = deltaE(value(v, `--t-${x}-fg`), value(v, `--t-${y}-fg`))
+            const fill = deltaE(resolve(v, `--t-${x}-bg`), resolve(v, `--t-${y}-bg`))
+            const text = deltaE(resolve(v, `--t-${x}-fg`), resolve(v, `--t-${y}-fg`))
             expect(fill, `${t.id}: ${x} and ${y} fills`).toBeGreaterThanOrEqual(6)
             expect(text, `${t.id}: ${x} and ${y} text`).toBeGreaterThanOrEqual(10)
           }
-      for (const tone of ['gray', 'blue', 'green', 'red', 'amber'])
-        expect(contrast(value(v, `--t-${tone}-fg`), value(v, `--t-${tone}-bg`)), `${t.id}: ${tone} tag text`).toBeGreaterThanOrEqual(4.5)
     }
   })
 
-  it('starts the phone and browser bars in the default scheme\'s top colour', () => {
-    expect(indexHtml).toContain(`<meta name="theme-color" content="${sage['--top']}" />`)
-    expect(viteConfig).toContain(`theme_color: '${sage['--top']}'`)
+  it("starts the phone and browser bars in the default scheme's top colour, dark", () => {
+    expect(indexHtml).toContain(`<meta name="theme-color" content="${graphite['--top']}" />`)
+    expect(indexHtml).toContain('<meta name="color-scheme" content="dark" />')
+    expect(viteConfig).toContain(`theme_color: '${graphite['--top']}'`)
+    expect(viteConfig).toContain(`background_color: '${graphite['--bg']}'`)
+  })
+
+  it('loads no fonts or anything else from other sites', () => {
+    expect(indexHtml).not.toMatch(/https?:\/\//)
+    const csp = viteConfig.slice(viteConfig.indexOf('const CONTENT_SECURITY_POLICY'), viteConfig.indexOf("].join('; ')"))
+    expect(csp).not.toMatch(/https?:/)
+    expect(csp).toContain(`"font-src 'self'"`)
+    expect(csp).toContain(`"connect-src 'self'"`)
+    expect(viteConfig).toMatch(/globPatterns: \[[^\]]*woff2/)
   })
 
   it('paints the page colour as a picture and the top colour as background-color (what an iPhone uses behind the clock)', () => {
     const body = baseCss.slice(baseCss.indexOf('\nbody {'), baseCss.indexOf('\n}', baseCss.indexOf('\nbody {')))
     expect(body).toMatch(/background-color: var\(--top\);/)
     expect(body).toMatch(/background-image: var\(--page-art\), linear-gradient\(var\(--bg\), var\(--bg\)\);/)
-    expect(sage['--page-art']).toMatch(/^linear-gradient\(180deg, var\(--top\) 0,/)
+    expect(graphite['--page-art']).toMatch(/^linear-gradient\(180deg, var\(--top\) 0,/)
   })
 })

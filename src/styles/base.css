@@ -1,110 +1,200 @@
-/* Look: a light, soft app in the style of a modern task-app mock-up. Everything is derived from one accent,
-   sage green #97BA77: its tints make the backgrounds and soft fills, its shades make text and pressed states,
-   and its neighbours on the colour wheel (lime and mint) tint the background glow. White cards float on a
-   pale sage page with soft shadows; the bottom bar has Home as a raised green button in the middle. */
+/* Look: dark glass. A near-black page with a soft white haze top right, glass cards (a light-to-dark
+   gradient, a 1px rim and a bright top edge), light "metallic" pills for everything selected or primary,
+   and a floating glass capsule as the bottom bar. All colours of the app are the custom properties in this
+   :root block (the default scheme, Graphite: monochrome, as in the reference) and the accent variants in
+   themes.css (html[data-scheme="..."]). Feature style sheets use these names and no colours of their own. */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* accent, from light to dark */
-  --accent-50: #f2f7ed;
-  --accent-100: #e5efdc;
-  --accent-200: #cedfbe;
-  --accent: #97ba77;
-  --accent-600: #799f56;
-  --accent-700: #537138;
-  --accent-800: #374c24;
-  /* the filled buttons and pills: a gradient around the accent, text on it, and the coloured glow under them */
-  --grad-from: #a9c88c;
-  --grad-to: #7fa55c;
-  --on-accent: #ffffff;
-  --glow-rgb: 121, 159, 86;
-  --accent-grad: linear-gradient(145deg, var(--grad-from) 0%, var(--accent) 45%, var(--grad-to) 100%);
-  --glow: 0 10px 22px -8px rgba(var(--glow-rgb), 0.75);
+  /* ---------- scheme: accent (Graphite; the other schemes override this group in themes.css) ---------- */
+  --accent: #e8e8e8;
+  /* the accent as text on cards and the page */
+  --accent-text: #ffffff;
+  /* a tinted fill (selected rows, focus halo) */
+  --accent-soft: rgba(255, 255, 255, 0.12);
+  /* the light "metallic" pill: selected chips, primary buttons, the active tab, toggles on, progress fills */
+  --pill-from: #f5f5f5;
+  --pill-mid: #d6d6d6;
+  --pill-to: #a8a8a8;
+  /* ink on the light pill */
+  --on-accent: #141414;
+  /* the tint of the shadow under a light pill */
+  --glow-rgb: 0, 0, 0;
+  /* the accent as solid steps, darkest to lightest: dark tinted fills (50-200) and light ink (600-800) */
+  --accent-50: #1a1a1a;
+  --accent-100: #2a2a2a;
+  --accent-200: #464646;
+  --accent-600: #eeeeee;
+  --accent-700: #ffffff;
+  --accent-800: #ffffff;
+  /* page and the colour at the very top of the screen (an iPhone fills the strip behind the clock with it;
+     also the browser's theme colour: index.html and the manifest carry Graphite's as the start value) */
+  --bg: #0f0f0f;
+  --top: #101010;
+  /* the soft haze behind everything: top right, and fainter middle left */
+  --haze-1: rgba(255, 255, 255, 0.07);
+  --haze-2: rgba(255, 255, 255, 0.03);
+  /* "Done" and "Low": a calm green on every scheme without a green accent */
+  --t-green-bg: #163020;
+  --t-green-fg: #8fdca5;
+  /* the "to train" marker on the stat web: far from the accent */
+  --amber: #ffb35c;
 
-  /* page, surfaces and lines */
-  --bg: #f6f8f4;
-  /* the very top of every screen, which on an iPhone also fills the strip behind the clock (also the
-     browser's theme colour; index.html and the manifest in vite.config.ts carry sage's as the start value) */
-  --top: #e6efdc;
-  /* the soft glow behind everything: top right, middle left, bottom left */
-  --glow-1: #dbeacc;
-  --glow-2: #f0f4d7;
-  --glow-3: #dbf0e2;
-  /* The page background: the scheme's top colour across the very top of the screen (so it runs on behind
-     the phone's status bar), fading into the glows. Drawn at one fixed size from the top-left corner (see
-     body), so a copy of it (the status-bar band below) lines up with it exactly. */
+  /* ---------- text ---------- */
+  --text: #f5f5f5;
+  --text-2: #b0b0b0;
+  --text-3: #9c9c9c;
+  /* title line 1 (34px, large text) */
+  --text-title-1: #a3a3a3;
+  /* disabled text only */
+  --text-off: #6b6b6b;
+
+  /* ---------- glass and fills ---------- */
+  --glass-1: rgba(255, 255, 255, 0.1);
+  --glass-2: rgba(255, 255, 255, 0.035);
+  --glass-solid: #1f1f1f;
+  --glass: linear-gradient(155deg, var(--glass-1) 0%, var(--glass-2) 55%, rgba(255, 255, 255, 0.03) 100%), var(--bg);
+  --fill-1: rgba(255, 255, 255, 0.05);
+  --fill-2: rgba(255, 255, 255, 0.08);
+  --fill-3: rgba(255, 255, 255, 0.12);
+  --fill-4: rgba(255, 255, 255, 0.16);
+  --fill-round: rgba(255, 255, 255, 0.04);
+  --rim: rgba(255, 255, 255, 0.08);
+  --rim-2: rgba(255, 255, 255, 0.12);
+  /* inputs, checkboxes, toggles off: at least 3:1 against the card */
+  --rim-control: rgba(255, 255, 255, 0.34);
+  --rim-check: rgba(255, 255, 255, 0.45);
+  --grabber: rgba(255, 255, 255, 0.25);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --divider: rgba(255, 255, 255, 0.07);
+  /* floating layers (bottom bar, sheets, toast) with blur; solid when blur is not available */
+  --float: rgba(30, 30, 30, 0.62);
+  --float-solid: #1c1c1c;
+  --sheet: rgba(22, 22, 22, 0.9);
+  /* the frosted caption strip on the card visuals */
+  --overlay: rgba(16, 16, 16, 0.4);
+  --overlay-rim: rgba(255, 255, 255, 0.1);
+  /* behind sheets */
+  --scrim: rgba(0, 0, 0, 0.58);
+  --scrim-color: #000000;
+  --scrim-mix: 58%;
+  /* the "photo" well of the Home tool cards */
+  --visual-bg: radial-gradient(120% 90% at 78% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 58%), linear-gradient(180deg, #2a2a2a 0%, #141414 100%);
+  --visual-ink: rgba(255, 255, 255, 0.92);
+  --visual-faint: rgba(255, 255, 255, 0.14);
+  --badge: #ff5f52;
+  --ring-gap: var(--bg);
+  --knob-off: #d9d9d9;
+
+  --danger: #ff8f8a;
+  --danger-bg: rgba(255, 95, 85, 0.14);
+  --danger-rim: rgba(255, 143, 138, 0.35);
+  --warn: #ffb35c;
+  --warn-bg: rgba(255, 170, 80, 0.14);
+  --warn-rim: rgba(255, 179, 92, 0.35);
+  --info-bg: rgba(255, 255, 255, 0.06);
+
+  /* tags: dark fill, light text */
+  --t-gray-bg: #2a2a2a;
+  --t-gray-fg: #d0d0d0;
+  --t-amber-bg: #3d2608;
+  --t-amber-fg: #ffb067;
+  --t-red-bg: #40161a;
+  --t-red-fg: #ff8f8a;
+  --t-blue-bg: #112443;
+  --t-blue-fg: #8dc0ff;
+  --t-violet-bg: #261c45;
+  --t-violet-fg: #c3b0ff;
+  --t-pink-bg: #3d1733;
+  --t-pink-fg: #ffa0d5;
+  --t-teal-bg: #0d302c;
+  --t-teal-fg: #7fe0d1;
+  --t-clay-bg: #2e2419;
+  --t-clay-fg: #dbb894;
+
+  /* project and habit colours (bars, dots, swatches) */
+  --c-moss: #9cc47a;
+  --c-amber: #f0b354;
+  --c-orchid: #e58aa8;
+  --c-sky: #82b6ea;
+  --c-violet: #b39cf0;
+  --c-clay: #d9a074;
+  --c-teal: #6fd1c2;
+  --c-stone: #a8a29a;
+
+  /* ---------- shadows ---------- */
+  --shadow-card: 0 24px 48px -24px rgba(0, 0, 0, 0.75), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-float: 0 18px 40px -12px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-pill: 0 10px 22px -8px rgba(var(--glow-rgb), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -2px 6px rgba(0, 0, 0, 0.18);
+  --pill: linear-gradient(135deg, var(--pill-from) 0%, var(--pill-mid) 50%, var(--pill-to) 100%);
+  /* a disabled button is greyed out (and stays grey under the pointer or after a tap) */
+  --off-filter: grayscale(1) brightness(0.8);
+  --off-filter-hover: grayscale(1) brightness(0.8);
+  /* chart fills */
+  --radar-fill: 0.16;
+  --area-fill: 0.16;
+
+  /* ---------- type ---------- */
+  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-display: clamp(28px, 8.7vw, 34px);
+
+  /* ---------- spacing, radii, motion ---------- */
+  --gutter: clamp(16px, 5.1vw, 20px);
+  --r-card: 32px;
+  --r-visual: 24px;
+  --r-tile: 20px;
+  --r-field: 18px;
+  --r-pill: 999px;
+  --nav-h: 64px;
+  --nav-bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) - 10px));
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 160ms;
+  --t-med: 240ms;
+  --t-slow: 360ms;
+
+  /* The page background: the top colour across the very top of the screen (so it runs on behind the
+     phone's status bar), then the haze. Drawn at one fixed size from the top-left corner (see body), so a
+     copy of it (the status-bar band below) lines up with it exactly. */
   --page-art:
     linear-gradient(180deg, var(--top) 0, var(--top) calc(env(safe-area-inset-top, 0px) * 0.6), transparent calc(env(safe-area-inset-top, 0px) + 150px)),
-    radial-gradient(70% 38% at 92% 0%, var(--glow-1) 0%, transparent 70%),
-    radial-gradient(60% 30% at 8% 46%, var(--glow-2) 0%, transparent 72%),
-    radial-gradient(70% 34% at 20% 100%, var(--glow-3) 0%, transparent 70%);
+    radial-gradient(70% 40% at 85% 0%, var(--haze-1), transparent 70%),
+    radial-gradient(60% 35% at 0% 60%, var(--haze-2), transparent 72%);
   --page-art-size: 100% 100lvh;
-  --surface: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.78);
-  /* the thin bright rim of the frosted pills and cards, and the top edge of the bottom bar */
-  --glass-edge: rgba(255, 255, 255, 0.9);
-  /* the bottom bar's frosted fill */
-  --dock-bg: rgba(255, 255, 255, 0.92);
-  /* the shade behind dialogs: this colour at this strength over the page */
-  --scrim-color: var(--fg);
-  --scrim-mix: 34%;
-  /* text or a rim drawn right on the plain accent (the fullest habit-map step, today's done day) */
-  --ink-on-accent: var(--accent-800);
-  /* the same rim while the pointer is on that done day (today's, in the training chain) */
-  --ink-on-accent-hover: var(--accent-700);
-  /* how a disabled button is toned down on top of fading it (a dark scheme greys it out), and the same
-     button under the pointer or just after a tap (a phone keeps :hover on the last thing tapped) */
-  --off-filter: none;
-  --off-filter-hover: brightness(1.05);
-  /* how strongly the radar charts fill their shape with the accent, and the History charts their area */
-  --radar-fill: 0.3;
-  --area-fill: 0.32;
-  --panel: #ffffff;
-  --card: #f3f6f1;
-  --card-2: #ecefe8;
-  --line: #e5eae1;
-  --line-2: #d6dcd1;
-  --shadow-rgb: 55, 76, 36;
-  --shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.05), 0 12px 32px -14px rgba(var(--shadow-rgb), 0.22);
-  --shadow-lg: 0 2px 6px rgba(var(--shadow-rgb), 0.06), 0 22px 48px -18px rgba(var(--shadow-rgb), 0.3);
 
-  /* text */
-  --fg: #1c2117;
-  --fg-2: #646c5d;
-  --fg-3: #858d7f;
-
-  /* names kept from the first design, now pointing at the new palette */
+  /* ---------- names kept from the earlier designs, pointing at the glass palette ---------- */
+  --fg: var(--text);
+  --fg-2: var(--text-2);
+  --fg-3: var(--text-3);
+  --surface: #1c1c1c;
+  --surface-glass: rgba(255, 255, 255, 0.06);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --dock-bg: var(--float);
+  --panel: var(--surface);
+  --card: #222222;
+  --card-2: #2c2c2c;
+  --line: #2a2a2a;
+  --line-2: #4a4a4a;
+  --shadow-rgb: 0, 0, 0;
+  --shadow: 0 0 0 1px var(--rim), var(--highlight), 0 12px 30px -14px rgba(0, 0, 0, 0.8);
+  --shadow-lg: 0 0 0 1px var(--rim-2), var(--highlight), var(--shadow-float);
+  --grad-from: var(--pill-from);
+  --grad-to: var(--pill-to);
+  --accent-grad: var(--pill);
+  --glow: var(--shadow-pill);
   --moss: var(--accent);
   --moss-ink: var(--on-accent);
-  --amber: #e3a63e;
-  --orchid: #d9708f;
-  --sky: #6fa6db;
-
-  /* tags: pale fill, dark text of the same hue */
-  --t-gray-bg: #eef0ea;
-  --t-gray-fg: #59604f;
-  --t-green-bg: var(--accent-100);
-  --t-green-fg: var(--accent-700);
-  --t-amber-bg: #fbefd6;
-  --t-amber-fg: #85570c;
-  --t-red-bg: #fbe4e0;
-  --t-red-fg: #a3392b;
-  --t-blue-bg: #e2edf8;
-  --t-blue-fg: #2b5c8b;
-  --t-violet-bg: #ece6f8;
-  --t-violet-fg: #5a3f92;
-  --t-pink-bg: #f8e3ee;
-  --t-pink-fg: #8d3360;
-  --t-teal-bg: #ddf1ee;
-  --t-teal-fg: #1d6a61;
-  --t-clay-bg: #f8e8dc;
-  --t-clay-fg: #874a1f;
-
-  --f-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-body: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-mono: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --r: 22px;
-  --r-sm: 14px;
+  --ink-on-accent: var(--on-accent);
+  --ink-on-accent-hover: var(--on-accent);
+  --glow-1: var(--accent-200);
+  --glow-2: var(--accent-100);
+  --glow-3: var(--accent-50);
+  --sky: var(--c-sky);
+  --orchid: var(--c-orchid);
+  --f-display: var(--font);
+  --f-body: var(--font);
+  --f-mono: var(--font);
+  --r: 28px;
+  --r-sm: 18px;
 
   /* icon line weights on the icons' 24-unit grid: Rounded Bold (the default) and Soft Line (Settings) */
   --icon-bold: 2.4;
@@ -128,10 +218,12 @@ html {
   overflow: hidden;
   overflow: clip;
   overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 #root {
   /* keeps a control that receives keyboard focus clear of the bottom bar */
-  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(var(--nav-h) + var(--nav-bottom) + 24px);
   /* Also the anchor for absolutely positioned bits (hidden labels and inputs), so they scroll with the
      content instead of stretching the page underneath. */
   position: relative;
@@ -147,20 +239,22 @@ body {
   overflow: clip;
   overscroll-behavior: none;
   margin: 0;
-  /* The soft glow behind everything (--page-art) over the page colour. The page colour is drawn as the
-     last picture layer, not as background-color, on purpose: an installed iPhone app (iOS 26 and later)
-     fills the strip behind the clock, and the soft fade just under it, with one flat colour, and that colour
-     is always the page's background-color (WebKit never uses the pictures for it). So background-color is
-     the scheme's top colour, the same colour the page itself shows across the very top, and the strip and
-     the page meet without a seam. */
+  /* The haze (--page-art) over the page colour. The page colour is drawn as the last picture layer, not as
+     background-color, on purpose: an installed iPhone app (iOS 26 and later) fills the strip behind the
+     clock, and the soft fade just under it, with one flat colour, and that colour is always the page's
+     background-color (WebKit never uses the pictures for it). So background-color is the scheme's top
+     colour, the same colour the page itself shows across the very top, and the strip and the page meet
+     without a seam. */
   background-color: var(--top);
   background-image: var(--page-art), linear-gradient(var(--bg), var(--bg));
   background-size: var(--page-art-size);
   background-repeat: no-repeat;
   background-attachment: fixed;
-  color: var(--fg);
-  font: 14px/1.5 var(--f-body);
+  color: var(--text);
+  font: 400 15px/1.5 var(--font);
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 button,
 input,
@@ -172,43 +266,82 @@ textarea {
 button {
   cursor: pointer;
 }
+/* Controls: no grey flash on tap, and a long press does not select their text. Text people type or read
+   (inputs, titles, notes) stays selectable. */
+a,
+button,
+[role="button"],
+label,
+summary,
+select,
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+[role="button"],
+summary,
+.chip,
+.chip-tab,
+.tab,
+.pill,
+.dock {
+  -webkit-user-select: none;
+  user-select: none;
+}
 h1,
 h2,
 h3,
 p {
   margin: 0;
 }
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 500;
+}
 a {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--moss);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
   border-radius: 4px;
 }
 .shell {
   max-width: 600px;
   margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0;
-  /* A column that fills the screen, so the bottom bar (its last item) sits at the bottom even on short pages. */
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+  /* room for the floating bottom bar */
+  padding-bottom: calc(var(--nav-h) + var(--nav-bottom) + 28px);
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-height: 100%;
 }
 .muted {
-  color: var(--fg-3);
+  color: var(--text-3);
 }
 .num {
-  font-family: var(--f-mono);
   font-variant-numeric: tabular-nums;
 }
 .ic {
   flex: none;
   display: block;
   stroke-width: var(--icon-stroke);
+}
+/* Text only a screen reader reads. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Items of the page column keep their own height. */

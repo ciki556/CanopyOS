@@ -1,8 +1,9 @@
-/** The two kinds of screen header in the redesign. */
+/** The header row and title block every screen starts with, and the small pieces they are made of. */
 import type { ReactNode } from 'react'
-import { WEEKDAYS, MONTHS } from '../lib/dates'
+import { clockText } from '../lib/dates'
 import { openModal } from '../lib/store'
 import { THEMES, useTheme } from '../lib/theme'
+import { MODES, remaining, useTimer } from '../lib/timer'
 import { Icon } from './Icon'
 
 /**
@@ -11,7 +12,7 @@ import { Icon } from './Icon'
  */
 export function AppLogo({ className }: { className?: string }) {
   const current = useTheme()
-  const scheme = THEMES.some((t) => t.id === current) ? current : 'sage'
+  const scheme = THEMES.some((t) => t.id === current) ? current : 'graphite'
   return (
     <span className={className ? `logo ${className}` : 'logo'}>
       <img src={`img/logo-${scheme}.jpg`} alt="" />
@@ -28,40 +29,64 @@ export function SettingsButton() {
   )
 }
 
-/** Home's header: the logo, the greeting and the app's name, quick add and settings. */
-export function GreetingHeader() {
-  const now = new Date()
-  const hour = now.getHours()
-  const greeting = hour < 5 ? 'Late night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+/** While the focus timer runs: a small light pill with the time left, linking to the timer. */
+export function TimerChip() {
+  const t = useTimer()
+  if (!t.running) return null
   return (
-    <header className="app-head">
-      <AppLogo />
-      <div className="greet">
-        <small>
-          {greeting} · {WEEKDAYS[now.getDay()].slice(0, 3)} {now.getDate()} {MONTHS[now.getMonth()].slice(0, 3)}
-        </small>
-        <b>Harmony OS</b>
-      </div>
-      <button type="button" className="round-btn" aria-label="Add" title="Add" onClick={() => openModal({ type: 'quick' })}>
-        <Icon n="plus" s={20} />
-      </button>
-      <SettingsButton />
-    </header>
+    <a className="chip live num" href="#home-focus" aria-label={`${MODES[t.mode]}: ${clockText(remaining())} left. Open the timer`}>
+      <Icon n="play" s={11} />
+      {clockText(remaining())} {MODES[t.mode]}
+    </a>
   )
 }
 
 /**
- * Every other tab's header: a round button back to Home on the left, the title in the middle and the
- * settings button on the right (or `right` instead).
+ * The two-line title under the header row: a short grey line 1 and the screen's heading (the only h1).
+ * `big` (Home) draws line 1 as large as the heading; `aside` sits on the heading's row, at the right.
  */
-export function ScreenHeader({ title, right }: { title: string; right?: ReactNode }) {
+export function TitleBlock({ title, sub, big, aside }: { title: string; sub?: ReactNode; big?: boolean; aside?: ReactNode }) {
   return (
-    <header className="screen-head">
-      <a className="round-btn" href="#home" aria-label="Back to Home" title="Home">
-        <Icon n="left" s={20} />
-      </a>
-      <h1>{title}</h1>
-      {right ?? <SettingsButton />}
-    </header>
+    <div className={'title-block' + (big ? ' big' : '')}>
+      {sub != null && sub !== false ? <p className="title-1">{sub}</p> : null}
+      <div className="tb-row">
+        <h1>{title}</h1>
+        {aside}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Every screen but Home: the header row (a round button back on the left, the running timer in the middle,
+ * the settings button or `right` on the right) and the title block under it.
+ */
+export function ScreenHeader({
+  title,
+  sub,
+  right,
+  back = '#home',
+  backLabel = 'Back to Home',
+  timer = true,
+}: {
+  title: string
+  sub?: ReactNode
+  right?: ReactNode
+  back?: string
+  backLabel?: string
+  /** false hides the running-timer pill (on the timer's own screen) */
+  timer?: boolean
+}) {
+  return (
+    <>
+      <header className="screen-head">
+        <a className="round-btn" href={back} aria-label={backLabel} title={backLabel}>
+          <Icon n="left" s={20} />
+        </a>
+        <div className="head-mid">{timer ? <TimerChip /> : null}</div>
+        {right ?? <SettingsButton />}
+      </header>
+      <TitleBlock title={title} sub={sub} />
+    </>
   )
 }

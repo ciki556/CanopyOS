@@ -5,6 +5,11 @@ import App from './App'
 import { applyIconStyle, storedIconStyle } from './lib/iconStyle'
 import { applyTheme, storedTheme } from './lib/theme'
 import { fitViewport } from './lib/viewport'
+// Poppins, self-hosted (bundled and cached for offline use; no requests to other sites): the four weights in use.
+import '@fontsource/poppins/latin-300.css'
+import '@fontsource/poppins/latin-400.css'
+import '@fontsource/poppins/latin-500.css'
+import '@fontsource/poppins/latin-600.css'
 import './styles/index.css'
 
 // Also done by public/theme-boot.js before the first paint; this sets the theme colour for the status bar.

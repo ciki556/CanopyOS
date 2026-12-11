@@ -1,7 +1,6 @@
 import { Component, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { BottomBar } from './components/BottomBar'
 import { LockScreen } from './components/LockScreen'
-import { Icon } from './components/Icon'
 import { GoalsView } from './features/goals/GoalsView'
 import { HabitsView } from './features/habits/HabitsView'
 import { HomeView } from './features/home/HomeView'
@@ -11,10 +10,8 @@ import { StatsView } from './features/stats/StatsView'
 import { ReminderWatcher } from './features/stats/ui/ReminderWatcher'
 import { useIsMinimalChrome } from './lib/chrome'
 import { useAutoLock } from './lib/lock/useAutoLock'
-import { clockText } from './lib/dates'
 import { useRoute, type Route } from './lib/router'
 import { boot, useStore } from './lib/store'
-import { MODES, remaining, useTimer } from './lib/timer'
 
 /** If a screen crashes, say so and keep the rest of the app (tabs, backup) usable instead of going blank. */
 class ScreenBoundary extends Component<{ children: ReactNode; resetKey: string }, { failed: boolean }> {
@@ -33,24 +30,12 @@ class ScreenBoundary extends Component<{ children: ReactNode; resetKey: string }
         <p className="st-note">
           Your data is still saved. Try another tab, or reload. If it keeps happening, export a backup from Settings.
         </p>
-        <button className="btn" style={{ marginTop: 12 }} onClick={() => window.location.reload()}>
+        <button className="btn pri" style={{ marginTop: 12 }} onClick={() => window.location.reload()}>
           Reload
         </button>
       </section>
     )
   }
-}
-
-/** Shown in the header while the focus timer runs and you are on another tab. */
-function TimerChip() {
-  const t = useTimer()
-  if (!t.running) return null
-  return (
-    <a className="chip live num" href="#home">
-      <Icon n="play" s={11} />
-      {clockText(remaining())} {MODES[t.mode]}
-    </a>
-  )
 }
 
 const VIEWS: Record<Route, () => React.JSX.Element> = {
@@ -100,13 +85,7 @@ export default function App() {
     <>
       {locked ? <LockScreen /> : null}
       <div className={'shell' + (minimal ? ' minimal' : '') + (home ? ' home' : ' inner')} hidden={locked} inert={locked}>
-        {/* Every screen draws its own header (lib: components/Headers.tsx). A running focus timer shows here on the other tabs. */}
-        {home ? null : (
-          <div className="topbar">
-            <TimerChip />
-          </div>
-        )}
-
+        {/* Every screen draws its own header row and title (components/Headers.tsx); a running focus timer shows in it. */}
         {s.slow ? (
           <div className="notice warn">Your saved data can't be reached yet. Still trying; anything shown may be out of date.</div>
         ) : null}

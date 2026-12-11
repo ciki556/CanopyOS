@@ -17,10 +17,10 @@
   gap: 4px;
 }
 /* the header's title takes focus (by script) when the quiz is left */
-.st-view .screen-head h1:focus {
+.st-view .title-block h1:focus {
   outline: none;
 }
-.st-view .screen-head h1:focus-visible {
+.st-view .title-block h1:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 6px;

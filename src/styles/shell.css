@@ -1,28 +1,43 @@
-/* Shared building blocks of the redesign. Every screen is made of these:
-   - .app-head      Home's greeting header (logo, greeting, name, round buttons)
-   - .screen-head   other tabs: round button left, centred title, round button right
-   - .search        the rounded search field
-   - .chip-row      a scrolling row of pill chips; .chip-tab.on is the filled green one
-   - .sec-head      a section title with an action on the right (link or round green arrow)
-   - .panel         a white card (".card" is the same)
-   - .date-strip    a row of day pills; the selected one is filled green
-   - .meta          a small grey line of icon + text pairs */
+/* Shared building blocks of the glass design. Every screen is made of these:
+   - .app-head / .screen-head   the header row (50px, the same box on every screen): logo or back button
+                                left, round glass buttons right
+   - .title-block               the two-line title under it: a grey light line 1 and the white h1
+   - .round-btn                 a round glass button (.green: a light pill circle; .sm: smaller)
+   - .search                    the glass search pill
+   - .chip-row / .chip-tab      a sideways-scrolling row of pill chips; the selected one is the light pill
+   - .sec-head                  a section title with an action on the right
+   - .panel / .card             a glass card
+   - .date-strip / .date-pill   a row of day pills; the selected one is the light pill
+   - .meta                      a small grey line of icon + text pairs */
 
-/* ---------- headers ---------- */
-.app-head {
+/* ---------- header row ---------- */
+.app-head,
+.screen-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 0 2px;
+  gap: 8px;
+  height: 50px;
+  min-width: 0;
 }
-/* the app's logo: a small app icon, rounded the way the phone rounds its icons (about 22% of the size) */
+.head-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.screen-head .head-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+/* the app's logo: the H on a dark rounded tile */
 .logo {
   flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 22.4%;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: var(--shadow);
   background: var(--accent-100);
 }
 .logo img {
@@ -31,112 +46,169 @@
   object-fit: cover;
   display: block;
 }
-.greet {
-  flex: 1;
-  min-width: 0;
+
+/* ---------- title block ---------- */
+.title-block {
   display: grid;
-  gap: 1px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
-.greet small {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--fg-2);
+/* line 2: the heading, and anything beside it (Home's search pill), which drops below when there is no room */
+.tb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.tb-row h1 {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.title-1 {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--text-title-1);
+  overflow-wrap: anywhere;
+}
+.title-block h1 {
+  font-size: var(--fs-display);
+  line-height: 1.18;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.title-block.big .title-1 {
+  font-size: var(--fs-display);
+  line-height: 1.18;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+.title-1 .t-date {
+  font-size: 15px;
+  color: var(--text-3);
+  letter-spacing: 0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-.greet b {
-  font: 800 18px/1.2 var(--f-display);
-  letter-spacing: -0.015em;
-}
+
+/* ---------- round buttons ---------- */
 .round-btn {
+  position: relative;
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
   border-radius: 50%;
-  border: 0;
-  background: var(--surface);
-  color: var(--fg);
-  box-shadow: var(--shadow);
+  border: 1px solid var(--rim-2);
+  background: var(--fill-round);
+  color: var(--text);
   text-decoration: none;
+  transition: background-color var(--t-fast), transform 120ms;
 }
 .round-btn:hover {
-  background: var(--accent-50);
+  background: var(--fill-2);
+}
+.round-btn:active {
+  transform: scale(0.94);
 }
 .round-btn.green {
-  background: var(--accent-grad);
+  border: 0;
+  background: var(--pill);
   color: var(--on-accent);
-  box-shadow: var(--glow);
+  box-shadow: var(--shadow-pill);
+}
+.round-btn.green:focus-visible {
+  outline-color: var(--text);
 }
 .round-btn.sm {
-  position: relative;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
 }
 /* a 44px tap area around the small round button */
 .round-btn.sm::after {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: -3px;
   border-radius: 50%;
 }
-.screen-head {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  /* as tall as Home's header (its 48px photo), so the round buttons sit at the same height on every tab */
-  grid-auto-rows: minmax(48px, auto);
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0 2px;
+/* the notification dot */
+.round-btn .badge-dot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--badge);
+  box-shadow: 0 0 0 2px var(--ring-gap);
 }
-.screen-head h1,
-.screen-head h2 {
-  text-align: center;
-  font: 700 18px/1.2 var(--f-display);
-  letter-spacing: -0.01em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* the round photo button (Settings on Home): the H logo in a ring */
+.avatar-btn {
+  flex: none;
+  display: block;
+  width: 50px;
+  height: 50px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--rim-2);
+  background: none;
+  transition: transform 120ms;
 }
-.screen-head .chips {
-  justify-self: end;
+.avatar-btn:active {
+  transform: scale(0.94);
 }
-.vh {
-  font: 800 24px/1.15 var(--f-display);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+.avatar-btn .logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
 }
 
-/* ---------- search ---------- */
+/* ---------- search pill ---------- */
 .search {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 50px;
-  padding: 0 16px;
-  border-radius: 18px;
-  background: var(--surface-glass);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--shadow);
-  color: var(--fg-3);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 6px 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--fill-round);
+  border: 1px solid var(--rim-2);
+  color: var(--text-2);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
-.search input {
+.search input,
+.search input[type="search"] {
   flex: 1;
   min-width: 0;
+  width: 100%;
   border: 0;
   background: transparent;
-  padding: 12px 0;
-  font-size: 15px;
-  color: var(--fg);
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 10px 0;
+  font-size: 16px;
+  color: var(--text);
   outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search input::-webkit-search-cancel-button,
+.search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search input::placeholder {
+  color: var(--text-2);
 }
 .search:focus-within {
   border-color: var(--accent);
-  box-shadow: var(--shadow), 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 /* ---------- chips ---------- */
@@ -149,97 +221,108 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-2);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--fill-1);
+  border: 1px solid var(--rim-2);
   text-decoration: none;
 }
+/* the running timer, in the header row of the other tabs: a light mini pill inside a 44px tap area */
 .chip.live {
+  position: relative;
+  min-height: 32px;
+  border: 0;
   color: var(--on-accent);
-  background: var(--accent-grad);
-  box-shadow: var(--glow);
+  background: var(--pill);
+  box-shadow: var(--shadow-pill);
+  white-space: nowrap;
+}
+.chip.live::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 .chip-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   overflow-x: auto;
-  overscroll-behavior-x: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding: 6px 2px 26px;
-  margin: -6px -2px -26px;
+  scroll-snap-type: x proximity;
+  /* runs to the screen's edges, past the page's side padding */
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 4px var(--gutter) 18px;
+  margin-block: -4px -18px;
+  scroll-padding-inline: var(--gutter);
 }
 .chip-row::-webkit-scrollbar {
   display: none;
 }
-.chip-tab {
+.chip-tab,
+.tab {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 15px;
-  border-radius: 14px;
-  border: 1px solid var(--glass-edge);
-  background: var(--surface-glass);
-  color: var(--fg-2);
-  font-weight: 600;
-  font-size: 13.5px;
-  box-shadow: var(--shadow);
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rim-2);
+  background: var(--fill-2);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
   white-space: nowrap;
   text-decoration: none;
+  scroll-snap-align: start;
+  transition: background-color 200ms, color 200ms, transform 120ms;
+}
+.chip-tab:hover,
+.tab:hover {
+  background: var(--fill-3);
+}
+.chip-tab:active,
+.tab:active {
+  transform: scale(0.97);
 }
 .chip-tab.on,
 .chip-tab[aria-selected="true"],
-.chip-tab[aria-pressed="true"] {
-  background: var(--accent-grad);
+.chip-tab[aria-pressed="true"],
+.tab[aria-current="page"],
+.tab[aria-selected="true"] {
+  background: var(--pill);
   border-color: transparent;
   color: var(--on-accent);
-  box-shadow: var(--glow);
+  box-shadow: var(--shadow-pill);
+}
+.chip-tab[aria-pressed="true"]:focus-visible,
+.tab[aria-selected="true"]:focus-visible {
+  outline-color: var(--text);
 }
 
-/* Older tab strips (Projects, Stats) take the chip look too. */
+/* Tab strips (Projects, Stats): the same chips, in a row that scrolls sideways. */
 .tabs {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  overscroll-behavior-x: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding: 6px 2px 26px;
-  margin: 0 -2px -16px;
+  padding: 4px 2px 18px;
+  margin: -4px -2px -14px;
 }
 .tabs::-webkit-scrollbar {
   display: none;
 }
 .tab {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 15px;
-  border-radius: 14px;
-  border: 1px solid var(--glass-edge);
-  background: var(--surface-glass);
-  color: var(--fg-2);
-  font-weight: 600;
-  font-size: 13.5px;
-  box-shadow: var(--shadow);
-  white-space: nowrap;
-  text-decoration: none;
-}
-.tab:hover {
-  color: var(--fg);
-}
-.tab[aria-current="page"],
-.tab[aria-selected="true"] {
-  background: var(--accent-grad);
-  border-color: transparent;
-  color: var(--on-accent);
-  box-shadow: var(--glow);
+  padding: 0 16px;
 }
 
 /* ---------- sections and cards ---------- */
@@ -252,31 +335,39 @@
 }
 .sec-head h2,
 .sec-head h3 {
-  font: 700 17px/1.25 var(--f-display);
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
 }
 .sec-head .link,
 .sec-head a:not(.round-btn) {
-  color: var(--fg-3);
-  font-size: 13px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
+}
+.sec-head a:not(.round-btn):hover {
+  text-decoration: underline;
 }
 .notice {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  padding: 12px 14px;
-  border-radius: var(--r-sm);
-  color: var(--fg-2);
-  background: var(--surface-glass);
-  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  border-radius: var(--r-tile);
+  color: var(--text-2);
+  background: var(--info-bg);
+  border: 1px solid var(--rim);
+  font-size: 14px;
 }
 .notice.warn {
-  background: var(--t-amber-bg);
-  color: var(--t-amber-fg);
-  box-shadow: none;
+  background: var(--warn-bg);
+  border-color: var(--warn-rim);
+  color: var(--warn);
 }
 .main {
   display: grid;
@@ -284,12 +375,15 @@
   gap: 18px;
   min-width: 0;
 }
+/* the glass card: a light-to-dark gradient over the page colour (no blur: only the page is behind it),
+   a thin rim and a bright top edge */
 .panel,
 .card {
-  border-radius: var(--r);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  padding: 16px;
+  border-radius: var(--r-card);
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight), var(--shadow-card);
+  padding: 18px;
   min-width: 0;
 }
 .label {
@@ -297,25 +391,27 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font: 700 16px/1.3 var(--f-display);
-  letter-spacing: -0.01em;
-  color: var(--fg);
-  margin-bottom: 12px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 14px;
 }
 .label .aside {
-  font: 600 12.5px/1.4 var(--f-body);
-  letter-spacing: 0;
-  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--text-3);
   display: flex;
   align-items: center;
   gap: 6px;
 }
 .empty {
-  color: var(--fg-2);
+  color: var(--text-2);
   padding: 4px 0;
   max-width: 46ch;
 }
-/* a card's left colour bar, as on the reference's project and event cards */
+/* a card's left colour bar */
 .bar-l {
   position: relative;
   padding-left: 12px;
@@ -335,9 +431,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 14px;
-  color: var(--fg-3);
-  font-size: 12.5px;
-  font-weight: 500;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 400;
 }
 .meta > span {
   display: inline-flex;
@@ -346,22 +442,22 @@
 }
 .sep {
   height: 1px;
-  background: var(--line);
+  background: var(--divider);
   border: 0;
-  margin: 12px 0;
+  margin: 14px 0;
 }
 
-/* ---------- date strip (the reference's day pills) ---------- */
+/* ---------- date strip ---------- */
 .date-strip {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(46px, 1fr);
-  gap: 8px;
+  grid-auto-columns: minmax(40px, 1fr);
+  gap: 6px;
   overflow-x: auto;
-  overscroll-behavior-x: none;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
-  padding: 6px 2px 26px;
-  margin: -6px -2px -26px;
+  padding: 4px 2px 18px;
+  margin: -4px -2px -18px;
 }
 .date-strip::-webkit-scrollbar {
   display: none;
@@ -369,164 +465,71 @@
 .date-pill {
   display: grid;
   justify-items: center;
+  align-content: center;
   gap: 4px;
-  padding: 9px 0;
-  border-radius: 16px;
-  border: 1px solid var(--glass-edge);
-  background: var(--surface-glass);
-  color: var(--fg-3);
-  font-weight: 600;
-  min-width: 46px;
+  min-height: 68px;
+  padding: 8px 0;
+  border-radius: 22px;
+  border: 1px solid var(--rim);
+  background: var(--fill-1);
+  color: var(--text);
+  font-weight: 500;
+  min-width: 40px;
+  transition: background-color var(--t-fast), transform 120ms;
+}
+.date-pill:active {
+  transform: scale(0.96);
 }
 .date-pill small {
   font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--text-3);
 }
 .date-pill b {
-  font: 700 16px/1 var(--f-display);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .date-pill .rule {
   width: 18px;
   height: 1px;
   background: currentColor;
-  opacity: 0.35;
+  opacity: 0.3;
 }
 .date-pill.on,
 .date-pill[aria-pressed="true"],
 .date-pill[aria-current="date"] {
-  background: var(--accent-grad);
+  background: var(--pill);
   border-color: transparent;
   color: var(--on-accent);
-  box-shadow: var(--glow);
+  box-shadow: var(--shadow-pill);
+}
+.date-pill.on small,
+.date-pill[aria-pressed="true"] small,
+.date-pill[aria-current="date"] small {
+  color: inherit;
 }
 .date-pill.today:not(.on):not([aria-pressed="true"]) {
-  color: var(--accent-700);
-  border-color: var(--accent-200);
+  border-color: var(--rim-control);
 }
 
-/* ---------- buttons ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 15px;
-  border-radius: 14px;
-  border: 0;
-  background: var(--surface);
-  color: var(--fg);
-  font-weight: 600;
-  white-space: nowrap;
-  box-shadow: var(--shadow);
-  text-decoration: none;
-}
-.btn:hover {
-  background: var(--accent-50);
-}
-.btn.pri {
-  background: var(--accent-grad);
-  color: var(--on-accent);
-  box-shadow: var(--glow);
-}
-.btn.pri:hover {
-  filter: brightness(1.05);
-}
-.btn.sm {
-  padding: 6px 11px;
-  font-size: 12.5px;
-  border-radius: 11px;
-}
-.btn.danger {
-  color: var(--t-red-fg);
-  background: var(--t-red-bg);
-  box-shadow: none;
-}
-.btn.ghost {
-  background: none;
-  box-shadow: none;
-  color: var(--fg-2);
-}
-.btn.ghost:hover {
-  background: var(--accent-50);
-}
-.iconbtn {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  border: 0;
-  background: none;
-  color: var(--fg-3);
-}
-.iconbtn:hover {
-  background: var(--accent-50);
-  color: var(--fg);
-}
-.linkish {
-  border: 0;
-  background: none;
-  padding: 0;
-  text-align: left;
-  color: var(--fg);
-  font-weight: 600;
-}
-.linkish:hover {
-  color: var(--accent-700);
-}
-
-/* ---------- fields ---------- */
-input[type="text"],
-input[type="password"],
-input[type="date"],
-input[type="time"],
-input[type="number"],
-textarea,
-select.field {
-  width: 100%;
-  background: var(--card);
-  border: 1px solid transparent;
-  border-radius: 12px;
-  padding: 10px 12px;
-  color: var(--fg);
-}
-/* Text fields show focus with a green border. Checkboxes, radios and sliders keep the ring from
-   :focus-visible in base.css (:where keeps this rule as easy to override as a plain input:focus). */
-input:where([type="text"], [type="password"], [type="date"], [type="time"], [type="number"]):focus,
-textarea:focus,
-select.field:focus {
-  border-color: var(--accent-600);
-  background: var(--surface);
-  outline: none;
-}
-input::placeholder,
-textarea::placeholder {
-  color: var(--fg-3);
-}
-.add {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  color: var(--fg-3);
-  margin-top: 10px;
-}
-.add input[type="text"] {
-  border-color: transparent;
-  background: var(--card);
-  padding: 9px 12px;
-  min-width: 0;
-  flex: 1 1 120px;
-}
-.add input[type="date"] {
-  width: auto;
-  flex: none;
-  padding: 8px 10px;
-  font-size: 12.5px;
-}
-.add .btn {
-  box-shadow: none;
-  background: var(--accent-100);
-  color: var(--accent-700);
+/* ---------- reduced motion: everything is instant, nothing moves on press ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+  .round-btn:active,
+  .avatar-btn:active,
+  .chip-tab:active,
+  .tab:active,
+  .date-pill:active,
+  .btn:active {
+    transform: none;
+  }
 }
