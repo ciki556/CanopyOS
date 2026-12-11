@@ -62,8 +62,6 @@ export async function seed(page: Page, data: object = seedData()): Promise<void>
     },
     [JSON.stringify(data), mark] as const,
   )
-  // Fonts come from Google; tests should not depend on the network.
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort())
 }
 
 /** The PIN the test build accepts (see playwright.config.ts); not the app's real PIN. */

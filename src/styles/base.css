@@ -316,8 +316,8 @@ a {
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
   padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
-  /* room for the floating bottom bar */
-  padding-bottom: calc(var(--nav-h) + var(--nav-bottom) + 28px);
+  /* the bottom bar is the column's last item and floats this far above the bottom of the screen */
+  padding-bottom: var(--nav-bottom);
   display: flex;
   flex-direction: column;
   gap: 16px;

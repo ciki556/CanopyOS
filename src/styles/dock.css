@@ -1,14 +1,15 @@
 /* The bottom bar: a floating glass capsule, centred above the bottom of the screen (clear of the home
    indicator). The open section is a light pill with its icon and name; the others are glass circles. The
-   page scrolls underneath it, softened by a fade (.shell::after). */
+   page scrolls underneath it, softened by a fade (.shell::after).
+   It is the last item of the page column and sticks to the bottom of the scrolling area (#root) rather than
+   being fixed to the screen, so a swipe or wheel that starts on it still scrolls the page. */
 .dock {
-  position: fixed;
-  left: 50%;
+  position: sticky;
   bottom: var(--nav-bottom);
-  transform: translateX(-50%);
   z-index: 40;
-  max-width: calc(100% - 20px);
-  /* a swipe that starts on the bar still scrolls the page */
+  margin-top: auto;
+  align-self: center;
+  max-width: 100%;
   touch-action: pan-y;
   -webkit-touch-callout: none;
 }

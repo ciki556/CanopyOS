@@ -33,19 +33,27 @@ test.describe('bottom bar', () => {
       await noSidewaysScroll(page)
     }
     await bar.getByRole('link', { name: 'Home' }).click()
-    await expect(page.getByRole('heading', { name: 'Schedule' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Harmony OS' })).toBeVisible()
     await noSidewaysScroll(page)
   })
 
-  test('Home is the raised round button in the middle', async ({ page }) => {
+  test('is a floating capsule in the middle, and the open section shows its name', async ({ page }) => {
     await open(page)
     const bar = page.getByRole('navigation', { name: 'Sections' })
     const names = await bar.getByRole('link').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))
-    expect(names).toEqual(['Habits', 'Projects', 'Home', 'Goals', 'Stats'])
-    const home = (await bar.getByRole('link', { name: 'Home' }).boundingBox())!
+    expect(names).toEqual(['Home', 'Habits', 'Projects', 'Goals', 'Stats'])
     const pill = (await page.locator('.dock-in').boundingBox())!
-    expect(Math.abs(home.x + home.width / 2 - (pill.x + pill.width / 2))).toBeLessThan(2)
-    expect(home.y).toBeLessThan(pill.y)
+    const width = page.viewportSize()!.width
+    expect(Math.abs(pill.x + pill.width / 2 - width / 2)).toBeLessThan(2)
+    expect(pill.x).toBeGreaterThan(0)
+    // a name is shown (wider than the visually hidden 1px) only for the open section; below 360px wide there
+    // is no room, and the open section is a light circle like the others
+    const shown = (link: string) => bar.getByRole('link', { name: link }).locator('.dock-label').evaluate((el) => el.getBoundingClientRect().width > 8)
+    const room = width >= 360
+    expect([await shown('Home'), await shown('Habits')]).toEqual([room, false])
+    await bar.getByRole('link', { name: 'Goals' }).click()
+    await expect(bar.getByRole('link', { name: 'Goals' })).toHaveAttribute('aria-current', 'page')
+    expect([await shown('Goals'), await shown('Home')]).toEqual([room, false])
   })
 
   test('stays on screen while the page scrolls', async ({ page }) => {
@@ -234,7 +242,7 @@ test.describe('training mode', () => {
 
     // the same check-in shows on Home
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Home' }).click()
-    await page.getByRole('button', { name: 'Habits', exact: true }).click()
+    await page.getByRole('link', { name: "Tick today's habits" }).click()
     await expect(page.getByRole('heading', { name: "Today's quests" })).toBeVisible()
     await expect(page.locator(`#quest-check-compact-${daily.id}`)).toBeChecked()
   })
@@ -299,7 +307,7 @@ test.describe('review regressions', () => {
 
     await page.getByRole('tab', { name: 'History' }).click()
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Home' }).click()
-    await page.getByRole('button', { name: 'Habits', exact: true }).click()
+    await page.getByRole('link', { name: "Tick today's habits" }).click()
     await page.getByRole('link', { name: 'Training' }).click()
     await expect(page.getByText('Day 1 of 30')).toBeVisible()
   })
@@ -461,19 +469,20 @@ test.describe('layout', () => {
     }
   })
 
-  test('the design is light, built from the green accent', async ({ page }) => {
+  test('the design is dark glass, and the default accent is the monochrome Graphite', async ({ page }) => {
     await open(page)
     const m = await page.evaluate(() => {
       const css = getComputedStyle(document.documentElement)
       const body = getComputedStyle(document.body)
       return { accent: css.getPropertyValue('--accent').trim(), color: body.backgroundColor, image: body.backgroundImage }
     })
-    expect(m.accent).toBe('#97ba77')
-    // background-color is the light green of the top of the screen (an iPhone fills the strip behind the
-    // clock with it); the page's own pale colour is the last picture layer.
-    expect(m.color).toBe('rgb(230, 239, 220)')
-    expect(m.image.startsWith('linear-gradient(rgb(230, 239, 220) 0px')).toBe(true)
-    expect(m.image.endsWith('linear-gradient(rgb(246, 248, 244), rgb(246, 248, 244))')).toBe(true)
+    expect(m.accent).toBe('#e8e8e8')
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-scheme'))).toBeNull()
+    // background-color is the colour of the top of the screen (an iPhone fills the strip behind the
+    // clock with it); the page's own near-black is the last picture layer.
+    expect(m.color).toBe('rgb(16, 16, 16)')
+    expect(m.image.startsWith('linear-gradient(rgb(16, 16, 16) 0px')).toBe(true)
+    expect(m.image.endsWith('linear-gradient(rgb(15, 15, 15), rgb(15, 15, 15))')).toBe(true)
   })
 
   test('a colour scheme picked in Settings recolours everything, the browser bar too, and is kept on this device', async ({ page }) => {
@@ -487,29 +496,29 @@ test.describe('layout', () => {
       }))
     await open(page)
     await page.getByRole('button', { name: 'Settings' }).click()
-    const sage = page.getByRole('button', { name: /^Sage/ })
+    const graphite = page.getByRole('button', { name: /^Graphite/ })
     const dusk = page.getByRole('button', { name: /^Dusk/ })
-    await expect(sage).toHaveAttribute('aria-pressed', 'true')
+    await expect(graphite).toHaveAttribute('aria-pressed', 'true')
     await dusk.click()
     await expect(dusk).toHaveAttribute('aria-pressed', 'true')
-    await expect(sage).toHaveAttribute('aria-pressed', 'false')
-    expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'dimmed', bar: '#eee4ff' })
+    await expect(graphite).toHaveAttribute('aria-pressed', 'false')
+    expect(await look()).toEqual({ scheme: 'dusk', accent: '#c99be0', top: 'dimmed', bar: '#110f12' })
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toBeHidden()
-    expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'rgb(238, 228, 255)', bar: '#eee4ff' })
+    expect(await look()).toEqual({ scheme: 'dusk', accent: '#c99be0', top: 'rgb(17, 15, 18)', bar: '#110f12' })
 
     // A fresh start shows it from the first frame, on the PIN screen too (before anything is unlocked).
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Enter your PIN' })).toBeVisible()
-    expect(await look()).toEqual({ scheme: 'dusk', accent: '#aa5fac', top: 'rgb(238, 228, 255)', bar: '#eee4ff' })
+    expect(await look()).toEqual({ scheme: 'dusk', accent: '#c99be0', top: 'rgb(17, 15, 18)', bar: '#110f12' })
 
     // Back to the default: nothing is left behind.
     await enter(page)
     await page.getByRole('button', { name: 'Settings' }).click()
-    await sage.click()
+    await graphite.click()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toBeHidden()
-    expect(await look()).toEqual({ scheme: null, accent: '#97ba77', top: 'rgb(230, 239, 220)', bar: '#e6efdc' })
+    expect(await look()).toEqual({ scheme: null, accent: '#e8e8e8', top: 'rgb(16, 16, 16)', bar: '#101010' })
     expect(await page.evaluate(() => localStorage.getItem('canopy-os:theme'))).toBeNull()
   })
 
@@ -561,8 +570,8 @@ test.describe('layout', () => {
         return `${img.getAttribute('src')} ${img.naturalWidth}`
       })
     await open(page)
-    expect(await logo('.app-head')).toBe('img/logo-sage.jpg 240')
-    for (const [name, id] of [['Dusk', 'dusk'], ['Lagoon', 'lagoon'], ['Mist', 'mist'], ['Volt', 'volt']] as const) {
+    expect(await logo('.app-head')).toBe('img/logo-graphite.jpg 240')
+    for (const [name, id] of [['Sage', 'sage'], ['Dusk', 'dusk'], ['Lagoon', 'lagoon'], ['Mist', 'mist'], ['Volt', 'volt']] as const) {
       await page.getByRole('button', { name: 'Settings' }).click()
       await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
       await page.keyboard.press('Escape')
@@ -611,7 +620,7 @@ test.describe('layout', () => {
     await expect(page.getByRole('dialog')).toBeHidden()
     const m = await page.evaluate(() => {
       const css = (el: Element) => getComputedStyle(el)
-      const card = document.querySelector('.proj-card, .card, .hero')
+      const card = document.querySelector('.tool, .proj-card, .card')
       return {
         scheme: document.documentElement.getAttribute('data-scheme'),
         colorScheme: css(document.documentElement).colorScheme,
@@ -621,7 +630,7 @@ test.describe('layout', () => {
         card: card ? css(card).backgroundColor : null,
       }
     })
-    expect(m).toEqual({ scheme: 'volt', colorScheme: 'dark', strip: 'rgb(11, 11, 9)', bar: '#0b0b09', text: 'rgb(245, 243, 230)', card: expect.any(String) })
+    expect(m).toEqual({ scheme: 'volt', colorScheme: 'dark', strip: 'rgb(11, 11, 9)', bar: '#0b0b09', text: 'rgb(245, 245, 245)', card: expect.any(String) })
     expect(m.card).not.toBe('rgb(255, 255, 255)')
     // and it is still the scheme after a fresh start
     await page.reload()
@@ -648,23 +657,22 @@ test.describe('layout', () => {
     await page.reload()
     await enter(page)
     expect(await scheme()).toBeNull()
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#97ba77')
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#e8e8e8')
   })
 
   test('with a dialog open, the colour behind an iPhone clock is dimmed like the page, and comes back after', async ({ page }) => {
     const strip = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     await open(page)
-    expect(await strip()).toBe('rgb(230, 239, 220)')
+    expect(await strip()).toBe('rgb(16, 16, 16)')
     await page.getByRole('button', { name: 'Settings' }).click()
     const dialog = page.getByRole('dialog', { name: 'Settings' })
     await expect(dialog).toBeVisible()
-    // 34% of the text colour over the top colour, the same as the veil over the page
-    const [r, g] = (await strip()).match(/[\d.]+/g)!.map(Number)
-    expect(Math.round(r)).toBeLessThan(180)
-    expect(g).toBeGreaterThan(r)
+    // the scrim colour mixed over the top colour, the same as the veil over the page: darker than before
+    const rgb = (await strip()).match(/[\d.]+/g)!.map(Number).slice(0, 3)
+    for (const c of rgb) expect(c).toBeLessThan(12)
     await dialog.getByRole('button', { name: 'Close' }).click()
     await expect(dialog).toBeHidden()
-    expect(await strip()).toBe('rgb(230, 239, 220)')
+    expect(await strip()).toBe('rgb(16, 16, 16)')
   })
 
   test('on a small phone a tall sheet stops short of the top of the screen and scrolls inside', async ({ page }) => {
@@ -701,12 +709,14 @@ test.describe('layout', () => {
 test('the built site ships a content security policy and nothing violates it', async ({ page }) => {
   const violations: string[] = []
   page.on('console', (msg) => {
-    if (/Content Security Policy|Refused to/i.test(msg.text()) && !/fonts\.(googleapis|gstatic)/.test(msg.text())) violations.push(msg.text())
+    if (/Content Security Policy|Refused to/i.test(msg.text())) violations.push(msg.text())
   })
   await open(page)
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')
   expect(csp).toContain("script-src 'self'")
   expect(csp).toContain("object-src 'none'")
+  expect(csp).toContain("connect-src 'self'")
+  expect(csp).toContain("font-src 'self'")
   for (const tab of ['Habits', 'Projects', 'Goals', 'Stats']) {
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: tab }).click()
   }
