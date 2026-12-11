@@ -1,11 +1,12 @@
-/* Stat Check: the tab's frame (screen header, summary line, chip sub-tabs), the Test start screen, and the
-   pieces its screens share (stat web card, level line, action row, notes, empty state). */
+/* Stat Check: the tab's frame (header, two-line title, the segmented sub-tabs), the Test start screen, and the
+   pieces its screens share (stat web card, level line, action row, notes, empty state). Glass design: glass
+   cards, light pills for the primary action and the selected tab, Poppins 300-600. */
 
 /* The Stats tab is one grid item of the main column; it spaces its own screens the same way. */
 .st-view {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 /* Right after the last answer: ignore taps for a moment so a double-tap cannot hit what just appeared. */
@@ -14,7 +15,8 @@
 }
 .st-top {
   display: grid;
-  gap: 4px;
+  gap: 18px;
+  margin-bottom: 4px;
 }
 /* the header's title takes focus (by script) when the quiz is left */
 .st-view .title-block h1:focus {
@@ -25,158 +27,195 @@
   outline-offset: 4px;
   border-radius: 6px;
 }
-.st-sum {
-  /* left, under the title, in the glass type: regular weight, secondary grey */
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-2);
-}
 
-/* Four chip-looking sub-tabs that always fit the screen: on a phone they share the width and drop their icons.
-   The strip is a scroll box, which clips whatever pokes out of it, so it reaches into the column's 16px
-   gutter and gets room below for the active tab's glow; the negative margins keep the tabs where they were. */
-.st-tabs {
-  padding: 10px 16px 24px;
-  margin: -8px -16px -14px;
+/* ---------- sub-tabs: a segmented capsule, all four always visible ---------- */
+.tabs.st-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin: 0;
+  overflow: visible;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
+  box-shadow: var(--highlight);
 }
 .st-tabs .tab {
-  justify-content: center;
+  min-width: 0;
   min-height: 44px;
+  padding: 0 6px;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 14px;
   touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
-@media (max-width: 440px) {
-  .st-tabs {
-    gap: 6px;
-  }
-  .st-tabs .tab {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0 4px;
-    font-size: 13.5px;
-  }
+.st-tabs .tab:hover {
+  background: var(--fill-2);
+  color: var(--text);
+}
+.st-tabs .tab[aria-selected="true"] {
+  background: var(--pill);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-pill);
+}
+.st-tab-l {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* icons only where there is room for them */
+@media (max-width: 419px) {
   .st-tabs .tab .ic {
     display: none;
   }
 }
-
-/* The shared field focus (a pale green border) all but vanishes on this tab's white fields, most of which sit
-   on pale green panels; a stronger border shows where the cursor is. */
-.qp input:focus,
-.qc-add input:focus,
-.rem-time:focus,
-.tr-add input:focus,
-.tr-add select.field:focus {
-  border-color: var(--accent-600);
+@media (max-width: 340px) {
+  .st-tabs .tab {
+    padding: 0 2px;
+    font-size: 13px;
+  }
 }
 
 /* ---------- the stat web card (Test, quiz, Results) ---------- */
 .st-view .radar {
-  max-width: 400px;
+  max-width: 340px;
 }
 .st-view .radar text {
-  font: 600 11px var(--f-body);
-  fill: var(--fg-2);
+  font: 500 11px var(--font);
+  fill: var(--text-2);
 }
 .st-view .radar .v {
-  font: 700 11.5px var(--f-display);
-  fill: var(--fg);
+  font: 600 11.5px var(--font);
+  fill: var(--text);
 }
 
-/* Level line under a stat web: a big bold number, then the class in green over a grey line of detail. */
+/* Level line under a stat web: a big light number, then the class over a grey line of detail. */
 .st-level {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 2px 16px;
   align-items: center;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
 }
 .st-level .n {
   grid-row: 1 / span 2;
-  font: 800 32px/1 var(--f-display);
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  color: var(--fg);
+  letter-spacing: -0.02em;
+  color: var(--text);
   white-space: nowrap;
 }
 .st-level .c {
-  font: 700 15.5px/1.3 var(--f-display);
-  color: var(--accent-600);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--accent-text);
   overflow-wrap: anywhere;
 }
 .st-level .s {
-  color: var(--fg-3);
-  font-size: 12.5px;
-  font-weight: 500;
+  color: var(--text-3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
 }
 
 /* ---------- Test: the hero card ---------- */
 .st-start {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
 }
 .st-hero {
   padding: 22px 18px 18px;
-  border-radius: 26px;
-  box-shadow: var(--shadow-lg);
 }
 .st-h {
-  font: 800 25px/1.18 var(--f-display);
-  letter-spacing: -0.025em;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .st-intro {
   margin-top: 8px;
-  color: var(--fg-2);
-  font-size: 14px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 22px;
   max-width: 60ch;
 }
 .st-intro b {
-  color: var(--fg);
-  font-weight: 700;
+  color: var(--text);
+  font-weight: 600;
 }
-/* the test at a glance, as the reference's day pills (small label over a bold number) */
+/* the test at a glance: four tiles (small label over a number); the first is the light pill */
 .st-facts {
   list-style: none;
-  margin: 16px 0 0;
-  padding: 16px 0 0;
-  border-top: 1px solid var(--line);
+  margin: 18px 0 0;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
-.st-facts .date-pill {
+.st-facts li {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
   min-width: 0;
-  padding: 10px 0;
-  border-color: var(--line);
-  background: var(--accent-50);
-  color: var(--fg-3);
+  min-height: 76px;
+  padding: 10px 4px;
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
+  border: 1px solid var(--rim);
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.st-facts .date-pill.on {
-  background: var(--accent-grad);
-  color: var(--moss-ink);
+.st-facts li.on {
+  background: var(--pill);
+  border-color: transparent;
+  box-shadow: var(--shadow-pill);
+}
+.st-facts .rule {
+  display: none;
 }
 .st-facts small {
-  font-size: 10px;
-  letter-spacing: 0.05em;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 .st-facts b {
-  font-size: 18px;
-  color: var(--fg);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
+.st-facts .on small,
 .st-facts .on b {
-  color: var(--moss-ink);
+  color: var(--on-accent);
 }
 
-/* what the test gives you: icon tiles and text */
+/* what the test gives you: icon circles and text */
 .st-list {
   display: grid;
-  gap: 12px;
+  gap: 8px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -185,18 +224,26 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-weight: 500;
+  min-height: 56px;
+  padding: 10px 14px 10px 10px;
+  border-radius: var(--r-tile);
+  background: var(--fill-1);
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 400;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 .st-list-ic {
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background: var(--accent-50);
-  color: var(--accent-700);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--fill-2);
+  border: 1px solid var(--rim-2);
+  color: var(--text);
 }
 
 /* A row of full-size buttons (44px tall or more, comfortable to tap). */
@@ -207,22 +254,27 @@
   margin-top: 18px;
 }
 .st-actions .btn {
-  min-height: 46px;
-  padding: 10px 18px;
+  min-height: 48px;
+  padding: 0 20px;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: var(--r-pill);
   touch-action: manipulation;
 }
+.st-actions .btn.pri {
+  min-height: 52px;
+}
 .st-actions .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   filter: var(--off-filter);
+  box-shadow: none;
   cursor: default;
 }
 .st-note {
   margin-top: 14px;
-  color: var(--fg-3);
-  font-size: 12.5px;
-  font-weight: 500;
+  color: var(--text-3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
   max-width: 62ch;
 }
 
@@ -230,18 +282,24 @@
   .st-actions .btn.pri {
     flex: 1 1 100%;
   }
+  .st-hero .st-actions .btn:not(.pri) {
+    flex: 1 1 0;
+  }
 }
 
-/* nothing to show yet: an icon tile, a line of text and the way forward */
+/* nothing to show yet: an icon circle, a line of text and the way forward */
 .st-empty {
   display: grid;
   justify-items: center;
-  gap: 12px;
-  padding: 26px 18px;
+  gap: 14px;
+  padding: 30px 20px 24px;
   text-align: center;
 }
 .st-empty .empty {
-  max-width: 34ch;
+  max-width: 30ch;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-2);
 }
 .st-empty .st-actions {
   margin-top: 0;
@@ -253,9 +311,9 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--accent-grad);
-  color: var(--moss-ink);
-  box-shadow: var(--glow);
+  background: var(--fill-2);
+  border: 1px solid var(--rim-2);
+  color: var(--text);
 }
 
 /* for screen readers only */
@@ -270,16 +328,24 @@
   white-space: nowrap;
 }
 .st-empty > .btn {
-  min-height: 46px;
-  padding: 10px 20px;
-  border-radius: 16px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
 }
 @media (max-width: 380px) {
   .st-facts {
     gap: 6px;
   }
   .st-facts small {
-    font-size: 9.5px;
-    letter-spacing: 0;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+  .st-facts b {
+    font-size: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-tabs .tab {
+    transition: none;
   }
 }

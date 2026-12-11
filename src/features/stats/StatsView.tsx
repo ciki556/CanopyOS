@@ -102,7 +102,7 @@ export function StatsView() {
   if (quizOpen && s.statQuiz.active) {
     return (
       <div className="st-view">
-        <ScreenHeader title="Stat Check" />
+        <ScreenHeader title="Stat Check" sub="Answer with what you actually did." />
         <QuizScreen
           onPause={leaveQuiz}
           onFinished={(id) => {
@@ -122,20 +122,24 @@ export function StatsView() {
   return (
     <div className={'st-view' + (settling ? ' settling' : '')}>
       <div className="st-top" ref={top}>
-        <ScreenHeader title="Stat Check" />
-        <p className="st-sum">
-          {!s.ready
-            ? 'Loading…'
-            : latest
-              ? `${s.statRuns.length} ${s.statRuns.length === 1 ? 'run' : 'runs'} saved${inProgress(s.statQuiz) ? ' · a test is in progress' : ''}`
-              : 'Ten stats, a class, and what to train next.'}
-        </p>
+        <ScreenHeader
+          title="Stat Check"
+          sub={
+            <span className="st-sum">
+              {!s.ready
+                ? 'Loading…'
+                : latest
+                  ? `${s.statRuns.length} ${s.statRuns.length === 1 ? 'run' : 'runs'} saved${inProgress(s.statQuiz) ? ' · a test is in progress' : ''}`
+                  : 'Ten stats, a class, and what to train next.'}
+            </span>
+          }
+        />
       </div>
       <div className="tabs st-tabs" role="tablist" aria-label="Stat Check">
         {TABS.map((t) => (
           <button key={t.id} type="button" className="tab" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
             <Icon n={t.icon} s={16} />
-            {t.label}
+            <span className="st-tab-l">{t.label}</span>
           </button>
         ))}
       </div>
