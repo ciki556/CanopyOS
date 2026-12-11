@@ -393,6 +393,22 @@
 }
 
 /* calendar */
+/* the month buttons drop under the title rather than run over it when the line is too short */
+.hb-cal .label {
+  flex-wrap: wrap;
+}
+.hb-cal .hb-title {
+  flex: 1 0 auto;
+}
+@media (max-width: 359px) {
+  .hb-card-sec {
+    padding: 16px 14px;
+  }
+  /* decorative; leaves room for the month buttons beside the title at 320px */
+  .hb-cal .hb-ico {
+    display: none;
+  }
+}
 .hb-monthnav {
   display: flex;
   align-items: center;
